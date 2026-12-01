@@ -101,7 +101,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
         /// </summary>
         /// <param name="progress">A progress reporter for reporting the number of buildings considered.</param>
         /// <param name="cancellationToken">A cancellation token that can be used to cancel the operation.</param>
-        /// <returns>A task representing the asynchronous operation. Returns true when every county part in scope was processed without error; otherwise, false.</returns>
+        /// <returns>A task representing the asynchronous operation. Returns true when every county part in scope was processed without error. A refused run or a failed county part is thrown as a <see cref="BackgroundTaskFailureException"/> naming the reason, rather than returned as false.</returns>
         protected override async Task<bool> ExecuteAsync(IProgress<long> progress, CancellationToken cancellationToken)
         {
             FailedCount = 0;
@@ -147,7 +147,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
             if (radii.Count == 0)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "{Type}: no usable radius - nothing to solve", type);
-                return false;
+                throw new BackgroundTaskFailureException("No usable radius - there is nothing to solve");
             }
 
             double radius_Max = radii[^1];
@@ -155,21 +155,21 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
             // The transport logs its own reason for refusing.
             if (!TryInitialize())
             {
-                return false;
+                throw new BackgroundTaskFailureException("The transport could not be initialized - see the log beside this application for its reason");
             }
 
             List<(int Id, double X, double Y)>? ePWFileLocations = await ReadEPWFileLocationsAsync(commandTimeout, cancellationToken);
             if (ePWFileLocations is null || ePWFileLocations.Count == 0)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "{Type}: no EPW station could be read - no building can be given weather", type);
-                return false;
+                throw new BackgroundTaskFailureException("No EPW station could be read - no building can be given weather");
             }
 
             List<AdministrativeAreal2DReference>? countyReferences = await ReadCountyReferencesAsync(commandTimeout, cancellationToken);
             if (countyReferences is null || countyReferences.Count == 0)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "{Type}: no county could be read - the run cannot be scoped", type);
-                return false;
+                throw new BackgroundTaskFailureException("No county could be read - the run cannot be scoped");
             }
 
             HashSet<int>? countyIds = PostgreSQLBuildingSolarRadiationSolveOptions.CountyIds;
@@ -616,7 +616,13 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                 SolveMilliseconds,
                 HighMemoryLoadBatchCount);
 
-            return FailedCountyCount == 0;
+            if (FailedCountyCount > 0)
+            {
+                // Named on the task row, which would otherwise read the generic "reported failure without an exception" text.
+                throw new BackgroundTaskFailureException(string.Format(CultureInfo.InvariantCulture, "{0} of {1} county parts failed ({2} results stored before the stop; a re-run resumes from them). First failures: {3}", FailedCountyCount, ProcessedCountyCount + FailedCountyCount, SolvedCount, string.Join("; ", failureSamples.Take(3))));
+            }
+
+            return true;
 
             // Counts a solved and written batch in the order a sequential run met its buildings: the buildings stepped over
             // while reading, then receiver by receiver its missing weather or its outcomes, radius by radius.
