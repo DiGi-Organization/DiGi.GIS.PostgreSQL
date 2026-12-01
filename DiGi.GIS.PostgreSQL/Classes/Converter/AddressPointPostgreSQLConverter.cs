@@ -252,6 +252,70 @@ namespace DiGi.GIS.PostgreSQL.Classes
         }
 
         /// <summary>
+        /// Asynchronously reads every address point of one street: the structured counterpart of the free-text search, with no ranking and no 100-row page.
+        /// <para>A street is keyed by its TERYT pair: <paramref name="simc"/> names the locality and <paramref name="ulic"/> the street name within it. A ULIC id alone names a street <b>name</b> nationally, not one street, so it is never used without the locality. A null or blank <paramref name="ulic"/> reads the points of a locality without streets (<c>ulic_id IS NULL</c>), whose addresses are the locality name and a house number.</para>
+        /// <para><paramref name="countyIds"/> names the county parts the street is read under - normally every part of one county, widened by <see cref="Query.SiblingCountyIdsAsync"/>, because a point is filed under the part it lies in (<c>Coding - GIS Administrative Data.md</c>). The read is served by the <c>(county_id, ulic_id, house_number)</c> index.</para>
+        /// <para>Order: the leading number of the house number ascending (<c>2</c> before <c>10</c>, a house number with no leading digit last), then the house number as text, then the PRG local identifier. Unmatched points are returned too, with a null <see cref="AddressPointMatch.Reference"/>; every match carries <see cref="AddressPointMatch.CountyId"/> from the row's <c>county_id</c> column. A table that does not exist yet answers empty.</para>
+        /// </summary>
+        /// <param name="npgsqlConnection">The <see cref="NpgsqlConnection"/> used to connect to the database.</param>
+        /// <param name="countyIds">The county part ids to read the street under.</param>
+        /// <param name="simc">The TERYT SIMC id of the locality.</param>
+        /// <param name="ulic">The TERYT ULIC id of the street, or null for a locality without streets.</param>
+        /// <param name="limit">The maximum number of points, clamped to 1-100000. A caller detecting an oversized street asks for one more than it accepts.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The cancellation token to monitor for cancellation requests.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the points in house number order, or null when the connection is null, no county part is given or <paramref name="simc"/> is blank.</returns>
+        public static async Task<List<AddressPointMatch>?> GetAddressPointMatchesByStreetAsync(NpgsqlConnection? npgsqlConnection, IEnumerable<int>? countyIds, string? simc, string? ulic, int limit = 10000, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            if (npgsqlConnection is null || countyIds is null || string.IsNullOrWhiteSpace(simc))
+            {
+                return null;
+            }
+
+            int[] countyIds_Distinct = [.. countyIds.Distinct()];
+            if (countyIds_Distinct.Length == 0)
+            {
+                return null;
+            }
+
+            string? ulic_Trimmed = string.IsNullOrWhiteSpace(ulic) ? null : ulic.Trim();
+
+            // A locality without streets is a separate predicate rather than "@ulic_id IS NULL OR ...", so the planner sees a plain one.
+            string whereUlic = ulic_Trimmed is null ? "ulic_id IS NULL" : "ulic_id = @ulic_id";
+
+            string commandText = $@"
+                SELECT county_id, object
+                FROM {TableName}
+                WHERE county_id = ANY(@county_ids)
+                  AND {whereUlic}
+                  AND simc_id = @simc_id
+                ORDER BY substring(house_number from '^[0-9]{{1,9}}')::int NULLS LAST, house_number, reference_id
+                LIMIT @limit;";
+
+            List<AddressPointMatch> result = [];
+            try
+            {
+                await using NpgsqlCommand npgsqlCommand = new(commandText, npgsqlConnection);
+                npgsqlCommand.CommandTimeout = commandTimeout;
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("county_ids", NpgsqlDbType.Array | NpgsqlDbType.Integer) { Value = countyIds_Distinct });
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("simc_id", NpgsqlDbType.Text) { Value = simc.Trim() });
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("limit", NpgsqlDbType.Integer) { Value = Math.Clamp(limit, 1, 100000) });
+                if (ulic_Trimmed is not null)
+                {
+                    npgsqlCommand.Parameters.Add(new NpgsqlParameter("ulic_id", NpgsqlDbType.Text) { Value = ulic_Trimmed });
+                }
+
+                await ReadAsync(npgsqlCommand, result, cancellationToken);
+            }
+            catch (PostgresException postgresException) when (postgresException.SqlState == PostgresErrorCodes.UndefinedTable)
+            {
+                return [];
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// Asynchronously reads the address points matched to the given buildings: the reverse of the address search.
         /// <para>The <c>building_reference</c> column holds the <c>building_2d</c> reference the point was matched to. A building may hold any number of points; unmatched points are never returned. A table that does not exist yet answers empty.</para>
         /// <para>Every match carries <see cref="AddressPointMatch.CountyId"/> taken from the row's <c>county_id</c> column, the same as the address search.</para>
@@ -498,6 +562,28 @@ namespace DiGi.GIS.PostgreSQL.Classes
 
             await npgsqlConnection.OpenAsync(cancellationToken);
             return await GetAddressPointMatchesByAddressAsync(npgsqlConnection, text, houseNumber, countyId, limit, commandTimeout, cancellationToken);
+        }
+
+        /// <summary>
+        /// Asynchronously reads every address point of one street, automatically managing the connection.
+        /// </summary>
+        /// <param name="countyIds">The county part ids to read the street under.</param>
+        /// <param name="simc">The TERYT SIMC id of the locality.</param>
+        /// <param name="ulic">The TERYT ULIC id of the street, or null for a locality without streets.</param>
+        /// <param name="limit">The maximum number of points, clamped to 1-100000.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The cancellation token to monitor for cancellation requests.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the points in house number order, or null when nothing could be read.</returns>
+        public async Task<List<AddressPointMatch>?> GetAddressPointMatchesByStreetAsync(IEnumerable<int>? countyIds, string? simc, string? ulic, int limit = 10000, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+            return await GetAddressPointMatchesByStreetAsync(npgsqlConnection, countyIds, simc, ulic, limit, commandTimeout, cancellationToken);
         }
 
         /// <summary>

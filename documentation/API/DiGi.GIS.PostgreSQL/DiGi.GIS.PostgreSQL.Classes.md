@@ -540,6 +540,120 @@ The cancellation token to monitor for cancellation requests\.
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.GIS\.Classes\.AddressPointMatch](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.addresspointmatch 'DiGi\.GIS\.Classes\.AddressPointMatch')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task that represents the asynchronous operation\. The task result contains the matches, or null when nothing could be read\.
 
+<a name='DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken)'></a>
+
+## AddressPointPostgreSQLConverter\.GetAddressPointMatchesByStreetAsync\(NpgsqlConnection, IEnumerable\<int\>, string, string, int, int, CancellationToken\) Method
+
+Asynchronously reads every address point of one street: the structured counterpart of the free\-text search, with no ranking and no 100\-row page\.
+
+A street is keyed by its TERYT pair: [simc](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken).simc 'DiGi\.GIS\.PostgreSQL\.Classes\.AddressPointPostgreSQLConverter\.GetAddressPointMatchesByStreetAsync\(Npgsql\.NpgsqlConnection, System\.Collections\.Generic\.IEnumerable\<int\>, string, string, int, int, System\.Threading\.CancellationToken\)\.simc') names the locality and [ulic](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken).ulic 'DiGi\.GIS\.PostgreSQL\.Classes\.AddressPointPostgreSQLConverter\.GetAddressPointMatchesByStreetAsync\(Npgsql\.NpgsqlConnection, System\.Collections\.Generic\.IEnumerable\<int\>, string, string, int, int, System\.Threading\.CancellationToken\)\.ulic') the street name within it. A ULIC id alone names a street <b>name</b> nationally, not one street, so it is never used without the locality. A null or blank [ulic](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken).ulic 'DiGi\.GIS\.PostgreSQL\.Classes\.AddressPointPostgreSQLConverter\.GetAddressPointMatchesByStreetAsync\(Npgsql\.NpgsqlConnection, System\.Collections\.Generic\.IEnumerable\<int\>, string, string, int, int, System\.Threading\.CancellationToken\)\.ulic') reads the points of a locality without streets (`ulic_id IS NULL`), whose addresses are the locality name and a house number.
+
+[countyIds](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken).countyIds 'DiGi\.GIS\.PostgreSQL\.Classes\.AddressPointPostgreSQLConverter\.GetAddressPointMatchesByStreetAsync\(Npgsql\.NpgsqlConnection, System\.Collections\.Generic\.IEnumerable\<int\>, string, string, int, int, System\.Threading\.CancellationToken\)\.countyIds') names the county parts the street is read under - normally every part of one county, widened by [SiblingCountyIdsAsync\(this AdministrativeAreal2DPostgreSQLConverter, IEnumerable&lt;int&gt;, int, CancellationToken\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Query.SiblingCountyIdsAsync(thisDiGi.GIS.PostgreSQL.Classes.AdministrativeAreal2DPostgreSQLConverter,System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Query\.SiblingCountyIdsAsync\(this DiGi\.GIS\.PostgreSQL\.Classes\.AdministrativeAreal2DPostgreSQLConverter, System\.Collections\.Generic\.IEnumerable\<int\>, int, System\.Threading\.CancellationToken\)'), because a point is filed under the part it lies in (`Coding - GIS Administrative Data.md`). The read is served by the `(county_id, ulic_id, house_number)` index.
+
+Order: the leading number of the house number ascending (`2` before `10`, a house number with no leading digit last), then the house number as text, then the PRG local identifier. Unmatched points are returned too, with a null [DiGi\.GIS\.Classes\.AddressPointMatch\.Reference](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.addresspointmatch.reference 'DiGi\.GIS\.Classes\.AddressPointMatch\.Reference'); every match carries [DiGi\.GIS\.Classes\.AddressPointMatch\.CountyId](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.addresspointmatch.countyid 'DiGi\.GIS\.Classes\.AddressPointMatch\.CountyId') from the row's `county_id` column. A table that does not exist yet answers empty.
+
+```csharp
+public static System.Threading.Tasks.Task<System.Collections.Generic.List<DiGi.GIS.Classes.AddressPointMatch>?> GetAddressPointMatchesByStreetAsync(Npgsql.NpgsqlConnection? npgsqlConnection, System.Collections.Generic.IEnumerable<int>? countyIds, string? simc, string? ulic, int limit=10000, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection') used to connect to the database\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken).countyIds'></a>
+
+`countyIds` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The county part ids to read the street under\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken).simc'></a>
+
+`simc` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The TERYT SIMC id of the locality\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken).ulic'></a>
+
+`ulic` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The TERYT ULIC id of the street, or null for a locality without streets\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken).limit'></a>
+
+`limit` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The maximum number of points, clamped to 1\-100000\. A caller detecting an oversized street asks for one more than it accepts\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token to monitor for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.GIS\.Classes\.AddressPointMatch](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.addresspointmatch 'DiGi\.GIS\.Classes\.AddressPointMatch')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. The task result contains the points in house number order, or null when the connection is null, no county part is given or [simc](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken).simc 'DiGi\.GIS\.PostgreSQL\.Classes\.AddressPointPostgreSQLConverter\.GetAddressPointMatchesByStreetAsync\(Npgsql\.NpgsqlConnection, System\.Collections\.Generic\.IEnumerable\<int\>, string, string, int, int, System\.Threading\.CancellationToken\)\.simc') is blank\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken)'></a>
+
+## AddressPointPostgreSQLConverter\.GetAddressPointMatchesByStreetAsync\(IEnumerable\<int\>, string, string, int, int, CancellationToken\) Method
+
+Asynchronously reads every address point of one street, automatically managing the connection\.
+
+```csharp
+public System.Threading.Tasks.Task<System.Collections.Generic.List<DiGi.GIS.Classes.AddressPointMatch>?> GetAddressPointMatchesByStreetAsync(System.Collections.Generic.IEnumerable<int>? countyIds, string? simc, string? ulic, int limit=10000, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken).countyIds'></a>
+
+`countyIds` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The county part ids to read the street under\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken).simc'></a>
+
+`simc` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The TERYT SIMC id of the locality\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken).ulic'></a>
+
+`ulic` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The TERYT ULIC id of the street, or null for a locality without streets\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken).limit'></a>
+
+`limit` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The maximum number of points, clamped to 1\-100000\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetAddressPointMatchesByStreetAsync(System.Collections.Generic.IEnumerable_int_,string,string,int,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token to monitor for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.GIS\.Classes\.AddressPointMatch](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.addresspointmatch 'DiGi\.GIS\.Classes\.AddressPointMatch')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. The task result contains the points in house number order, or null when nothing could be read\.
+
 <a name='DiGi.GIS.PostgreSQL.Classes.AddressPointPostgreSQLConverter.GetCountResultAsync(Npgsql.NpgsqlConnection,System.Nullable_int_,int,System.Threading.CancellationToken)'></a>
 
 ## AddressPointPostgreSQLConverter\.GetCountResultAsync\(NpgsqlConnection, Nullable\<int\>, int, CancellationToken\) Method
