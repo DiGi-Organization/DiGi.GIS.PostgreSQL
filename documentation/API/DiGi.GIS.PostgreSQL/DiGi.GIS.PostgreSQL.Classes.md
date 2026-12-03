@@ -25584,7 +25584,7 @@ public int Year { get; }
 
 ## OrtoDataAcquisitionCoverageResult Class
 
-How far the acquisition\-date backfill \([UpdateOrtoDatasAcquisitionAsync\(this OrtoDatasPostgreSQLConverter, OrtoSheetPostgreSQLConverter, IEnumerable&lt;int&gt;, int, int, int, CancellationToken\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Modify.UpdateOrtoDatasAcquisitionAsync(thisDiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,System.Collections.Generic.IEnumerable_int_,int,int,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Modify\.UpdateOrtoDatasAcquisitionAsync\(this DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter, DiGi\.GIS\.PostgreSQL\.Classes\.OrtoSheetPostgreSQLConverter, System\.Collections\.Generic\.IEnumerable\<int\>, int, int, int, System\.Threading\.CancellationToken\)')\) has reached in one county part: the stored series of `orto_datas` against their rows in `orto_data_acquisition`\.
+How far the acquisition\-date backfill \([UpdateOrtoDatasAcquisitionAsync\(this OrtoDatasPostgreSQLConverter, OrtoSheetPostgreSQLConverter, IEnumerable&lt;int&gt;, int, int, int, int, int, CancellationToken\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Modify.UpdateOrtoDatasAcquisitionAsync(thisDiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,System.Collections.Generic.IEnumerable_int_,int,int,int,int,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Modify\.UpdateOrtoDatasAcquisitionAsync\(this DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter, DiGi\.GIS\.PostgreSQL\.Classes\.OrtoSheetPostgreSQLConverter, System\.Collections\.Generic\.IEnumerable\<int\>, int, int, int, int, int, System\.Threading\.CancellationToken\)')\) has reached in one county part: the stored series of `orto_datas` against their rows in `orto_data_acquisition`\.
 
 Completeness is measured per series, not per image: counting the images of `orto_datas` would detoast every stored photo, while a series either has acquisition rows or does not. [WithoutAcquisitionSeriesCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OrtoDataAcquisitionCoverageResult.WithoutAcquisitionSeriesCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDataAcquisitionCoverageResult\.WithoutAcquisitionSeriesCount') is the backlog - series never backfilled, or re-fetched since (a re-fetch drops a series' acquisition rows) - and a re-run of the backfill over the part brings it to zero.
 
@@ -25972,7 +25972,9 @@ public System.Nullable<int> SubdivisionId { get; set; }
 
 ## OrtoDatasAcquisitionUpdateResult Class
 
-The outcome of an acquisition\-date backfill of `orto_datas` \([UpdateOrtoDatasAcquisitionAsync\(this OrtoDatasPostgreSQLConverter, OrtoSheetPostgreSQLConverter, IEnumerable&lt;int&gt;, int, int, int, CancellationToken\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Modify.UpdateOrtoDatasAcquisitionAsync(thisDiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,System.Collections.Generic.IEnumerable_int_,int,int,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Modify\.UpdateOrtoDatasAcquisitionAsync\(this DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter, DiGi\.GIS\.PostgreSQL\.Classes\.OrtoSheetPostgreSQLConverter, System\.Collections\.Generic\.IEnumerable\<int\>, int, int, int, System\.Threading\.CancellationToken\)')\): the rows and images read, the rows whose acquisition rows \(`orto_data_acquisition`\) were written, and how many images an index sheet dated\.
+The outcome of an acquisition\-date backfill of `orto_datas` \([UpdateOrtoDatasAcquisitionAsync\(this OrtoDatasPostgreSQLConverter, OrtoSheetPostgreSQLConverter, IEnumerable&lt;int&gt;, int, int, int, int, int, CancellationToken\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Modify.UpdateOrtoDatasAcquisitionAsync(thisDiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,System.Collections.Generic.IEnumerable_int_,int,int,int,int,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Modify\.UpdateOrtoDatasAcquisitionAsync\(this DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter, DiGi\.GIS\.PostgreSQL\.Classes\.OrtoSheetPostgreSQLConverter, System\.Collections\.Generic\.IEnumerable\<int\>, int, int, int, int, int, System\.Threading\.CancellationToken\)')\): the rows and images read, the rows whose acquisition rows \(`orto_data_acquisition`\) were written, and how many images an index sheet dated\.
+
+Since DiGi.GIS.PostgreSQL#178 it also says what the walk could not read: [Skipped](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.Skipped 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasAcquisitionUpdateResult\.Skipped') rows whose stored series the server could not read (`XX001`) and [FailedCountyIds](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.FailedCountyIds 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasAcquisitionUpdateResult\.FailedCountyIds'), the parts a server read error stopped before their end. A result saved before then reads both as empty.
 
 ```csharp
 public class OrtoDatasAcquisitionUpdateResult : DiGi.Core.Classes.SerializableResult, DiGi.GIS.PostgreSQL.Interfaces.IGISPostgreSQLSerializableObject, DiGi.Core.Interfaces.ISerializableObject, DiGi.Core.Interfaces.ICloneableObject<DiGi.Core.Interfaces.ISerializableObject>, DiGi.Core.Interfaces.ICloneableObject, DiGi.Core.Interfaces.IObject
@@ -26000,52 +26002,64 @@ public OrtoDatasAcquisitionUpdateResult(DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcq
 
 The instance to copy\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.OrtoDatasAcquisitionUpdateResult(System.Collections.Generic.IEnumerable_int_,long,long,long,long,long)'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.OrtoDatasAcquisitionUpdateResult(System.Collections.Generic.IEnumerable_int_,long,long,long,long,long,long,System.Collections.Generic.IEnumerable_int_)'></a>
 
-## OrtoDatasAcquisitionUpdateResult\(IEnumerable\<int\>, long, long, long, long, long\) Constructor
+## OrtoDatasAcquisitionUpdateResult\(IEnumerable\<int\>, long, long, long, long, long, long, IEnumerable\<int\>\) Constructor
 
 Initializes a new instance of the [OrtoDatasAcquisitionUpdateResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasAcquisitionUpdateResult') class\.
 
 ```csharp
-public OrtoDatasAcquisitionUpdateResult(System.Collections.Generic.IEnumerable<int>? countyIds, long sheets, long rows, long changed, long images, long dated);
+public OrtoDatasAcquisitionUpdateResult(System.Collections.Generic.IEnumerable<int>? countyIds, long sheets, long rows, long changed, long images, long dated, long skipped=0L, System.Collections.Generic.IEnumerable<int>? failedCountyIds=null);
 ```
 #### Parameters
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.OrtoDatasAcquisitionUpdateResult(System.Collections.Generic.IEnumerable_int_,long,long,long,long,long).countyIds'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.OrtoDatasAcquisitionUpdateResult(System.Collections.Generic.IEnumerable_int_,long,long,long,long,long,long,System.Collections.Generic.IEnumerable_int_).countyIds'></a>
 
 `countyIds` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
 
 The county parts walked\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.OrtoDatasAcquisitionUpdateResult(System.Collections.Generic.IEnumerable_int_,long,long,long,long,long).sheets'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.OrtoDatasAcquisitionUpdateResult(System.Collections.Generic.IEnumerable_int_,long,long,long,long,long,long,System.Collections.Generic.IEnumerable_int_).sheets'></a>
 
 `sheets` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
 The index sheets read for those parts\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.OrtoDatasAcquisitionUpdateResult(System.Collections.Generic.IEnumerable_int_,long,long,long,long,long).rows'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.OrtoDatasAcquisitionUpdateResult(System.Collections.Generic.IEnumerable_int_,long,long,long,long,long,long,System.Collections.Generic.IEnumerable_int_).rows'></a>
 
 `rows` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
 The `orto_datas` rows read\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.OrtoDatasAcquisitionUpdateResult(System.Collections.Generic.IEnumerable_int_,long,long,long,long,long).changed'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.OrtoDatasAcquisitionUpdateResult(System.Collections.Generic.IEnumerable_int_,long,long,long,long,long,long,System.Collections.Generic.IEnumerable_int_).changed'></a>
 
 `changed` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
 The rows whose acquisition rows were inserted or changed\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.OrtoDatasAcquisitionUpdateResult(System.Collections.Generic.IEnumerable_int_,long,long,long,long,long).images'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.OrtoDatasAcquisitionUpdateResult(System.Collections.Generic.IEnumerable_int_,long,long,long,long,long,long,System.Collections.Generic.IEnumerable_int_).images'></a>
 
 `images` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
 The images of the rows read\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.OrtoDatasAcquisitionUpdateResult(System.Collections.Generic.IEnumerable_int_,long,long,long,long,long).dated'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.OrtoDatasAcquisitionUpdateResult(System.Collections.Generic.IEnumerable_int_,long,long,long,long,long,long,System.Collections.Generic.IEnumerable_int_).dated'></a>
 
 `dated` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
 The images an index sheet dated after the backfill; the rest stay undated\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.OrtoDatasAcquisitionUpdateResult(System.Collections.Generic.IEnumerable_int_,long,long,long,long,long,long,System.Collections.Generic.IEnumerable_int_).skipped'></a>
+
+`skipped` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The rows skipped because the server could not read their stored series \(`XX001`\)\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.OrtoDatasAcquisitionUpdateResult(System.Collections.Generic.IEnumerable_int_,long,long,long,long,long,long,System.Collections.Generic.IEnumerable_int_).failedCountyIds'></a>
+
+`failedCountyIds` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The county parts a server read error stopped before their end, or null when none did\.
 
 <a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.OrtoDatasAcquisitionUpdateResult(System.Text.Json.Nodes.JsonObject)'></a>
 
@@ -26104,6 +26118,19 @@ public long Dated { get; }
 #### Property Value
 [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.FailedCountyIds'></a>
+
+## OrtoDatasAcquisitionUpdateResult\.FailedCountyIds Property
+
+Gets the county parts a server read error \([IsDataCorrupted\(this Exception\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Query.IsDataCorrupted(thisSystem.Exception) 'DiGi\.GIS\.PostgreSQL\.Query\.IsDataCorrupted\(this System\.Exception\)')\) stopped before their end, or null when none did; their rows read before the error are written, the rest are not \(DiGi\.GIS\.PostgreSQL\#178\)\.
+
+```csharp
+public System.Collections.Generic.List<int>? FailedCountyIds { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
 <a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.Images'></a>
 
 ## OrtoDatasAcquisitionUpdateResult\.Images Property
@@ -26138,6 +26165,19 @@ Gets the index sheets read for the parts walked\.
 
 ```csharp
 public long Sheets { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.Skipped'></a>
+
+## OrtoDatasAcquisitionUpdateResult\.Skipped Property
+
+Gets the rows skipped because the server could not read their stored series even after the retries \(`XX001`\); each is logged with its county part, id and reference, and none is counted in [Rows](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.Rows 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasAcquisitionUpdateResult\.Rows') \(DiGi\.GIS\.PostgreSQL\#178\)\.
+
+```csharp
+public long Skipped { get; }
 ```
 
 #### Property Value
@@ -26675,7 +26715,7 @@ A task that represents the asynchronous operation\. The task result contains a [
 
 ## OrtoDatasPostgreSQLConverter\.GetAcquisitionCoveragesByCountyIdsAsync\(NpgsqlConnection, IEnumerable\<int\>, int, CancellationToken\) Method
 
-Asynchronously measures, per county part, how far the acquisition\-date backfill \([UpdateOrtoDatasAcquisitionAsync\(this OrtoDatasPostgreSQLConverter, OrtoSheetPostgreSQLConverter, IEnumerable&lt;int&gt;, int, int, int, CancellationToken\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Modify.UpdateOrtoDatasAcquisitionAsync(thisDiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,System.Collections.Generic.IEnumerable_int_,int,int,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Modify\.UpdateOrtoDatasAcquisitionAsync\(this DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter, DiGi\.GIS\.PostgreSQL\.Classes\.OrtoSheetPostgreSQLConverter, System\.Collections\.Generic\.IEnumerable\<int\>, int, int, int, System\.Threading\.CancellationToken\)')\) has reached: the stored series against their [OrtoDataAcquisition](DiGi.GIS.PostgreSQL.Constants.md#DiGi.GIS.PostgreSQL.Constants.TableName.OrtoDataAcquisition 'DiGi\.GIS\.PostgreSQL\.Constants\.TableName\.OrtoDataAcquisition') rows, and the precision those rows were dated at\.
+Asynchronously measures, per county part, how far the acquisition\-date backfill \([UpdateOrtoDatasAcquisitionAsync\(this OrtoDatasPostgreSQLConverter, OrtoSheetPostgreSQLConverter, IEnumerable&lt;int&gt;, int, int, int, int, int, CancellationToken\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Modify.UpdateOrtoDatasAcquisitionAsync(thisDiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,System.Collections.Generic.IEnumerable_int_,int,int,int,int,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Modify\.UpdateOrtoDatasAcquisitionAsync\(this DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter, DiGi\.GIS\.PostgreSQL\.Classes\.OrtoSheetPostgreSQLConverter, System\.Collections\.Generic\.IEnumerable\<int\>, int, int, int, int, int, System\.Threading\.CancellationToken\)')\) has reached: the stored series against their [OrtoDataAcquisition](DiGi.GIS.PostgreSQL.Constants.md#DiGi.GIS.PostgreSQL.Constants.TableName.OrtoDataAcquisition 'DiGi\.GIS\.PostgreSQL\.Constants\.TableName\.OrtoDataAcquisition') rows, and the precision those rows were dated at\.
 
 Projects `county_id` and `reference` of `orto_datas` and never `object`, so no photo is detoasted; the acquisition rows are aggregated per series first and joined once. Both tables live in the Storage database. Acquisition rows of a reference the part no longer stores are not counted.
 
@@ -27661,6 +27701,53 @@ The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dot
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[OrtoDatas](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OrtoDatas 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatas')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task that represents the asynchronous operation\. The task result contains a list of [OrtoDatas](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OrtoDatas 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatas') objects, or null if no matching data is found\.
 
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.GetOrtoDatasByIdAsync(Npgsql.NpgsqlConnection,int,long,int,System.Threading.CancellationToken)'></a>
+
+## OrtoDatasPostgreSQLConverter\.GetOrtoDatasByIdAsync\(NpgsqlConnection, int, long, int, CancellationToken\) Method
+
+Asynchronously reads the stored series of one `orto_datas` row of a county part by its row id \(DiGi\.GIS\.PostgreSQL\#178\)\.
+
+One statement per row: meant for isolating an unreadable row inside a page that failed to read ([PullReferencesByPhysicalOrderAsync\(NpgsqlConnection, int, string, int, int, CancellationToken\)](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullReferencesByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string,int,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter\.PullReferencesByPhysicalOrderAsync\(Npgsql\.NpgsqlConnection, int, string, int, int, System\.Threading\.CancellationToken\)')), not for walking a partition. A row whose series cannot be read throws the server's [Npgsql\.PostgresException](https://learn.microsoft.com/en-us/dotnet/api/npgsql.postgresexception 'Npgsql\.PostgresException') (`XX001`, [IsDataCorrupted\(this Exception\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Query.IsDataCorrupted(thisSystem.Exception) 'DiGi\.GIS\.PostgreSQL\.Query\.IsDataCorrupted\(this System\.Exception\)')), so the caller can tell it apart from a missing row.
+
+```csharp
+public static System.Threading.Tasks.Task<DiGi.GIS.Classes.OrtoDatas?> GetOrtoDatasByIdAsync(Npgsql.NpgsqlConnection? npgsqlConnection, int countyId, long id, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.GetOrtoDatasByIdAsync(Npgsql.NpgsqlConnection,int,long,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open database connection\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.GetOrtoDatasByIdAsync(Npgsql.NpgsqlConnection,int,long,int,System.Threading.CancellationToken).countyId'></a>
+
+`countyId` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The county part the row is filed under\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.GetOrtoDatasByIdAsync(Npgsql.NpgsqlConnection,int,long,int,System.Threading.CancellationToken).id'></a>
+
+`id` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The row id\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.GetOrtoDatasByIdAsync(Npgsql.NpgsqlConnection,int,long,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.GetOrtoDatasByIdAsync(Npgsql.NpgsqlConnection,int,long,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token to monitor for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.GIS\.Classes\.OrtoDatas](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.ortodatas 'DiGi\.GIS\.Classes\.OrtoDatas')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. The task result contains the series, or null when there is no connection, the row or its partition does not exist, or the row stores no series\.
+
 <a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.GetOrtoDatasByReferenceAsync(string,System.Nullable_int_,bool,int,System.Threading.CancellationToken)'></a>
 
 ## OrtoDatasPostgreSQLConverter\.GetOrtoDatasByReferenceAsync\(string, Nullable\<int\>, bool, int, CancellationToken\) Method
@@ -28607,7 +28694,7 @@ A task that represents the asynchronous operation\. The task result contains the
 
 Asynchronously reads one page of a county part's `orto_datas` rows in physical \(heap\) order, continuing after the position the previous page ended at\.
 
-Use it to walk a whole partition ([UpdateOrtoDatasAcquisitionAsync\(this OrtoDatasPostgreSQLConverter, OrtoSheetPostgreSQLConverter, IEnumerable&lt;int&gt;, int, int, int, CancellationToken\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Modify.UpdateOrtoDatasAcquisitionAsync(thisDiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,System.Collections.Generic.IEnumerable_int_,int,int,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Modify\.UpdateOrtoDatasAcquisitionAsync\(this DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter, DiGi\.GIS\.PostgreSQL\.Classes\.OrtoSheetPostgreSQLConverter, System\.Collections\.Generic\.IEnumerable\<int\>, int, int, int, System\.Threading\.CancellationToken\)')): reading by key costs one random heap read per row, and a stored series is several hundred kilobytes of JSON. The page reads windows of heap blocks bounded on both sides ([DiGi\.PostgreSQL\.Table\.Query\.PhysicalOrderPullCommandText\(System\.String,System\.Collections\.Generic\.IEnumerable\{System\.String\},System\.String\)](https://learn.microsoft.com/en-us/dotnet/api/digi.postgresql.table.query.physicalorderpullcommandtext#digi-postgresql-table-query-physicalorderpullcommandtext(system-string-system-collections-generic-ienumerable{system-string}-system-string) 'DiGi\.PostgreSQL\.Table\.Query\.PhysicalOrderPullCommandText\(System\.String,System\.Collections\.Generic\.IEnumerable\{System\.String\},System\.String\)')), served by a TID Range Scan and sized from the partition's statistics (`reltuples / relpages`), or from a row count when it was never analysed (`Coding - PostgreSQL.md` §3). It moves on to the next window until the page is full or the partition's blocks run out.
+Use it to walk a whole partition ([UpdateOrtoDatasAcquisitionAsync\(this OrtoDatasPostgreSQLConverter, OrtoSheetPostgreSQLConverter, IEnumerable&lt;int&gt;, int, int, int, int, int, CancellationToken\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Modify.UpdateOrtoDatasAcquisitionAsync(thisDiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,System.Collections.Generic.IEnumerable_int_,int,int,int,int,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Modify\.UpdateOrtoDatasAcquisitionAsync\(this DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter, DiGi\.GIS\.PostgreSQL\.Classes\.OrtoSheetPostgreSQLConverter, System\.Collections\.Generic\.IEnumerable\<int\>, int, int, int, int, int, System\.Threading\.CancellationToken\)')): reading by key costs one random heap read per row, and a stored series is several hundred kilobytes of JSON. The page reads windows of heap blocks bounded on both sides ([DiGi\.PostgreSQL\.Table\.Query\.PhysicalOrderPullCommandText\(System\.String,System\.Collections\.Generic\.IEnumerable\{System\.String\},System\.String\)](https://learn.microsoft.com/en-us/dotnet/api/digi.postgresql.table.query.physicalorderpullcommandtext#digi-postgresql-table-query-physicalorderpullcommandtext(system-string-system-collections-generic-ienumerable{system-string}-system-string) 'DiGi\.PostgreSQL\.Table\.Query\.PhysicalOrderPullCommandText\(System\.String,System\.Collections\.Generic\.IEnumerable\{System\.String\},System\.String\)')), served by a TID Range Scan and sized from the partition's statistics (`reltuples / relpages`), or from a row count when it was never analysed (`Coding - PostgreSQL.md` §3). It moves on to the next window until the page is full or the partition's blocks run out.
 
 A row updated during a walk moves: it is read again when its new position lies ahead (an idempotent caller then finds nothing to change) and missed when it lies behind, which only a concurrent writer can cause. Re-running the walk picks such rows up. Requires PostgreSQL 14 or later.
 
@@ -28655,6 +28742,122 @@ The cancellation token to monitor for cancellation requests\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Collections\.Generic\.Dictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[DiGi\.GIS\.Classes\.OrtoDatas](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.ortodatas 'DiGi\.GIS\.Classes\.OrtoDatas')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task that represents the asynchronous operation\. The task result contains the series of the page by row id, and the position to continue from: the last row's position when the page came back full, [System\.String\.Empty](https://learn.microsoft.com/en-us/dotnet/api/system.string.empty 'System\.String\.Empty') when the partition is exhausted \(also for a missing or empty one\), or null when the read cannot run \(no connection, a non\-positive page size, a malformed position, a server older than PostgreSQL 14\)\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string[],string,int,int,System.Func_Npgsql.NpgsqlDataReader,bool_,System.Threading.CancellationToken)'></a>
+
+## OrtoDatasPostgreSQLConverter\.PullByPhysicalOrderAsync\(NpgsqlConnection, int, string\[\], string, int, int, Func\<NpgsqlDataReader,bool\>, CancellationToken\) Method
+
+Reads one page of a county part's partition in physical order, handing every row to [read](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string[],string,int,int,System.Func_Npgsql.NpgsqlDataReader,bool_,System.Threading.CancellationToken).read 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter\.PullByPhysicalOrderAsync\(Npgsql\.NpgsqlConnection, int, string\[\], string, int, int, System\.Func\<Npgsql\.NpgsqlDataReader,bool\>, System\.Threading\.CancellationToken\)\.read') \- the windowing shared by [PullByPhysicalOrderAsync\(NpgsqlConnection, int, string, int, int, CancellationToken\)](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string,int,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter\.PullByPhysicalOrderAsync\(Npgsql\.NpgsqlConnection, int, string, int, int, System\.Threading\.CancellationToken\)') and [PullReferencesByPhysicalOrderAsync\(NpgsqlConnection, int, string, int, int, CancellationToken\)](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullReferencesByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string,int,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter\.PullReferencesByPhysicalOrderAsync\(Npgsql\.NpgsqlConnection, int, string, int, int, System\.Threading\.CancellationToken\)')\.
+
+```csharp
+private static System.Threading.Tasks.Task<string?> PullByPhysicalOrderAsync(Npgsql.NpgsqlConnection? npgsqlConnection, int countyId, string[] columnUniqueIds, string? lastPosition, int pageSize, int commandTimeout, System.Func<Npgsql.NpgsqlDataReader,bool> read, System.Threading.CancellationToken cancellationToken);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string[],string,int,int,System.Func_Npgsql.NpgsqlDataReader,bool_,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open database connection\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string[],string,int,int,System.Func_Npgsql.NpgsqlDataReader,bool_,System.Threading.CancellationToken).countyId'></a>
+
+`countyId` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The county part whose partition is read\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string[],string,int,int,System.Func_Npgsql.NpgsqlDataReader,bool_,System.Threading.CancellationToken).columnUniqueIds'></a>
+
+`columnUniqueIds` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[\[\]](https://learn.microsoft.com/en-us/dotnet/api/system.array 'System\.Array')
+
+The columns to read; the row position follows them as the next column\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string[],string,int,int,System.Func_Npgsql.NpgsqlDataReader,bool_,System.Threading.CancellationToken).lastPosition'></a>
+
+`lastPosition` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The position the previous call returned, or null to start at the beginning of the partition\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string[],string,int,int,System.Func_Npgsql.NpgsqlDataReader,bool_,System.Threading.CancellationToken).pageSize'></a>
+
+`pageSize` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The maximum number of rows that count towards the page\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string[],string,int,int,System.Func_Npgsql.NpgsqlDataReader,bool_,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string[],string,int,int,System.Func_Npgsql.NpgsqlDataReader,bool_,System.Threading.CancellationToken).read'></a>
+
+`read` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[Npgsql\.NpgsqlDataReader](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqldatareader 'Npgsql\.NpgsqlDataReader')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2 'System\.Func\`2')
+
+Reads one row; returns true when the row counts towards the page\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string[],string,int,int,System.Func_Npgsql.NpgsqlDataReader,bool_,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token to monitor for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The position to continue from, [System\.String\.Empty](https://learn.microsoft.com/en-us/dotnet/api/system.string.empty 'System\.String\.Empty') when the partition is exhausted, or null when the read cannot run\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullReferencesByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string,int,int,System.Threading.CancellationToken)'></a>
+
+## OrtoDatasPostgreSQLConverter\.PullReferencesByPhysicalOrderAsync\(NpgsqlConnection, int, string, int, int, CancellationToken\) Method
+
+Asynchronously reads one page of a county part's `orto_datas` row ids and references in physical \(heap\) order, without the `object` column, continuing after the position the previous page ended at \(DiGi\.GIS\.PostgreSQL\#178\)\.
+
+The windows, sizing and positions are those of [PullByPhysicalOrderAsync\(NpgsqlConnection, int, string, int, int, CancellationToken\)](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string,int,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter\.PullByPhysicalOrderAsync\(Npgsql\.NpgsqlConnection, int, string, int, int, System\.Threading\.CancellationToken\)'), so a page of this listing covers the same rows a series page from the same position would, except that every row counts towards the page, an empty `object` included. Because the stored series is never read, nothing is detoasted: the listing still answers when one row's series cannot be read (`XX001`), and each row can then be read on its own ([GetOrtoDatasByIdAsync\(NpgsqlConnection, int, long, int, CancellationToken\)](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.GetOrtoDatasByIdAsync(Npgsql.NpgsqlConnection,int,long,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter\.GetOrtoDatasByIdAsync\(Npgsql\.NpgsqlConnection, int, long, int, System\.Threading\.CancellationToken\)')) to pin the unreadable one down.
+
+```csharp
+public static System.Threading.Tasks.Task<(System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<long,string>>? References,string? Position)> PullReferencesByPhysicalOrderAsync(Npgsql.NpgsqlConnection? npgsqlConnection, int countyId, string? lastPosition, int pageSize=100, int commandTimeout=120, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullReferencesByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string,int,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open database connection\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullReferencesByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string,int,int,System.Threading.CancellationToken).countyId'></a>
+
+`countyId` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The county part whose partition is read\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullReferencesByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string,int,int,System.Threading.CancellationToken).lastPosition'></a>
+
+`lastPosition` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The position the previous call returned, or null to start at the beginning of the partition\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullReferencesByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string,int,int,System.Threading.CancellationToken).pageSize'></a>
+
+`pageSize` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The maximum number of rows to read\. Must be positive\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullReferencesByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string,int,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.PullReferencesByPhysicalOrderAsync(Npgsql.NpgsqlConnection,int,string,int,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token to monitor for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Collections\.Generic\.KeyValuePair&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.keyvaluepair-2 'System\.Collections\.Generic\.KeyValuePair\`2')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. The task result contains the references of the page by row id, in physical order, and the position to continue from: the last row's position when the page came back full, [System\.String\.Empty](https://learn.microsoft.com/en-us/dotnet/api/system.string.empty 'System\.String\.Empty') when the partition is exhausted \(also for a missing or empty one\), or null when the read cannot run \(no connection, a non\-positive page size, a malformed position, a server older than PostgreSQL 14\)\.
 
 <a name='DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.RefreshCountyIdsAsync(System.Collections.Generic.IEnumerable_string_,int,System.Collections.Generic.IEnumerable_int_,int,int,System.Threading.CancellationToken)'></a>
 
@@ -28770,7 +28973,7 @@ County assignment runs in three tiers, in descending reliability:
 
 A series holding no image ([HasImages\(this OrtoDatas\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Query.HasImages(thisDiGi.GIS.PostgreSQL.Classes.OrtoDatas) 'DiGi\.GIS\.PostgreSQL\.Query\.HasImages\(this DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatas\)')) is rejected with [NoImages](DiGi.GIS.PostgreSQL.Enums.md#DiGi.GIS.PostgreSQL.Enums.UpdateRejectionReason.NoImages 'DiGi\.GIS\.PostgreSQL\.Enums\.UpdateRejectionReason\.NoImages') before any tier runs: it is a fetch in which every request failed, and storing it let the download queue acknowledge a failure as finished work (DiGi.GIS.WebAPI#81).
 
-Every series written drops the [OrtoDataAcquisition](DiGi.GIS.PostgreSQL.Constants.md#DiGi.GIS.PostgreSQL.Constants.TableName.OrtoDataAcquisition 'DiGi\.GIS\.PostgreSQL\.Constants\.TableName\.OrtoDataAcquisition') rows of its reference in its county part: the images, and the run-end years they were dated against, may have changed, so the series is undated until the next acquisition backfill ([UpdateOrtoDatasAcquisitionAsync\(this OrtoDatasPostgreSQLConverter, OrtoSheetPostgreSQLConverter, IEnumerable&lt;int&gt;, int, int, int, CancellationToken\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Modify.UpdateOrtoDatasAcquisitionAsync(thisDiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,System.Collections.Generic.IEnumerable_int_,int,int,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Modify\.UpdateOrtoDatasAcquisitionAsync\(this DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter, DiGi\.GIS\.PostgreSQL\.Classes\.OrtoSheetPostgreSQLConverter, System\.Collections\.Generic\.IEnumerable\<int\>, int, int, int, System\.Threading\.CancellationToken\)')) dates it again.
+Every series written drops the [OrtoDataAcquisition](DiGi.GIS.PostgreSQL.Constants.md#DiGi.GIS.PostgreSQL.Constants.TableName.OrtoDataAcquisition 'DiGi\.GIS\.PostgreSQL\.Constants\.TableName\.OrtoDataAcquisition') rows of its reference in its county part: the images, and the run-end years they were dated against, may have changed, so the series is undated until the next acquisition backfill ([UpdateOrtoDatasAcquisitionAsync\(this OrtoDatasPostgreSQLConverter, OrtoSheetPostgreSQLConverter, IEnumerable&lt;int&gt;, int, int, int, int, int, CancellationToken\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Modify.UpdateOrtoDatasAcquisitionAsync(thisDiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,System.Collections.Generic.IEnumerable_int_,int,int,int,int,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Modify\.UpdateOrtoDatasAcquisitionAsync\(this DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter, DiGi\.GIS\.PostgreSQL\.Classes\.OrtoSheetPostgreSQLConverter, System\.Collections\.Generic\.IEnumerable\<int\>, int, int, int, int, int, System\.Threading\.CancellationToken\)')) dates it again.
 
 Tier 3 reads `administrative_areal_2d`, which lives in the main database, while `orto_datas` lives in the storage database - so the county polygons are read through [administrativeAreal2DPostgreSQLConverter](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter.UpdateAsync(System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OrtoDatas_,System.Collections.Generic.IEnumerable_int_,DiGi.GIS.PostgreSQL.Classes.AdministrativeAreal2DPostgreSQLConverter,double,int,System.Threading.CancellationToken).administrativeAreal2DPostgreSQLConverter 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter\.UpdateAsync\(System\.Collections\.Generic\.IEnumerable\<DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatas\>, System\.Collections\.Generic\.IEnumerable\<int\>, DiGi\.GIS\.PostgreSQL\.Classes\.AdministrativeAreal2DPostgreSQLConverter, double, int, System\.Threading\.CancellationToken\)\.administrativeAreal2DPostgreSQLConverter'), never through this converter's own connection, and only once an entry actually reaches tier 3.
 
@@ -29709,7 +29912,7 @@ public System.Collections.Generic.List<string> References_OrtoDatasOnly { get; }
 
 Stores and searches the orthophoto sheet index in the [OrtoSheet](DiGi.GIS.PostgreSQL.Constants.md#DiGi.GIS.PostgreSQL.Constants.TableName.OrtoSheet 'DiGi\.GIS\.PostgreSQL\.Constants\.TableName\.OrtoSheet') table: one row per sheet image of the GUGiK index \(`SkorowidzOrtofomapy<year>`\), unique on its download file\.
 
-The `object` column carries the whole [DiGi\.GIS\.Classes\.OrtoSheet](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.ortosheet 'DiGi\.GIS\.Classes\.OrtoSheet'), footprint included, so a read returns sheets that [DiGi\.GIS\.Query\.AcquisitionOrtoSheet\(System\.Collections\.Generic\.IEnumerable\{DiGi\.GIS\.Classes\.OrtoSheet\},DiGi\.Geometry\.Planar\.Classes\.Point2D,System\.Int32\)](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.query.acquisitionortosheet#digi-gis-query-acquisitionortosheet(system-collections-generic-ienumerable{digi-gis-classes-ortosheet}-digi-geometry-planar-classes-point2d-system-int32) 'DiGi\.GIS\.Query\.AcquisitionOrtoSheet\(System\.Collections\.Generic\.IEnumerable\{DiGi\.GIS\.Classes\.OrtoSheet\},DiGi\.Geometry\.Planar\.Classes\.Point2D,System\.Int32\)') can date images by. The table lives on the Storage database beside `orto_datas`, which is what the acquisition-date backfill ([UpdateOrtoDatasAcquisitionAsync\(this OrtoDatasPostgreSQLConverter, OrtoSheetPostgreSQLConverter, IEnumerable&lt;int&gt;, int, int, int, CancellationToken\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Modify.UpdateOrtoDatasAcquisitionAsync(thisDiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,System.Collections.Generic.IEnumerable_int_,int,int,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Modify\.UpdateOrtoDatasAcquisitionAsync\(this DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter, DiGi\.GIS\.PostgreSQL\.Classes\.OrtoSheetPostgreSQLConverter, System\.Collections\.Generic\.IEnumerable\<int\>, int, int, int, System\.Threading\.CancellationToken\)')) reads it against (DiGi.GIS.PostgreSQL#122).
+The `object` column carries the whole [DiGi\.GIS\.Classes\.OrtoSheet](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.ortosheet 'DiGi\.GIS\.Classes\.OrtoSheet'), footprint included, so a read returns sheets that [DiGi\.GIS\.Query\.AcquisitionOrtoSheet\(System\.Collections\.Generic\.IEnumerable\{DiGi\.GIS\.Classes\.OrtoSheet\},DiGi\.Geometry\.Planar\.Classes\.Point2D,System\.Int32\)](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.query.acquisitionortosheet#digi-gis-query-acquisitionortosheet(system-collections-generic-ienumerable{digi-gis-classes-ortosheet}-digi-geometry-planar-classes-point2d-system-int32) 'DiGi\.GIS\.Query\.AcquisitionOrtoSheet\(System\.Collections\.Generic\.IEnumerable\{DiGi\.GIS\.Classes\.OrtoSheet\},DiGi\.Geometry\.Planar\.Classes\.Point2D,System\.Int32\)') can date images by. The table lives on the Storage database beside `orto_datas`, which is what the acquisition-date backfill ([UpdateOrtoDatasAcquisitionAsync\(this OrtoDatasPostgreSQLConverter, OrtoSheetPostgreSQLConverter, IEnumerable&lt;int&gt;, int, int, int, int, int, CancellationToken\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Modify.UpdateOrtoDatasAcquisitionAsync(thisDiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,System.Collections.Generic.IEnumerable_int_,int,int,int,int,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Modify\.UpdateOrtoDatasAcquisitionAsync\(this DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter, DiGi\.GIS\.PostgreSQL\.Classes\.OrtoSheetPostgreSQLConverter, System\.Collections\.Generic\.IEnumerable\<int\>, int, int, int, int, int, System\.Threading\.CancellationToken\)')) reads it against (DiGi.GIS.PostgreSQL#122).
 
 ```csharp
 public class OrtoSheetPostgreSQLConverter : DiGi.PostgreSQL.Classes.PostgreSQLConverter<DiGi.GIS.Classes.OrtoSheet>, DiGi.GIS.PostgreSQL.Interfaces.IGISPostgreSQLConverter, DiGi.PostgreSQL.Interfaces.IPostgreSQLConverter, DiGi.PostgreSQL.Interfaces.IPostgreSQLObject, DiGi.Core.Interfaces.IObject, DiGi.GIS.PostgreSQL.Interfaces.IGISPostgreSQLObject
@@ -35838,11 +36041,13 @@ public int PageSize { get; set; }
 
 ## PostgreSQLOrtoDatasAcquisitionUpdateTask Class
 
-Represents a background task that backfills the acquisition date, sheet and content hash of the stored images of the selected county parts from `orto_sheet` into `orto_data_acquisition` \([UpdateOrtoDatasAcquisitionAsync\(this OrtoDatasPostgreSQLConverter, OrtoSheetPostgreSQLConverter, IEnumerable&lt;int&gt;, int, int, int, CancellationToken\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Modify.UpdateOrtoDatasAcquisitionAsync(thisDiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,System.Collections.Generic.IEnumerable_int_,int,int,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Modify\.UpdateOrtoDatasAcquisitionAsync\(this DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter, DiGi\.GIS\.PostgreSQL\.Classes\.OrtoSheetPostgreSQLConverter, System\.Collections\.Generic\.IEnumerable\<int\>, int, int, int, System\.Threading\.CancellationToken\)')\), one county part after another or several at once \(DiGi\.GIS\.PostgreSQL\#177\)\.
+Represents a background task that backfills the acquisition date, sheet and content hash of the stored images of the selected county parts from `orto_sheet` into `orto_data_acquisition` \([UpdateOrtoDatasAcquisitionAsync\(this OrtoDatasPostgreSQLConverter, OrtoSheetPostgreSQLConverter, IEnumerable&lt;int&gt;, int, int, int, int, int, CancellationToken\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Modify.UpdateOrtoDatasAcquisitionAsync(thisDiGi.GIS.PostgreSQL.Classes.OrtoDatasPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoSheetPostgreSQLConverter,System.Collections.Generic.IEnumerable_int_,int,int,int,int,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Modify\.UpdateOrtoDatasAcquisitionAsync\(this DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasPostgreSQLConverter, DiGi\.GIS\.PostgreSQL\.Classes\.OrtoSheetPostgreSQLConverter, System\.Collections\.Generic\.IEnumerable\<int\>, int, int, int, int, int, System\.Threading\.CancellationToken\)')\), one county part after another or several at once \(DiGi\.GIS\.PostgreSQL\#177\)\.
 
 Progress is the number of county parts done; every part is logged with its counters, and the totals are in [OrtoDatasAcquisitionUpdateResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.PostgreSQLOrtoDatasAcquisitionUpdateTask.OrtoDatasAcquisitionUpdateResult 'DiGi\.GIS\.PostgreSQL\.Classes\.PostgreSQLOrtoDatasAcquisitionUpdateTask\.OrtoDatasAcquisitionUpdateResult'). Import the sheet index first ([PostgreSQLOrtoSheetUpdateTask](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.PostgreSQLOrtoSheetUpdateTask 'DiGi\.GIS\.PostgreSQL\.Classes\.PostgreSQLOrtoSheetUpdateTask')): without it every image is recorded as undated. Re-running is safe: an acquisition row that does not change is not written.
 
 How many parts walk at once comes from [MaxDegreeOfParallelism](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.PostgreSQLOrtoDatasAcquisitionUpdateOptions.MaxDegreeOfParallelism 'DiGi\.GIS\.PostgreSQL\.Classes\.PostgreSQLOrtoDatasAcquisitionUpdateOptions\.MaxDegreeOfParallelism'): one walks them one after another exactly as before, a higher degree walks several parts concurrently - each part still runs inside its own Modify.UpdateOrtoDatasAcquisitionAsync call with its own read, write and sheet connections, the side table and every partition created before the workers start, the counters accumulated with Interlocked and the progress reported under a lock. The stored rows do not depend on the degree; memory grows with the degree times the page size.
+
+Unreadable stored data does not cost the batch (DiGi.GIS.PostgreSQL#178): a row whose series the server cannot read is re-read, then skipped inside the walk ([Skipped](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.Skipped 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasAcquisitionUpdateResult\.Skipped')), and a part a server read error still stops ([IsDataCorrupted\(this Exception\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Query.IsDataCorrupted(thisSystem.Exception) 'DiGi\.GIS\.PostgreSQL\.Query\.IsDataCorrupted\(this System\.Exception\)'), e.g. an unreadable heap page) is logged and recorded in [FailedCountyIds](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.FailedCountyIds 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasAcquisitionUpdateResult\.FailedCountyIds') while the other parts go on. The run then ends as failed, with the totals set, so the operator sees it and re-runs or repairs only those parts. Any other failure - a part that cannot run, a lost connection - still stops the whole run as before.
 
 ```csharp
 public class PostgreSQLOrtoDatasAcquisitionUpdateTask : DiGi.Core.Classes.ReportableBackgroundTask<long>, DiGi.GIS.PostgreSQL.Interfaces.IGISPostgreSQLObject, DiGi.Core.Interfaces.IObject
@@ -35937,7 +36142,7 @@ A cancellation token that can be used to cancel the operation\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-A task representing the asynchronous operation\. Returns true when every county part was walked; otherwise, false\.
+A task representing the asynchronous operation\. Returns true when every county part was walked to its end; otherwise, false \- also when only parts listed in [FailedCountyIds](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OrtoDatasAcquisitionUpdateResult.FailedCountyIds 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoDatasAcquisitionUpdateResult\.FailedCountyIds') stopped early, in which case the totals of the run are still set\.
 
 <a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLOrtoDatasCreateDatabaseTask'></a>
 

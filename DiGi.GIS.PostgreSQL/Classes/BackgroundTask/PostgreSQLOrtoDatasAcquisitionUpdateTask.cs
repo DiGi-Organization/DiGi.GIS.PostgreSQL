@@ -2,6 +2,7 @@ using DiGi.Core.Classes;
 using DiGi.GIS.PostgreSQL.Interfaces;
 using Npgsql;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,6 +13,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
     /// Represents a background task that backfills the acquisition date, sheet and content hash of the stored images of the selected county parts from <c>orto_sheet</c> into <c>orto_data_acquisition</c> (<see cref="Modify.UpdateOrtoDatasAcquisitionAsync"/>), one county part after another or several at once (DiGi.GIS.PostgreSQL#177).
     /// <para>Progress is the number of county parts done; every part is logged with its counters, and the totals are in <see cref="OrtoDatasAcquisitionUpdateResult"/>. Import the sheet index first (<see cref="PostgreSQLOrtoSheetUpdateTask"/>): without it every image is recorded as undated. Re-running is safe: an acquisition row that does not change is not written.</para>
     /// <para>How many parts walk at once comes from <see cref="PostgreSQLOrtoDatasAcquisitionUpdateOptions.MaxDegreeOfParallelism"/>: one walks them one after another exactly as before, a higher degree walks several parts concurrently - each part still runs inside its own Modify.UpdateOrtoDatasAcquisitionAsync call with its own read, write and sheet connections, the side table and every partition created before the workers start, the counters accumulated with Interlocked and the progress reported under a lock. The stored rows do not depend on the degree; memory grows with the degree times the page size.</para>
+    /// <para>Unreadable stored data does not cost the batch (DiGi.GIS.PostgreSQL#178): a row whose series the server cannot read is re-read, then skipped inside the walk (<see cref="OrtoDatasAcquisitionUpdateResult.Skipped"/>), and a part a server read error still stops (<see cref="Query.IsDataCorrupted(Exception?)"/>, e.g. an unreadable heap page) is logged and recorded in <see cref="OrtoDatasAcquisitionUpdateResult.FailedCountyIds"/> while the other parts go on. The run then ends as failed, with the totals set, so the operator sees it and re-runs or repairs only those parts. Any other failure - a part that cannot run, a lost connection - still stops the whole run as before.</para>
     /// </summary>
     public class PostgreSQLOrtoDatasAcquisitionUpdateTask : ReportableBackgroundTask<long>, IGISPostgreSQLObject
     {
@@ -44,7 +46,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
         /// </summary>
         /// <param name="progress">Reports the number of county parts done.</param>
         /// <param name="cancellationToken">A cancellation token that can be used to cancel the operation.</param>
-        /// <returns>A task representing the asynchronous operation. Returns true when every county part was walked; otherwise, false.</returns>
+        /// <returns>A task representing the asynchronous operation. Returns true when every county part was walked to its end; otherwise, false - also when only parts listed in <see cref="OrtoDatasAcquisitionUpdateResult.FailedCountyIds"/> stopped early, in which case the totals of the run are still set.</returns>
         protected override async Task<bool> ExecuteAsync(IProgress<long> progress, CancellationToken cancellationToken)
         {
             OrtoDatasAcquisitionUpdateResult = null;
@@ -69,7 +71,11 @@ namespace DiGi.GIS.PostgreSQL.Classes
             long changed = 0;
             long images = 0;
             long dated = 0;
+            long skipped = 0;
             long done = 0;
+
+            // The parts a server read error stopped before their end; the other parts go on (DiGi.GIS.PostgreSQL#178).
+            List<int> failedCountyIds = [];
 
             int degreeOfParallelism = PostgreSQLOrtoDatasAcquisitionUpdateOptions.MaxDegreeOfParallelism > 0
                 ? PostgreSQLOrtoDatasAcquisitionUpdateOptions.MaxDegreeOfParallelism
@@ -90,7 +96,20 @@ namespace DiGi.GIS.PostgreSQL.Classes
                 {
                     cancellationToken.ThrowIfCancellationRequested();
 
-                    OrtoDatasAcquisitionUpdateResult? ortoDatasAcquisitionUpdateResult = await ortoDatasPostgreSQLConverter.UpdateOrtoDatasAcquisitionAsync(ortoSheetPostgreSQLConverter, [countyId], PostgreSQLOrtoDatasAcquisitionUpdateOptions.LastYear, PostgreSQLOrtoDatasAcquisitionUpdateOptions.PageSize, PostgreSQLOrtoDatasAcquisitionUpdateOptions.CommandTimeout, cancellationToken);
+                    OrtoDatasAcquisitionUpdateResult? ortoDatasAcquisitionUpdateResult;
+                    try
+                    {
+                        ortoDatasAcquisitionUpdateResult = await ortoDatasPostgreSQLConverter.UpdateOrtoDatasAcquisitionAsync(ortoSheetPostgreSQLConverter, [countyId], PostgreSQLOrtoDatasAcquisitionUpdateOptions.LastYear, PostgreSQLOrtoDatasAcquisitionUpdateOptions.PageSize, PostgreSQLOrtoDatasAcquisitionUpdateOptions.CommandTimeout, cancellationToken: cancellationToken);
+                    }
+                    catch (Exception exception) when (exception.IsDataCorrupted())
+                    {
+                        Serilog.Modify.Log(exception, "Acquisition backfill of county part {CountyId} stopped on data the server cannot read - the other parts go on", countyId);
+                        failedCountyIds.Add(countyId);
+                        done++;
+                        progress?.Report(done);
+                        continue;
+                    }
+
                     if (ortoDatasAcquisitionUpdateResult is null)
                     {
                         Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "Acquisition backfill of county part {CountyId} could not run - the backfill stops", countyId);
@@ -102,6 +121,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
                     changed += ortoDatasAcquisitionUpdateResult.Changed;
                     images += ortoDatasAcquisitionUpdateResult.Images;
                     dated += ortoDatasAcquisitionUpdateResult.Dated;
+                    skipped += ortoDatasAcquisitionUpdateResult.Skipped;
 
                     Serilog.Modify.Log("Acquisition backfill: county part {CountyId} - {Sheets} sheets, {Rows} rows read, {Changed} written, {Images} images, {Dated} dated", countyId, ortoDatasAcquisitionUpdateResult.Sheets, ortoDatasAcquisitionUpdateResult.Rows, ortoDatasAcquisitionUpdateResult.Changed, ortoDatasAcquisitionUpdateResult.Images, ortoDatasAcquisitionUpdateResult.Dated);
 
@@ -164,7 +184,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
 
                             try
                             {
-                                OrtoDatasAcquisitionUpdateResult? ortoDatasAcquisitionUpdateResult = await ortoDatasPostgreSQLConverter.UpdateOrtoDatasAcquisitionAsync(ortoSheetPostgreSQLConverter, [countyId], PostgreSQLOrtoDatasAcquisitionUpdateOptions.LastYear, PostgreSQLOrtoDatasAcquisitionUpdateOptions.PageSize, PostgreSQLOrtoDatasAcquisitionUpdateOptions.CommandTimeout, token);
+                                OrtoDatasAcquisitionUpdateResult? ortoDatasAcquisitionUpdateResult = await ortoDatasPostgreSQLConverter.UpdateOrtoDatasAcquisitionAsync(ortoSheetPostgreSQLConverter, [countyId], PostgreSQLOrtoDatasAcquisitionUpdateOptions.LastYear, PostgreSQLOrtoDatasAcquisitionUpdateOptions.PageSize, PostgreSQLOrtoDatasAcquisitionUpdateOptions.CommandTimeout, cancellationToken: token);
                                 if (ortoDatasAcquisitionUpdateResult is null)
                                 {
                                     Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "Acquisition backfill of county part {CountyId} could not run - the backfill stops", countyId);
@@ -178,6 +198,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
                                 Interlocked.Add(ref changed, ortoDatasAcquisitionUpdateResult.Changed);
                                 Interlocked.Add(ref images, ortoDatasAcquisitionUpdateResult.Images);
                                 Interlocked.Add(ref dated, ortoDatasAcquisitionUpdateResult.Dated);
+                                Interlocked.Add(ref skipped, ortoDatasAcquisitionUpdateResult.Skipped);
 
                                 Serilog.Modify.Log("Acquisition backfill: county part {CountyId} - {Sheets} sheets, {Rows} rows read, {Changed} written, {Images} images, {Dated} dated", countyId, ortoDatasAcquisitionUpdateResult.Sheets, ortoDatasAcquisitionUpdateResult.Rows, ortoDatasAcquisitionUpdateResult.Changed, ortoDatasAcquisitionUpdateResult.Images, ortoDatasAcquisitionUpdateResult.Dated);
 
@@ -195,6 +216,18 @@ namespace DiGi.GIS.PostgreSQL.Classes
                             catch (OperationCanceledException)
                             {
                                 // Another part failed and cancelled this run - stop quietly at the next page boundary.
+                            }
+                            catch (Exception exception) when (exception.IsDataCorrupted())
+                            {
+                                // Unreadable stored data the walk could not step over (DiGi.GIS.PostgreSQL#178): this part
+                                // is recorded and the other workers go on.
+                                Serilog.Modify.Log(exception, "Acquisition backfill of county part {CountyId} stopped on data the server cannot read - the other parts go on", countyId);
+                                lock (progressLock)
+                                {
+                                    failedCountyIds.Add(countyId);
+                                    done++;
+                                    progress?.Report(done);
+                                }
                             }
                             catch (Exception exception)
                             {
@@ -219,9 +252,16 @@ namespace DiGi.GIS.PostgreSQL.Classes
                 }
             }
 
-            OrtoDatasAcquisitionUpdateResult = new OrtoDatasAcquisitionUpdateResult(countyIds, sheets, rows, changed, images, dated);
+            failedCountyIds.Sort();
+            OrtoDatasAcquisitionUpdateResult = new OrtoDatasAcquisitionUpdateResult(countyIds, sheets, rows, changed, images, dated, skipped, failedCountyIds.Count == 0 ? null : failedCountyIds);
 
-            Serilog.Modify.Log("Acquisition backfill done: {Parts} county parts, {Rows} rows read, {Changed} written, {Images} images, {Dated} dated", countyIds.Length, rows, changed, images, dated);
+            Serilog.Modify.Log("Acquisition backfill done: {Parts} county parts, {Rows} rows read, {Changed} written, {Images} images, {Dated} dated, {Skipped} unreadable rows skipped", countyIds.Length, rows, changed, images, dated, skipped);
+
+            if (failedCountyIds.Count != 0)
+            {
+                Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "Acquisition backfill: {Failed} county parts stopped on data the server cannot read and were not finished: {CountyIds}", failedCountyIds.Count, string.Join(",", failedCountyIds));
+                return false;
+            }
 
             return true;
         }

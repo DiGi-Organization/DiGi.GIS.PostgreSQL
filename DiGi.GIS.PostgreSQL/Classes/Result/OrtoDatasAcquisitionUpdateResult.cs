@@ -8,6 +8,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
 {
     /// <summary>
     /// The outcome of an acquisition-date backfill of <c>orto_datas</c> (<see cref="Modify.UpdateOrtoDatasAcquisitionAsync"/>): the rows and images read, the rows whose acquisition rows (<c>orto_data_acquisition</c>) were written, and how many images an index sheet dated.
+    /// <para>Since DiGi.GIS.PostgreSQL#178 it also says what the walk could not read: <see cref="Skipped"/> rows whose stored series the server could not read (<c>XX001</c>) and <see cref="FailedCountyIds"/>, the parts a server read error stopped before their end. A result saved before then reads both as empty.</para>
     /// </summary>
     public class OrtoDatasAcquisitionUpdateResult : SerializableResult, IGISPostgreSQLSerializableObject
     {
@@ -20,6 +21,9 @@ namespace DiGi.GIS.PostgreSQL.Classes
         [JsonInclude, JsonPropertyName(nameof(Dated))]
         private readonly long dated;
 
+        [JsonInclude, JsonPropertyName(nameof(FailedCountyIds))]
+        private readonly List<int>? failedCountyIds;
+
         [JsonInclude, JsonPropertyName(nameof(Images))]
         private readonly long images;
 
@@ -28,6 +32,9 @@ namespace DiGi.GIS.PostgreSQL.Classes
 
         [JsonInclude, JsonPropertyName(nameof(Sheets))]
         private readonly long sheets;
+
+        [JsonInclude, JsonPropertyName(nameof(Skipped))]
+        private readonly long skipped;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="OrtoDatasAcquisitionUpdateResult"/> class.
@@ -38,7 +45,17 @@ namespace DiGi.GIS.PostgreSQL.Classes
         /// <param name="changed">The rows whose acquisition rows were inserted or changed.</param>
         /// <param name="images">The images of the rows read.</param>
         /// <param name="dated">The images an index sheet dated after the backfill; the rest stay undated.</param>
-        public OrtoDatasAcquisitionUpdateResult(IEnumerable<int>? countyIds, long sheets, long rows, long changed, long images, long dated)
+        /// <param name="skipped">The rows skipped because the server could not read their stored series (<c>XX001</c>).</param>
+        /// <param name="failedCountyIds">The county parts a server read error stopped before their end, or null when none did.</param>
+        public OrtoDatasAcquisitionUpdateResult(
+            IEnumerable<int>? countyIds,
+            long sheets,
+            long rows,
+            long changed,
+            long images,
+            long dated,
+            long skipped = 0,
+            IEnumerable<int>? failedCountyIds = null)
         {
             this.countyIds = countyIds is null ? null : [.. countyIds];
             this.sheets = sheets;
@@ -46,6 +63,8 @@ namespace DiGi.GIS.PostgreSQL.Classes
             this.changed = changed;
             this.images = images;
             this.dated = dated;
+            this.skipped = skipped;
+            this.failedCountyIds = failedCountyIds is null ? null : [.. failedCountyIds];
         }
 
         /// <summary>
@@ -63,6 +82,8 @@ namespace DiGi.GIS.PostgreSQL.Classes
                 changed = ortoDatasAcquisitionUpdateResult.changed;
                 images = ortoDatasAcquisitionUpdateResult.images;
                 dated = ortoDatasAcquisitionUpdateResult.dated;
+                skipped = ortoDatasAcquisitionUpdateResult.skipped;
+                failedCountyIds = ortoDatasAcquisitionUpdateResult.failedCountyIds is null ? null : new List<int>(ortoDatasAcquisitionUpdateResult.failedCountyIds);
             }
         }
 
@@ -94,6 +115,12 @@ namespace DiGi.GIS.PostgreSQL.Classes
         public long Dated => dated;
 
         /// <summary>
+        /// Gets the county parts a server read error (<see cref="Query.IsDataCorrupted(System.Exception?)"/>) stopped before their end, or null when none did; their rows read before the error are written, the rest are not (DiGi.GIS.PostgreSQL#178).
+        /// </summary>
+        [JsonIgnore]
+        public List<int>? FailedCountyIds => failedCountyIds is null ? null : new List<int>(failedCountyIds);
+
+        /// <summary>
         /// Gets the images of the rows read.
         /// </summary>
         [JsonIgnore]
@@ -110,5 +137,11 @@ namespace DiGi.GIS.PostgreSQL.Classes
         /// </summary>
         [JsonIgnore]
         public long Sheets => sheets;
+
+        /// <summary>
+        /// Gets the rows skipped because the server could not read their stored series even after the retries (<c>XX001</c>); each is logged with its county part, id and reference, and none is counted in <see cref="Rows"/> (DiGi.GIS.PostgreSQL#178).
+        /// </summary>
+        [JsonIgnore]
+        public long Skipped => skipped;
     }
 }

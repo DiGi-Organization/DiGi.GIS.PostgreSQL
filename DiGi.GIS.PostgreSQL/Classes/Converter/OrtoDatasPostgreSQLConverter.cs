@@ -2693,9 +2693,115 @@ namespace DiGi.GIS.PostgreSQL.Classes
         /// <returns>A task that represents the asynchronous operation. The task result contains the series of the page by row id, and the position to continue from: the last row's position when the page came back full, <see cref="string.Empty"/> when the partition is exhausted (also for a missing or empty one), or null when the read cannot run (no connection, a non-positive page size, a malformed position, a server older than PostgreSQL 14).</returns>
         public static async Task<(Dictionary<long, GIS.Classes.OrtoDatas>? OrtoDatas, string? Position)> PullByPhysicalOrderAsync(NpgsqlConnection? npgsqlConnection, int countyId, string? lastPosition, int pageSize = 100, int commandTimeout = 120, CancellationToken cancellationToken = default)
         {
+            Dictionary<long, GIS.Classes.OrtoDatas> result = [];
+            string? position = await PullByPhysicalOrderAsync(
+                npgsqlConnection,
+                countyId,
+                ["id", "object"],
+                lastPosition,
+                pageSize,
+                commandTimeout,
+                npgsqlDataReader =>
+                {
+                    if (npgsqlDataReader.IsDBNull(1) || JsonNode.Parse(npgsqlDataReader.GetString(1)) is not JsonObject jsonObject)
+                    {
+                        return false;
+                    }
+
+                    result[npgsqlDataReader.GetInt64(0)] = new GIS.Classes.OrtoDatas(jsonObject);
+                    return true;
+                },
+                cancellationToken);
+
+            return position is null ? (null, null) : (result, position);
+        }
+
+        /// <summary>
+        /// Asynchronously reads one page of a county part's <c>orto_datas</c> row ids and references in physical (heap) order, without the <c>object</c> column, continuing after the position the previous page ended at (DiGi.GIS.PostgreSQL#178).
+        /// <para>The windows, sizing and positions are those of <see cref="PullByPhysicalOrderAsync(NpgsqlConnection?, int, string?, int, int, CancellationToken)"/>, so a page of this listing covers the same rows a series page from the same position would, except that every row counts towards the page, an empty <c>object</c> included. Because the stored series is never read, nothing is detoasted: the listing still answers when one row's series cannot be read (<c>XX001</c>), and each row can then be read on its own (<see cref="GetOrtoDatasByIdAsync(NpgsqlConnection?, int, long, int, CancellationToken)"/>) to pin the unreadable one down.</para>
+        /// </summary>
+        /// <param name="npgsqlConnection">The open database connection.</param>
+        /// <param name="countyId">The county part whose partition is read.</param>
+        /// <param name="lastPosition">The position the previous call returned, or null to start at the beginning of the partition.</param>
+        /// <param name="pageSize">The maximum number of rows to read. Must be positive.</param>
+        /// <param name="commandTimeout">The timeout in seconds for each command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The cancellation token to monitor for cancellation requests.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the references of the page by row id, in physical order, and the position to continue from: the last row's position when the page came back full, <see cref="string.Empty"/> when the partition is exhausted (also for a missing or empty one), or null when the read cannot run (no connection, a non-positive page size, a malformed position, a server older than PostgreSQL 14).</returns>
+        public static async Task<(List<KeyValuePair<long, string>>? References, string? Position)> PullReferencesByPhysicalOrderAsync(NpgsqlConnection? npgsqlConnection, int countyId, string? lastPosition, int pageSize = 100, int commandTimeout = 120, CancellationToken cancellationToken = default)
+        {
+            List<KeyValuePair<long, string>> result = [];
+            string? position = await PullByPhysicalOrderAsync(
+                npgsqlConnection,
+                countyId,
+                ["id", "reference"],
+                lastPosition,
+                pageSize,
+                commandTimeout,
+                npgsqlDataReader =>
+                {
+                    result.Add(new KeyValuePair<long, string>(npgsqlDataReader.GetInt64(0), npgsqlDataReader.IsDBNull(1) ? string.Empty : npgsqlDataReader.GetString(1)));
+                    return true;
+                },
+                cancellationToken);
+
+            return position is null ? (null, null) : (result, position);
+        }
+
+        /// <summary>
+        /// Asynchronously reads the stored series of one <c>orto_datas</c> row of a county part by its row id (DiGi.GIS.PostgreSQL#178).
+        /// <para>One statement per row: meant for isolating an unreadable row inside a page that failed to read (<see cref="PullReferencesByPhysicalOrderAsync"/>), not for walking a partition. A row whose series cannot be read throws the server's <see cref="PostgresException"/> (<c>XX001</c>, <see cref="Query.IsDataCorrupted(Exception?)"/>), so the caller can tell it apart from a missing row.</para>
+        /// </summary>
+        /// <param name="npgsqlConnection">The open database connection.</param>
+        /// <param name="countyId">The county part the row is filed under.</param>
+        /// <param name="id">The row id.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The cancellation token to monitor for cancellation requests.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the series, or null when there is no connection, the row or its partition does not exist, or the row stores no series.</returns>
+        public static async Task<GIS.Classes.OrtoDatas?> GetOrtoDatasByIdAsync(NpgsqlConnection? npgsqlConnection, int countyId, long id, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            await using NpgsqlCommand npgsqlCommand = new($"SELECT object FROM {TableName.OrtoDatas} WHERE county_id = @county_id AND id = @id", npgsqlConnection);
+            npgsqlCommand.CommandTimeout = commandTimeout;
+            npgsqlCommand.Parameters.Add(new NpgsqlParameter("county_id", NpgsqlDbType.Integer) { Value = countyId });
+            npgsqlCommand.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Bigint) { Value = id });
+
+            try
+            {
+                await using NpgsqlDataReader npgsqlDataReader = await npgsqlCommand.ExecuteReaderAsync(cancellationToken);
+                if (!await npgsqlDataReader.ReadAsync(cancellationToken) || npgsqlDataReader.IsDBNull(0))
+                {
+                    return null;
+                }
+
+                return JsonNode.Parse(npgsqlDataReader.GetString(0)) is JsonObject jsonObject ? new GIS.Classes.OrtoDatas(jsonObject) : null;
+            }
+            catch (PostgresException postgresException) when (postgresException.SqlState == PostgresErrorCodes.UndefinedTable)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Reads one page of a county part's partition in physical order, handing every row to <paramref name="read"/> - the windowing shared by <see cref="PullByPhysicalOrderAsync(NpgsqlConnection?, int, string?, int, int, CancellationToken)"/> and <see cref="PullReferencesByPhysicalOrderAsync"/>.
+        /// </summary>
+        /// <param name="npgsqlConnection">The open database connection.</param>
+        /// <param name="countyId">The county part whose partition is read.</param>
+        /// <param name="columnUniqueIds">The columns to read; the row position follows them as the next column.</param>
+        /// <param name="lastPosition">The position the previous call returned, or null to start at the beginning of the partition.</param>
+        /// <param name="pageSize">The maximum number of rows that count towards the page.</param>
+        /// <param name="commandTimeout">The timeout in seconds for each command.</param>
+        /// <param name="read">Reads one row; returns true when the row counts towards the page.</param>
+        /// <param name="cancellationToken">The cancellation token to monitor for cancellation requests.</param>
+        /// <returns>The position to continue from, <see cref="string.Empty"/> when the partition is exhausted, or null when the read cannot run.</returns>
+        private static async Task<string?> PullByPhysicalOrderAsync(NpgsqlConnection? npgsqlConnection, int countyId, string[] columnUniqueIds, string? lastPosition, int pageSize, int commandTimeout, Func<NpgsqlDataReader, bool> read, CancellationToken cancellationToken)
+        {
             if (npgsqlConnection is null || pageSize < 1 || !DiGi.PostgreSQL.Table.Query.IsPhysicalOrderSupported(npgsqlConnection))
             {
-                return (null, null);
+                return null;
             }
 
             long block_Lower = 0;
@@ -2706,17 +2812,17 @@ namespace DiGi.GIS.PostgreSQL.Classes
                 System.Text.RegularExpressions.Match match = System.Text.RegularExpressions.Regex.Match(lastPosition, @"^\((\d{1,10}),(\d{1,5})\)$");
                 if (!match.Success || !uint.TryParse(match.Groups[1].Value, out uint block) || !ushort.TryParse(match.Groups[2].Value, out _))
                 {
-                    return (null, null);
+                    return null;
                 }
 
                 block_Lower = block;
                 position_Lower = lastPosition;
             }
 
-            string? commandText = DiGi.PostgreSQL.Table.Query.PhysicalOrderPullCommandText(TableName.OrtoDatas, ["id", "object"], "county_id");
+            string? commandText = DiGi.PostgreSQL.Table.Query.PhysicalOrderPullCommandText(TableName.OrtoDatas, columnUniqueIds, "county_id");
             if (commandText is null)
             {
-                return (null, null);
+                return null;
             }
 
             long blockCount;
@@ -2735,7 +2841,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
                 await using NpgsqlDataReader npgsqlDataReader_Statistics = await npgsqlCommand_Statistics.ExecuteReaderAsync(cancellationToken);
                 if (!await npgsqlDataReader_Statistics.ReadAsync(cancellationToken))
                 {
-                    return ([], string.Empty);
+                    return string.Empty;
                 }
 
                 blockCount = npgsqlDataReader_Statistics.GetInt64(0);
@@ -2748,7 +2854,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
             }
             catch (PostgresException postgresException) when (postgresException.SqlState == PostgresErrorCodes.UndefinedTable)
             {
-                return ([], string.Empty);
+                return string.Empty;
             }
 
             // A partition that was never analysed reports reltuples -1: count its rows instead of guessing its density.
@@ -2761,15 +2867,16 @@ namespace DiGi.GIS.PostgreSQL.Classes
                 long count = System.Convert.ToInt64(await npgsqlCommand_Count.ExecuteScalarAsync(cancellationToken), CultureInfo.CurrentCulture);
                 if (count == 0)
                 {
-                    return ([], string.Empty);
+                    return string.Empty;
                 }
 
                 rowsPerBlock = (double)count / Math.Max(1, blockCount);
             }
 
             long blockStep = Math.Max(1, (long)Math.Ceiling(pageSize / Math.Max(rowsPerBlock.Value, 0.001)));
+            int positionOrdinal = columnUniqueIds.Length;
 
-            Dictionary<long, GIS.Classes.OrtoDatas> result = [];
+            int counted = 0;
             string? position_Last = null;
             while (block_Lower < blockCount)
             {
@@ -2781,22 +2888,22 @@ namespace DiGi.GIS.PostgreSQL.Classes
                     npgsqlCommand_Select.Parameters.Add(new NpgsqlParameter("partitionValue", NpgsqlDbType.Integer) { Value = countyId });
                     npgsqlCommand_Select.Parameters.AddWithValue("lowerPosition", position_Lower);
                     npgsqlCommand_Select.Parameters.AddWithValue("upperPosition", $"({block_Upper},0)");
-                    npgsqlCommand_Select.Parameters.AddWithValue("pageSize", pageSize - result.Count);
+                    npgsqlCommand_Select.Parameters.AddWithValue("pageSize", pageSize - counted);
 
                     await using NpgsqlDataReader npgsqlDataReader_Select = await npgsqlCommand_Select.ExecuteReaderAsync(cancellationToken);
                     while (await npgsqlDataReader_Select.ReadAsync(cancellationToken))
                     {
-                        position_Last = npgsqlDataReader_Select.GetString(2);
-                        if (!npgsqlDataReader_Select.IsDBNull(1) && JsonNode.Parse(npgsqlDataReader_Select.GetString(1)) is JsonObject jsonObject)
+                        position_Last = npgsqlDataReader_Select.GetString(positionOrdinal);
+                        if (read(npgsqlDataReader_Select))
                         {
-                            result[npgsqlDataReader_Select.GetInt64(0)] = new GIS.Classes.OrtoDatas(jsonObject);
+                            counted++;
                         }
                     }
                 }
 
-                if (result.Count >= pageSize)
+                if (counted >= pageSize)
                 {
-                    return (result, position_Last);
+                    return position_Last;
                 }
 
                 // Offsets start at 1, so "(n,0)" is below every row of block n.
@@ -2804,7 +2911,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
                 position_Lower = $"({block_Upper},0)";
             }
 
-            return (result, string.Empty);
+            return string.Empty;
         }
 
         /// <summary>
