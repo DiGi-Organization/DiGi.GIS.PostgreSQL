@@ -188,12 +188,14 @@ namespace DiGi.GIS.PostgreSQL
 
         /// <summary>
         /// Finds the <see cref="StatisticalUnit"/> matching the specified territorial name, code, and administrative type.
-        /// <para>A <see cref="Enums.AdministrativeArealType.Municipality"/> is matched by its code over every unit first, and by its name only when no code matches: a gmina that changed its type or county since the census is named by two units, the historical one holding no data from then on (DiGi-Organization/DiGi.GIS.PostgreSQL#149).</para>
+        /// <para>A voivodeship, county or municipality is matched by its TERYT code (2, 4 or 7 digits) over every unit of that level first, and by its name only when no unit carries the code. A BDL unit identifier is another code space than TERYT - the voivodeship is its digits 3-4, the county its digits 8-9, the municipality its digits 10-12 - so a TERYT code is never compared with the start or the end of an identifier; the whole identifier is accepted as a code too.</para>
+        /// <para>A name is compared whole, never by its ending: "DOLNOŚLĄSKIE" ends with "ŚLĄSKIE" and county names repeat across the country, so ending and unit-by-unit name matching took 3 voivodeships and 14 counties to a unit elsewhere. A county or municipality name is looked for only in the voivodeship its code names, when it has one.</para>
+        /// <para>The code before the name also matters for a gmina that changed its type or county since the census: it is named by two units, the historical one holding no data from then on (DiGi-Organization/DiGi.GIS.PostgreSQL#149).</para>
         /// <para>A <see cref="Enums.AdministrativeArealType.Subdivision"/> matches nothing here: its name alone does not say where it is (DiGi-Organization/DiGi.GIS.PostgreSQL#148). Match a subdivision with its path, <see cref="Match(StatisticalUnit?, AdministrativeAreal2DReference?, AdministrativeAreal2DReferencePath?, IEnumerable{string?}?)"/>.</para>
         /// </summary>
         /// <param name="rootStatisticalUnit">The root statistical unit hierarchy.</param>
         /// <param name="name">The territorial entity name.</param>
-        /// <param name="code">The territorial entity code.</param>
+        /// <param name="code">The territorial entity TERYT code.</param>
         /// <param name="administrativeArealType">The administrative area type.</param>
         /// <returns>The matching <see cref="StatisticalUnit"/> if found; otherwise, null.</returns>
         public static StatisticalUnit? Match(this StatisticalUnit? rootStatisticalUnit, string? name, string? code, AdministrativeArealType administrativeArealType)
@@ -208,37 +210,94 @@ namespace DiGi.GIS.PostgreSQL
                 return rootStatisticalUnit;
             }
 
+            // A subdivision is not matched by its name alone: subdivision names repeat across the country, so a
+            // name-only match took a Warsaw neighbourhood to a same-named village elsewhere (DiGi.GIS.PostgreSQL#148).
+            // It is matched with its path instead - Match(StatisticalUnit?, AdministrativeAreal2DReference?, AdministrativeAreal2DReferencePath?, IEnumerable<string?>?).
+            StatisticalUnitType statisticalUnitType;
+            int length_Code;
+            switch (administrativeArealType)
+            {
+                case Enums.AdministrativeArealType.Voivodeship:
+                    statisticalUnitType = StatisticalUnitType.voivedships;
+                    length_Code = 2;
+                    break;
+
+                case Enums.AdministrativeArealType.County:
+                    statisticalUnitType = StatisticalUnitType.counties;
+                    length_Code = 4;
+                    break;
+
+                case Enums.AdministrativeArealType.Municipality:
+                    statisticalUnitType = StatisticalUnitType.municipalities;
+                    length_Code = 7;
+                    break;
+
+                default:
+                    return null;
+            }
+
+            IEnumerable<StatisticalUnit>? statisticalUnits = rootStatisticalUnit.GetStatisticalUnits(includeNested: true, x => x?.GetStatisticalUnitType() == statisticalUnitType);
+            if (statisticalUnits is null)
+            {
+                return null;
+            }
+
             string cleanName = name?.Trim().ToUpperInvariant() ?? string.Empty;
             string cleanCode = code?.Trim() ?? string.Empty;
 
-            if (administrativeArealType == Enums.AdministrativeArealType.Voivodeship)
+            // The TERYT code a 12-digit BDL unit identifier stands for at the level asked for.
+            string? Teryt(string? code_Unit)
             {
-                IEnumerable<StatisticalUnit>? voivodeships = rootStatisticalUnit.GetStatisticalUnits(includeNested: true, x => x?.GetStatisticalUnitType() == StatisticalUnitType.voivedships);
-                if (voivodeships is null)
+                if (code_Unit is null || code_Unit.Length != 12)
                 {
                     return null;
                 }
 
-                foreach (StatisticalUnit voivodeship in voivodeships)
+                string result = code_Unit.Substring(2, 2);
+                if (length_Code >= 4)
+                {
+                    result += code_Unit.Substring(7, 2);
+                }
+
+                if (length_Code == 7)
+                {
+                    result += code_Unit.Substring(9, 3);
+                }
+
+                return result;
+            }
+
+            // The code first, over every unit, and only then the name.
+            if (!string.IsNullOrWhiteSpace(cleanCode))
+            {
+                foreach (StatisticalUnit statisticalUnit in statisticalUnits)
+                {
+                    string? code_Unit = statisticalUnit.UnitCode?.Code;
+                    if (code_Unit == cleanCode || Teryt(code_Unit) == cleanCode)
+                    {
+                        return statisticalUnit;
+                    }
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(cleanName))
+            {
+                return null;
+            }
+
+            // A county or municipality name repeats between voivodeships, a voivodeship name does not.
+            if (length_Code > 2 && cleanCode.Length == length_Code)
+            {
+                string code_Voivodeship = cleanCode.Substring(0, 2);
+                statisticalUnits = statisticalUnits.Where(x => Teryt(x.UnitCode?.Code)?.StartsWith(code_Voivodeship, StringComparison.Ordinal) == true);
+            }
+
+            if (administrativeArealType == Enums.AdministrativeArealType.Voivodeship)
+            {
+                foreach (StatisticalUnit voivodeship in statisticalUnits)
                 {
                     string vName = voivodeship.Name?.Trim().ToUpperInvariant() ?? string.Empty;
-                    string? vPrefix = voivodeship.UnitCode?.GetPrefix();
-                    string? vFullCode = voivodeship.UnitCode?.Code;
-
-                    if (!string.IsNullOrWhiteSpace(cleanCode))
-                    {
-                        if (vPrefix is not null && (cleanCode.StartsWith(vPrefix, StringComparison.CurrentCulture) || vPrefix.StartsWith(cleanCode, StringComparison.CurrentCulture) || vPrefix.EndsWith(cleanCode, StringComparison.CurrentCulture)))
-                        {
-                            return voivodeship;
-                        }
-
-                        if (vFullCode is not null && vFullCode.Length >= 4 && cleanCode.Length == 2 && vFullCode.Substring(2, 2) == cleanCode)
-                        {
-                            return voivodeship;
-                        }
-                    }
-
-                    if (!string.IsNullOrWhiteSpace(cleanName) && (vName == cleanName || vName == "WOJEWÓDZTWO " + cleanName || cleanName.EndsWith(vName, StringComparison.CurrentCulture) || vName.EndsWith(cleanName, StringComparison.CurrentCulture)))
+                    if (vName == cleanName || vName == "WOJEWÓDZTWO " + cleanName || cleanName == "WOJEWÓDZTWO " + vName)
                     {
                         return voivodeship;
                     }
@@ -249,13 +308,7 @@ namespace DiGi.GIS.PostgreSQL
 
             if (administrativeArealType == Enums.AdministrativeArealType.County)
             {
-                IEnumerable<StatisticalUnit>? counties = rootStatisticalUnit.GetStatisticalUnits(includeNested: true, x => x?.GetStatisticalUnitType() == StatisticalUnitType.counties);
-                if (counties is null)
-                {
-                    return null;
-                }
-
-                foreach (StatisticalUnit county in counties)
+                foreach (StatisticalUnit county in statisticalUnits)
                 {
                     string cName = county.Name?.Trim().ToUpperInvariant() ?? string.Empty;
                     int indexOD = cName.IndexOf(" OD ", StringComparison.Ordinal);
@@ -267,47 +320,7 @@ namespace DiGi.GIS.PostgreSQL
                         cName = cName.Substring(0, Math.Min(indexOD, indexDO)).Trim();
                     }
 
-                    string expectedPowiat = "POWIAT " + cleanName;
-                    string expectedPowiatM = "POWIAT M. " + cleanName;
-
-                    if (cName == expectedPowiat || cName == expectedPowiatM || cName == cleanName || cName == "M. " + cleanName)
-                    {
-                        return county;
-                    }
-
-                    string? cFullCode = county.UnitCode?.Code;
-                    if (!string.IsNullOrWhiteSpace(cleanCode))
-                    {
-                        if (county.UnitCode?.GetPrefix() is string cPrefix && (cleanCode.StartsWith(cPrefix, StringComparison.CurrentCulture) || cPrefix.StartsWith(cleanCode, StringComparison.CurrentCulture)))
-                        {
-                            return county;
-                        }
-
-                        // Map TERYT 4-digit code (Voivodeship 2 digits + County 2 digits) to BDL 9-digit unit code
-                        if (cFullCode is not null && cFullCode.Length >= 9 && cleanCode.Length == 4)
-                        {
-                            string terytSlice = string.Concat(cFullCode.AsSpan(2, 2), cFullCode.AsSpan(7, 2));
-                            if (terytSlice == cleanCode)
-                            {
-                                return county;
-                            }
-                        }
-                    }
-                }
-
-                foreach (StatisticalUnit county in counties)
-                {
-                    string cName = county.Name?.Trim().ToUpperInvariant() ?? string.Empty;
-                    int indexOD = cName.IndexOf(" OD ", StringComparison.Ordinal);
-                    int indexDO = cName.IndexOf(" DO ", StringComparison.Ordinal);
-                    if (indexOD > 0 || indexDO > 0)
-                    {
-                        indexOD = indexOD == -1 ? indexDO : indexOD;
-                        indexDO = indexDO == -1 ? indexOD : indexDO;
-                        cName = cName.Substring(0, Math.Min(indexOD, indexDO)).Trim();
-                    }
-
-                    if (!string.IsNullOrWhiteSpace(cleanName) && (cName.EndsWith(cleanName, StringComparison.CurrentCulture) || cleanName.EndsWith(cName.Replace("POWIAT ", "").Trim(), StringComparison.CurrentCulture)))
+                    if (cName == cleanName || cName == "POWIAT " + cleanName || cName == "POWIAT M. " + cleanName || cName == "POWIAT M. ST. " + cleanName || cName == "M. " + cleanName)
                     {
                         return county;
                     }
@@ -316,94 +329,53 @@ namespace DiGi.GIS.PostgreSQL
                 return null;
             }
 
-            if (administrativeArealType == Enums.AdministrativeArealType.Municipality)
+            string normalizedAdminName = cleanName;
+            if (normalizedAdminName.StartsWith("M. ST.", StringComparison.CurrentCulture))
             {
-                IEnumerable<StatisticalUnit>? municipalities = rootStatisticalUnit.GetStatisticalUnits(includeNested: true, x => x?.GetStatisticalUnitType() == StatisticalUnitType.municipalities);
-                if (municipalities is null)
-                {
-                    return null;
-                }
+                normalizedAdminName = normalizedAdminName.Replace(" ", string.Empty) + " OD 2002";
+            }
+            else if (normalizedAdminName.StartsWith("M.", StringComparison.CurrentCulture))
+            {
+                normalizedAdminName = normalizedAdminName.Substring(2).Trim();
+            }
 
-                string normalizedAdminName = cleanName;
-                if (normalizedAdminName.StartsWith("M. ST.", StringComparison.CurrentCulture))
-                {
-                    normalizedAdminName = normalizedAdminName.Replace(" ", string.Empty) + " OD 2002";
-                }
-                else if (normalizedAdminName.StartsWith("M.", StringComparison.CurrentCulture))
-                {
-                    normalizedAdminName = normalizedAdminName.Substring(2).Trim();
-                }
+            foreach (StatisticalUnit municipality in statisticalUnits)
+            {
+                string mName = municipality.Name?.Trim().ToUpperInvariant() ?? string.Empty;
+                MunicipalityType? municipalityType = municipality.MunicipalityType();
 
-                // The code first, over every unit, and only then the name: a gmina that changed its type or its county since the
-                // census keeps its name on two BDL units - the historical one, holding no data from then on, and the current one
-                // its TERYT code names - and a name tried unit by unit took whichever came first. Czerwińsk nad Wisłą
-                // (071422520042, rural until 2024) was matched instead of 071422520043, which holds the 2021 census and the
-                // population, and 117 municipalities nationwide the same way (DiGi.GIS.PostgreSQL#149).
-                if (!string.IsNullOrWhiteSpace(cleanCode))
+                if (municipalityType.HasValue)
                 {
-                    foreach (StatisticalUnit municipality in municipalities)
+                    if (normalizedAdminName.EndsWith("(GM. MIEJSKA)", StringComparison.CurrentCulture) && GIS.Query.IsUrban(municipalityType.Value))
                     {
-                        if (municipality.UnitCode?.GetPrefix() is string mPrefix && (cleanCode.StartsWith(mPrefix, StringComparison.CurrentCulture) || mPrefix.StartsWith(cleanCode, StringComparison.CurrentCulture)))
-                        {
-                            return municipality;
-                        }
-
-                        // Map TERYT 7-digit code (Voivodeship 2 + County 2 + Municipality 3) to BDL 12-digit unit code
-                        string? mFullCode = municipality.UnitCode?.Code;
-                        if (mFullCode is not null && mFullCode.Length == 12 && cleanCode.Length == 7)
-                        {
-                            string terytSlice = string.Concat(mFullCode.AsSpan(2, 2), mFullCode.AsSpan(7, 2), mFullCode.AsSpan(9, 3));
-                            if (terytSlice == cleanCode)
-                            {
-                                return municipality;
-                            }
-                        }
+                        mName = $"{mName} (GM. MIEJSKA)";
+                    }
+                    else if (normalizedAdminName.EndsWith("(GM. WIEJSKA)", StringComparison.CurrentCulture) && !GIS.Query.IsUrban(municipalityType.Value))
+                    {
+                        mName = $"{mName} (GM. WIEJSKA)";
                     }
                 }
 
-                foreach (StatisticalUnit municipality in municipalities)
+                if (mName == normalizedAdminName || mName == cleanName)
+                {
+                    return municipality;
+                }
+            }
+
+            int parenStart = normalizedAdminName.LastIndexOf('(');
+            if (parenStart > 0)
+            {
+                string baseName = normalizedAdminName.Substring(0, parenStart).Trim();
+                foreach (StatisticalUnit municipality in statisticalUnits)
                 {
                     string mName = municipality.Name?.Trim().ToUpperInvariant() ?? string.Empty;
-                    MunicipalityType? municipalityType = municipality.MunicipalityType();
-
-                    if (municipalityType.HasValue)
-                    {
-                        if (normalizedAdminName.EndsWith("(GM. MIEJSKA)", StringComparison.CurrentCulture) && GIS.Query.IsUrban(municipalityType.Value))
-                        {
-                            mName = $"{mName} (GM. MIEJSKA)";
-                        }
-                        else if (normalizedAdminName.EndsWith("(GM. WIEJSKA)", StringComparison.CurrentCulture) && !GIS.Query.IsUrban(municipalityType.Value))
-                        {
-                            mName = $"{mName} (GM. WIEJSKA)";
-                        }
-                    }
-
-                    if (mName == normalizedAdminName || mName == cleanName)
+                    if (mName == baseName)
                     {
                         return municipality;
                     }
                 }
-
-                int parenStart = normalizedAdminName.LastIndexOf('(');
-                if (parenStart > 0)
-                {
-                    string baseName = normalizedAdminName.Substring(0, parenStart).Trim();
-                    foreach (StatisticalUnit municipality in municipalities)
-                    {
-                        string mName = municipality.Name?.Trim().ToUpperInvariant() ?? string.Empty;
-                        if (mName == baseName)
-                        {
-                            return municipality;
-                        }
-                    }
-                }
-
-                return null;
             }
 
-            // A subdivision is not matched by its name alone: subdivision names repeat across the country, so a
-            // name-only match took a Warsaw neighbourhood to a same-named village elsewhere (DiGi.GIS.PostgreSQL#148).
-            // It is matched with its path instead - Match(StatisticalUnit?, AdministrativeAreal2DReference?, AdministrativeAreal2DReferencePath?, IEnumerable<string?>?).
             return null;
         }
     }

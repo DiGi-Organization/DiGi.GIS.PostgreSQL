@@ -4343,7 +4343,11 @@ The matching [DiGi\.GIS\.Classes\.StatisticalUnit](https://learn.microsoft.com/e
 
 Finds the [DiGi\.GIS\.Classes\.StatisticalUnit](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.statisticalunit 'DiGi\.GIS\.Classes\.StatisticalUnit') matching the specified territorial name, code, and administrative type\.
 
-A [Municipality](DiGi.GIS.PostgreSQL.Enums.md#DiGi.GIS.PostgreSQL.Enums.AdministrativeArealType.Municipality 'DiGi\.GIS\.PostgreSQL\.Enums\.AdministrativeArealType\.Municipality') is matched by its code over every unit first, and by its name only when no code matches: a gmina that changed its type or county since the census is named by two units, the historical one holding no data from then on (DiGi-Organization/DiGi.GIS.PostgreSQL#149).
+A voivodeship, county or municipality is matched by its TERYT code (2, 4 or 7 digits) over every unit of that level first, and by its name only when no unit carries the code. A BDL unit identifier is another code space than TERYT - the voivodeship is its digits 3-4, the county its digits 8-9, the municipality its digits 10-12 - so a TERYT code is never compared with the start or the end of an identifier; the whole identifier is accepted as a code too.
+
+A name is compared whole, never by its ending: "DOLNOŚLĄSKIE" ends with "ŚLĄSKIE" and county names repeat across the country, so ending and unit-by-unit name matching took 3 voivodeships and 14 counties to a unit elsewhere. A county or municipality name is looked for only in the voivodeship its code names, when it has one.
+
+The code before the name also matters for a gmina that changed its type or county since the census: it is named by two units, the historical one holding no data from then on (DiGi-Organization/DiGi.GIS.PostgreSQL#149).
 
 A [Subdivision](DiGi.GIS.PostgreSQL.Enums.md#DiGi.GIS.PostgreSQL.Enums.AdministrativeArealType.Subdivision 'DiGi\.GIS\.PostgreSQL\.Enums\.AdministrativeArealType\.Subdivision') matches nothing here: its name alone does not say where it is (DiGi-Organization/DiGi.GIS.PostgreSQL#148). Match a subdivision with its path, [Match\(this StatisticalUnit, AdministrativeAreal2DReference, AdministrativeAreal2DReferencePath, IEnumerable&lt;string&gt;\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Query.Match(thisDiGi.GIS.Classes.StatisticalUnit,DiGi.GIS.PostgreSQL.Classes.AdministrativeAreal2DReference,DiGi.GIS.PostgreSQL.Classes.AdministrativeAreal2DReferencePath,System.Collections.Generic.IEnumerable_string_) 'DiGi\.GIS\.PostgreSQL\.Query\.Match\(this DiGi\.GIS\.Classes\.StatisticalUnit, DiGi\.GIS\.PostgreSQL\.Classes\.AdministrativeAreal2DReference, DiGi\.GIS\.PostgreSQL\.Classes\.AdministrativeAreal2DReferencePath, System\.Collections\.Generic\.IEnumerable\<string\>\)').
 
@@ -4368,7 +4372,7 @@ The territorial entity name\.
 
 `code` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
-The territorial entity code\.
+The territorial entity TERYT code\.
 
 <a name='DiGi.GIS.PostgreSQL.Query.Match(thisDiGi.GIS.Classes.StatisticalUnit,string,string,DiGi.GIS.PostgreSQL.Enums.AdministrativeArealType).administrativeArealType'></a>
 
