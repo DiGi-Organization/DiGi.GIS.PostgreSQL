@@ -47,7 +47,7 @@
 	  <!-- IAsyncEnumerable<> of the DiGi.GIS.IO streaming readers is defined in this assembly (DiGi.GIS.IO is
 	       netstandard2.0); the import task's await foreach asks for it by name with CS0012 otherwise
 	       (DiGi.GIS.PostgreSQL#125). -->
-	  <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.9" />
+	  <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.16" />
 	</ItemGroup>
 
 	<Target Name="CopyUserFiles" AfterTargets="Build">
