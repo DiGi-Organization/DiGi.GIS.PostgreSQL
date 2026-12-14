@@ -4,6 +4,7 @@ using DiGi.PostgreSQL.Classes;
 using Npgsql;
 using NpgsqlTypes;
 using System;
+using System.Collections.Generic;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
@@ -66,6 +67,46 @@ namespace DiGi.GIS.PostgreSQL.Classes
             {
                 return null;
             }
+        }
+
+        /// <summary>
+        /// Asynchronously reads every stored test area, ordered by its invariant location key.
+        /// <para>A table that does not exist yet answers an empty list - no area was ever initialized - rather than a failure (<see cref="Query.OrtoAreasCommandText"/>). A row whose <c>object</c> does not parse is skipped.</para>
+        /// </summary>
+        /// <param name="npgsqlConnection">The <see cref="NpgsqlConnection"/> used to connect to the database.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The cancellation token to monitor for cancellation requests.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the areas with their sampled cells, or null when the connection is null.</returns>
+        public static async Task<List<OrtoArea>?> GetOrtoAreasAsync(NpgsqlConnection? npgsqlConnection, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            string commandText = Query.OrtoAreasCommandText();
+
+            List<OrtoArea> ortoAreas = [];
+            try
+            {
+                await using NpgsqlCommand npgsqlCommand = new(commandText, npgsqlConnection);
+                npgsqlCommand.CommandTimeout = commandTimeout;
+
+                await using NpgsqlDataReader npgsqlDataReader = await npgsqlCommand.ExecuteReaderAsync(cancellationToken);
+                while (await npgsqlDataReader.ReadAsync(cancellationToken))
+                {
+                    if (JsonNode.Parse(npgsqlDataReader.GetString(0)) is JsonObject jsonObject)
+                    {
+                        ortoAreas.Add(new OrtoArea(jsonObject));
+                    }
+                }
+            }
+            catch (PostgresException postgresException) when (postgresException.SqlState == PostgresErrorCodes.UndefinedTable)
+            {
+                return [];
+            }
+
+            return ortoAreas;
         }
 
         /// <summary>
@@ -143,6 +184,24 @@ namespace DiGi.GIS.PostgreSQL.Classes
 
             await npgsqlConnection.OpenAsync(cancellationToken);
             return await GetOrtoAreaAsync(npgsqlConnection, areaKey, commandTimeout, cancellationToken);
+        }
+
+        /// <summary>
+        /// Asynchronously reads every stored test area, ordered by its invariant location key, automatically managing the connection.
+        /// </summary>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The cancellation token to monitor for cancellation requests.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the areas with their sampled cells, an empty list when none is stored, or null when nothing could be read.</returns>
+        public async Task<List<OrtoArea>?> GetOrtoAreasAsync(int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+            return await GetOrtoAreasAsync(npgsqlConnection, commandTimeout, cancellationToken);
         }
 
         /// <summary>

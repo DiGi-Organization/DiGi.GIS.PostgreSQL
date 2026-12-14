@@ -4738,6 +4738,24 @@ public static string OrtoAreaObjectsByAreaKeyCommandText();
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The statement\.
 
+<a name='DiGi.GIS.PostgreSQL.Query.OrtoAreasCommandText()'></a>
+
+## Query\.OrtoAreasCommandText\(\) Method
+
+Builds the statement of [GetOrtoAreasAsync\(NpgsqlConnection, int, CancellationToken\)](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter.GetOrtoAreasAsync(Npgsql.NpgsqlConnection,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Classes\.OrtoAreaPostgreSQLConverter\.GetOrtoAreasAsync\(Npgsql\.NpgsqlConnection, int, System\.Threading\.CancellationToken\)'): every stored test area, ordered by its invariant location key\.
+
+The registry holds a handful of hand-chosen test areas, so the statement reads the table whole; the `object` column is read with its cells, exactly as [OrtoAreaByKeyCommandText\(\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Query.OrtoAreaByKeyCommandText() 'DiGi\.GIS\.PostgreSQL\.Query\.OrtoAreaByKeyCommandText\(\)') reads one area. The order makes repeated reads, and an export assembled from them, deterministic.
+
+Parameters: none.
+
+```csharp
+public static string OrtoAreasCommandText();
+```
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The statement\.
+
 <a name='DiGi.GIS.PostgreSQL.Query.OrtoAreaValidationAsync(DiGi.GIS.PostgreSQL.Classes.OrtoAreaPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaLabelPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OrtoAreaObjectPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter,string,System.Nullable_short_,System.Collections.Generic.IEnumerable_string_,int,System.Threading.CancellationToken)'></a>
 
 ## Query\.OrtoAreaValidationAsync\(OrtoAreaPostgreSQLConverter, OrtoAreaLabelPostgreSQLConverter, OrtoAreaObjectPostgreSQLConverter, Building2DPostgreSQLConverter, OpenBuildingPostgreSQLConverter, string, Nullable\<short\>, IEnumerable\<string\>, int, CancellationToken\) Method
