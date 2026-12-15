@@ -4450,6 +4450,29 @@ The stored figure of each subdivision, [null](https://docs.microsoft.com/en-us/d
 [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
 The identifier of the subdivision whose figure applies, or [null](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/null 'https://docs\.microsoft\.com/en\-us/dotnet/csharp/language\-reference/keywords/null') when neither the subdivision nor any of its containers carries one\.
 
+<a name='DiGi.GIS.PostgreSQL.Query.OpenBuildingAttributes(string)'></a>
+
+## Query\.OpenBuildingAttributes\(string\) Method
+
+Maps a dataset key of the open building datasets import to the attribute keys its footprints are counted by \(DiGi\.GIS\.PostgreSQL\#160\)\.
+
+The table is seeded from the release register's `attribute_names` (GET gis/openbuilding/datasets), so it holds one entry per key the releases of that dataset actually carry. A role states which paper quantity a key stands for; a null role counts the key without interpreting it.
+
+```csharp
+public static System.Collections.Generic.List<DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute>? OpenBuildingAttributes(string? datasetKey);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Query.OpenBuildingAttributes(string).datasetKey'></a>
+
+`datasetKey` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The dataset key to resolve\.
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[OpenBuildingAttribute](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttribute')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The attribute keys the dataset is counted by, or null when the key names no dataset\.
+
 <a name='DiGi.GIS.PostgreSQL.Query.OpenBuildingCountyId(DiGi.Geometry.Planar.Classes.BoundingBox2D,DiGi.Geometry.Planar.Interfaces.IPolygonal2D,DiGi.Geometry.Planar.Classes.Point2D,System.Collections.Generic.IDictionary_int,DiGi.Geometry.Planar.Interfaces.IPolygonal2D_,System.Collections.Generic.IDictionary_int,DiGi.GIS.PostgreSQL.Classes.CountyFilingGeometry_,System.Collections.Generic.IDictionary_int,DiGi.Geometry.Planar.Classes.BoundingBox2D_,System.Collections.Generic.IDictionary_int,DiGi.Geometry.Planar.Classes.PolygonalFace2D_,System.Collections.Generic.ISet_int_,DiGi.Geometry.Planar.Classes.BoundingBox2D,double,bool)'></a>
 
 ## Query\.OpenBuildingCountyId\(BoundingBox2D, IPolygonal2D, Point2D, IDictionary\<int,IPolygonal2D\>, IDictionary\<int,CountyFilingGeometry\>, IDictionary\<int,BoundingBox2D\>, IDictionary\<int,PolygonalFace2D\>, ISet\<int\>, BoundingBox2D, double, bool\) Method

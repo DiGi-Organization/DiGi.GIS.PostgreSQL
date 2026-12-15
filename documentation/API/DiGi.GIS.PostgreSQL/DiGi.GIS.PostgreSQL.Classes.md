@@ -18458,6 +18458,362 @@ public class GISPostgreSQLConverterManager : DiGi.PostgreSQL.Classes.PostgreSQLC
 
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.PostgreSQL\.Classes\.PostgreSQLConverterManager&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.postgresql.classes.postgresqlconvertermanager-1 'DiGi\.PostgreSQL\.Classes\.PostgreSQLConverterManager\`1')[IGISPostgreSQLConverter](DiGi.GIS.PostgreSQL.Interfaces.md#DiGi.GIS.PostgreSQL.Interfaces.IGISPostgreSQLConverter 'DiGi\.GIS\.PostgreSQL\.Interfaces\.IGISPostgreSQLConverter')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.postgresql.classes.postgresqlconvertermanager-1 'DiGi\.PostgreSQL\.Classes\.PostgreSQLConverterManager\`1') → GISPostgreSQLConverterManager
 
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute'></a>
+
+## OpenBuildingAttribute Class
+
+One attribute key of an open building dataset, as the attribute completeness read maps it: the key itself, the paper role it stands for when it has one, and the source column that says whether a stored value was measured or estimated \(DiGi\.GIS\.PostgreSQL\#160\)\.
+
+The map is a constant table per dataset, returned by [OpenBuildingAttributes\(string\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Query.OpenBuildingAttributes(string) 'DiGi\.GIS\.PostgreSQL\.Query\.OpenBuildingAttributes\(string\)') and seeded from the release register's `attribute_names`. An entry with a null [FlagKey](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute.FlagKey 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttribute\.FlagKey') counts values only; an entry with a flag also splits its non-null values across [MeasuredValues](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute.MeasuredValues 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttribute\.MeasuredValues'), [EstimatedValues](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute.EstimatedValues 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttribute\.EstimatedValues') and - whatever falls in neither set - unknown.
+
+```csharp
+public class OpenBuildingAttribute
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → OpenBuildingAttribute
+### Constructors
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute.OpenBuildingAttribute(string,string,string,System.Collections.Generic.IEnumerable_string_,System.Collections.Generic.IEnumerable_string_)'></a>
+
+## OpenBuildingAttribute\(string, string, string, IEnumerable\<string\>, IEnumerable\<string\>\) Constructor
+
+Initializes a new instance of the [OpenBuildingAttribute](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttribute') class\.
+
+```csharp
+public OpenBuildingAttribute(string key, string? role=null, string? flagKey=null, System.Collections.Generic.IEnumerable<string>? measuredValues=null, System.Collections.Generic.IEnumerable<string>? estimatedValues=null);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute.OpenBuildingAttribute(string,string,string,System.Collections.Generic.IEnumerable_string_,System.Collections.Generic.IEnumerable_string_).key'></a>
+
+`key` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The attribute key as it appears under `object -> 'Attributes'`\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute.OpenBuildingAttribute(string,string,string,System.Collections.Generic.IEnumerable_string_,System.Collections.Generic.IEnumerable_string_).role'></a>
+
+`role` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The paper role the key stands for \([OpenBuildingAttributeRole](DiGi.GIS.PostgreSQL.Constants.md#DiGi.GIS.PostgreSQL.Constants.OpenBuildingAttributeRole 'DiGi\.GIS\.PostgreSQL\.Constants\.OpenBuildingAttributeRole')\), or null when the key carries no role\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute.OpenBuildingAttribute(string,string,string,System.Collections.Generic.IEnumerable_string_,System.Collections.Generic.IEnumerable_string_).flagKey'></a>
+
+`flagKey` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The key of the attribute whose value says whether the stored value was measured or estimated, or null when the dataset marks no value that way\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute.OpenBuildingAttribute(string,string,string,System.Collections.Generic.IEnumerable_string_,System.Collections.Generic.IEnumerable_string_).measuredValues'></a>
+
+`measuredValues` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The flag values that classify a stored value as measured; used only when [flagKey](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute.OpenBuildingAttribute(string,string,string,System.Collections.Generic.IEnumerable_string_,System.Collections.Generic.IEnumerable_string_).flagKey 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttribute\.OpenBuildingAttribute\(string, string, string, System\.Collections\.Generic\.IEnumerable\<string\>, System\.Collections\.Generic\.IEnumerable\<string\>\)\.flagKey') is set\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute.OpenBuildingAttribute(string,string,string,System.Collections.Generic.IEnumerable_string_,System.Collections.Generic.IEnumerable_string_).estimatedValues'></a>
+
+`estimatedValues` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The flag values that classify a stored value as estimated; used only when [flagKey](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute.OpenBuildingAttribute(string,string,string,System.Collections.Generic.IEnumerable_string_,System.Collections.Generic.IEnumerable_string_).flagKey 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttribute\.OpenBuildingAttribute\(string, string, string, System\.Collections\.Generic\.IEnumerable\<string\>, System\.Collections\.Generic\.IEnumerable\<string\>\)\.flagKey') is set\.
+### Properties
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute.EstimatedValues'></a>
+
+## OpenBuildingAttribute\.EstimatedValues Property
+
+Gets the flag values that classify a stored value as estimated, or null when [FlagKey](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute.FlagKey 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttribute\.FlagKey') is null\.
+
+```csharp
+public System.Collections.Generic.List<string>? EstimatedValues { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute.FlagKey'></a>
+
+## OpenBuildingAttribute\.FlagKey Property
+
+Gets the key of the attribute whose value says whether the stored value was measured or estimated, or null when the dataset marks no value that way\.
+
+```csharp
+public string? FlagKey { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute.Key'></a>
+
+## OpenBuildingAttribute\.Key Property
+
+Gets the attribute key as it appears under `object -> 'Attributes'`\.
+
+```csharp
+public string Key { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute.MeasuredValues'></a>
+
+## OpenBuildingAttribute\.MeasuredValues Property
+
+Gets the flag values that classify a stored value as measured, or null when [FlagKey](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute.FlagKey 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttribute\.FlagKey') is null\.
+
+```csharp
+public System.Collections.Generic.List<string>? MeasuredValues { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttribute.Role'></a>
+
+## OpenBuildingAttribute\.Role Property
+
+Gets the paper role the key stands for \([OpenBuildingAttributeRole](DiGi.GIS.PostgreSQL.Constants.md#DiGi.GIS.PostgreSQL.Constants.OpenBuildingAttributeRole 'DiGi\.GIS\.PostgreSQL\.Constants\.OpenBuildingAttributeRole')\), or null when the key carries no role\.
+
+```csharp
+public string? Role { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult'></a>
+
+## OpenBuildingAttributeCompletenessResult Class
+
+One row of the attribute completeness read of the open building footprint tables \(DiGi\.GIS\.PostgreSQL\#160\): how many rows one county part and one normalised primary source hold, and how complete the values under `object -> 'Attributes'` are for one attribute key\.
+
+Where the map defines a source flag for the key, [MeasuredCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.MeasuredCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult\.MeasuredCount') + [EstimatedCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.EstimatedCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult\.EstimatedCount') + [UnknownCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.UnknownCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult\.UnknownCount') equals [NonNullCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.NonNullCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult\.NonNullCount'), and [NonNullCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.NonNullCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult\.NonNullCount') never exceeds [RowCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.RowCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult\.RowCount'). Where it defines none, all three flag counts are `null` - not zero: the dataset marks no value as measured or estimated (unknown, never zero).
+
+```csharp
+public class OpenBuildingAttributeCompletenessResult : DiGi.Core.Classes.SerializableResult, DiGi.GIS.PostgreSQL.Interfaces.IGISPostgreSQLSerializableObject, DiGi.Core.Interfaces.ISerializableObject, DiGi.Core.Interfaces.ICloneableObject<DiGi.Core.Interfaces.ISerializableObject>, DiGi.Core.Interfaces.ICloneableObject, DiGi.Core.Interfaces.IObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → [DiGi\.Core\.Classes\.SerializableResult](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableresult 'DiGi\.Core\.Classes\.SerializableResult') → OpenBuildingAttributeCompletenessResult
+
+Implements [IGISPostgreSQLSerializableObject](DiGi.GIS.PostgreSQL.Interfaces.md#DiGi.GIS.PostgreSQL.Interfaces.IGISPostgreSQLSerializableObject 'DiGi\.GIS\.PostgreSQL\.Interfaces\.IGISPostgreSQLSerializableObject'), [DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject'), [DiGi\.Core\.Interfaces\.ICloneableObject&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1')[DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1'), [DiGi\.Core\.Interfaces\.ICloneableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject 'DiGi\.Core\.Interfaces\.ICloneableObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject')
+### Constructors
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult)'></a>
+
+## OpenBuildingAttributeCompletenessResult\(OpenBuildingAttributeCompletenessResult\) Constructor
+
+Initializes a new instance of the [OpenBuildingAttributeCompletenessResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult') class by copying an existing one\.
+
+```csharp
+public OpenBuildingAttributeCompletenessResult(DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult? openBuildingAttributeCompletenessResult);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult).openBuildingAttributeCompletenessResult'></a>
+
+`openBuildingAttributeCompletenessResult` [OpenBuildingAttributeCompletenessResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult')
+
+The [OpenBuildingAttributeCompletenessResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult') to copy from\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(int,string,string,string,long,long,System.Nullable_long_,System.Nullable_long_,System.Nullable_long_)'></a>
+
+## OpenBuildingAttributeCompletenessResult\(int, string, string, string, long, long, Nullable\<long\>, Nullable\<long\>, Nullable\<long\>\) Constructor
+
+Initializes a new instance of the [OpenBuildingAttributeCompletenessResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult') class\.
+
+```csharp
+public OpenBuildingAttributeCompletenessResult(int countyId, string? primarySource, string? attributeKey, string? attributeRole, long rowCount, long nonNullCount, System.Nullable<long> measuredCount, System.Nullable<long> estimatedCount, System.Nullable<long> unknownCount);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(int,string,string,string,long,long,System.Nullable_long_,System.Nullable_long_,System.Nullable_long_).countyId'></a>
+
+`countyId` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The identifier of the county part the row counts\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(int,string,string,string,long,long,System.Nullable_long_,System.Nullable_long_,System.Nullable_long_).primarySource'></a>
+
+`primarySource` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The normalised origin of the rows counted, from the `Constants.PrimarySource` vocabulary\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(int,string,string,string,long,long,System.Nullable_long_,System.Nullable_long_,System.Nullable_long_).attributeKey'></a>
+
+`attributeKey` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The key under `object -> 'Attributes'` that is counted\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(int,string,string,string,long,long,System.Nullable_long_,System.Nullable_long_,System.Nullable_long_).attributeRole'></a>
+
+`attributeRole` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The paper role of the attribute, a `Constants.OpenBuildingAttributeRole` value, or `null` when the key has no role\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(int,string,string,string,long,long,System.Nullable_long_,System.Nullable_long_,System.Nullable_long_).rowCount'></a>
+
+`rowCount` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The number of rows in this county part and primary source; every attribute key of the group repeats it\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(int,string,string,string,long,long,System.Nullable_long_,System.Nullable_long_,System.Nullable_long_).nonNullCount'></a>
+
+`nonNullCount` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The rows whose value for [attributeKey](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(int,string,string,string,long,long,System.Nullable_long_,System.Nullable_long_,System.Nullable_long_).attributeKey 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult\.OpenBuildingAttributeCompletenessResult\(int, string, string, string, long, long, System\.Nullable\<long\>, System\.Nullable\<long\>, System\.Nullable\<long\>\)\.attributeKey') is present and not a JSON null\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(int,string,string,string,long,long,System.Nullable_long_,System.Nullable_long_,System.Nullable_long_).measuredCount'></a>
+
+`measuredCount` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+Of [nonNullCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(int,string,string,string,long,long,System.Nullable_long_,System.Nullable_long_,System.Nullable_long_).nonNullCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult\.OpenBuildingAttributeCompletenessResult\(int, string, string, string, long, long, System\.Nullable\<long\>, System\.Nullable\<long\>, System\.Nullable\<long\>\)\.nonNullCount'), the rows whose flag value is in the map's measured set; `null` when the map defines no flag for the key\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(int,string,string,string,long,long,System.Nullable_long_,System.Nullable_long_,System.Nullable_long_).estimatedCount'></a>
+
+`estimatedCount` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+Of [nonNullCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(int,string,string,string,long,long,System.Nullable_long_,System.Nullable_long_,System.Nullable_long_).nonNullCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult\.OpenBuildingAttributeCompletenessResult\(int, string, string, string, long, long, System\.Nullable\<long\>, System\.Nullable\<long\>, System\.Nullable\<long\>\)\.nonNullCount'), the rows whose flag value is in the map's estimated set; `null` when no flag is defined\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(int,string,string,string,long,long,System.Nullable_long_,System.Nullable_long_,System.Nullable_long_).unknownCount'></a>
+
+`unknownCount` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+[nonNullCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(int,string,string,string,long,long,System.Nullable_long_,System.Nullable_long_,System.Nullable_long_).nonNullCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult\.OpenBuildingAttributeCompletenessResult\(int, string, string, string, long, long, System\.Nullable\<long\>, System\.Nullable\<long\>, System\.Nullable\<long\>\)\.nonNullCount') minus [measuredCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(int,string,string,string,long,long,System.Nullable_long_,System.Nullable_long_,System.Nullable_long_).measuredCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult\.OpenBuildingAttributeCompletenessResult\(int, string, string, string, long, long, System\.Nullable\<long\>, System\.Nullable\<long\>, System\.Nullable\<long\>\)\.measuredCount') minus [estimatedCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(int,string,string,string,long,long,System.Nullable_long_,System.Nullable_long_,System.Nullable_long_).estimatedCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult\.OpenBuildingAttributeCompletenessResult\(int, string, string, string, long, long, System\.Nullable\<long\>, System\.Nullable\<long\>, System\.Nullable\<long\>\)\.estimatedCount'), the rows whose flag is absent or unrecognised; `null` when no flag is defined\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(System.Text.Json.Nodes.JsonObject)'></a>
+
+## OpenBuildingAttributeCompletenessResult\(JsonObject\) Constructor
+
+Initializes a new instance of the [OpenBuildingAttributeCompletenessResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult') class from a [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')\.
+
+```csharp
+public OpenBuildingAttributeCompletenessResult(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.OpenBuildingAttributeCompletenessResult(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject') containing the serialized data\.
+### Properties
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.AttributeKey'></a>
+
+## OpenBuildingAttributeCompletenessResult\.AttributeKey Property
+
+Gets the key under `object -> 'Attributes'` that is counted\.
+
+```csharp
+public string? AttributeKey { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.AttributeRole'></a>
+
+## OpenBuildingAttributeCompletenessResult\.AttributeRole Property
+
+Gets the paper role of the attribute, a `Constants.OpenBuildingAttributeRole` value, or `null` when the key has no role\.
+
+```csharp
+public string? AttributeRole { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.CountyId'></a>
+
+## OpenBuildingAttributeCompletenessResult\.CountyId Property
+
+Gets the identifier of the county part the row counts\.
+
+```csharp
+public int CountyId { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.EstimatedCount'></a>
+
+## OpenBuildingAttributeCompletenessResult\.EstimatedCount Property
+
+Gets, of [NonNullCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.NonNullCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult\.NonNullCount'), the rows whose flag value is in the map's estimated set; `null` when no flag is defined\.
+
+```csharp
+public System.Nullable<long> EstimatedCount { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.MeasuredCount'></a>
+
+## OpenBuildingAttributeCompletenessResult\.MeasuredCount Property
+
+Gets, of [NonNullCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.NonNullCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult\.NonNullCount'), the rows whose flag value is in the map's measured set; `null` when no flag is defined\.
+
+```csharp
+public System.Nullable<long> MeasuredCount { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.NonNullCount'></a>
+
+## OpenBuildingAttributeCompletenessResult\.NonNullCount Property
+
+Gets the rows whose value for [AttributeKey](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.AttributeKey 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult\.AttributeKey') is present and not a JSON null\.
+
+```csharp
+public long NonNullCount { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.PrimarySource'></a>
+
+## OpenBuildingAttributeCompletenessResult\.PrimarySource Property
+
+Gets the normalised origin of the rows counted, from the `Constants.PrimarySource` vocabulary\.
+
+```csharp
+public string? PrimarySource { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.RowCount'></a>
+
+## OpenBuildingAttributeCompletenessResult\.RowCount Property
+
+Gets the number of rows in this county part and primary source; every attribute key of the group repeats it\.
+
+```csharp
+public long RowCount { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.UnknownCount'></a>
+
+## OpenBuildingAttributeCompletenessResult\.UnknownCount Property
+
+Gets [NonNullCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.NonNullCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult\.NonNullCount') minus [MeasuredCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.MeasuredCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult\.MeasuredCount') minus [EstimatedCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult.EstimatedCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult\.EstimatedCount'), the rows whose flag is absent or unrecognised; `null` when no flag is defined\.
+
+```csharp
+public System.Nullable<long> UnknownCount { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
 <a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingCountyResult'></a>
 
 ## OpenBuildingCountyResult Class
@@ -21232,6 +21588,94 @@ The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dot
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task whose result is the number of rows written by this flush\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter.GetAttributeCompletenessByCountyIdsAsync(Npgsql.NpgsqlConnection,string,System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken)'></a>
+
+## OpenBuildingPostgreSQLConverter\.GetAttributeCompletenessByCountyIdsAsync\(NpgsqlConnection, string, IEnumerable\<int\>, int, CancellationToken\) Method
+
+Asynchronously reads the attribute completeness of one dataset's footprint table per county part and primary source: for every attribute key the map defines for the dataset, how many rows of the group carry a non\-null value, and \- where the map defines a source flag \- how many of those values were measured, estimated, or neither \(DiGi\.GIS\.PostgreSQL\#160\)\.
+
+The keys, the flag key and the flag vocabulary are data, never identifiers, so every one of them travels as a bound parameter; the table name is the only interpolated identifier and is resolved through [OpenBuildingTableName\(string\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Query.OpenBuildingTableName(string) 'DiGi\.GIS\.PostgreSQL\.Query\.OpenBuildingTableName\(string\)') first. GHS-OBAT is served, unlike [GetSummariesByCountyIdsAsync\(NpgsqlConnection, string, IEnumerable&lt;int&gt;, int, CancellationToken\)](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter.GetSummariesByCountyIdsAsync(Npgsql.NpgsqlConnection,string,System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingPostgreSQLConverter\.GetSummariesByCountyIdsAsync\(Npgsql\.NpgsqlConnection, string, System\.Collections\.Generic\.IEnumerable\<int\>, int, System\.Threading\.CancellationToken\)'): its `object` carries `Attributes` like every other dataset's rows.
+
+Reading `object` detoasts every row of the scope, so the method is meant for named county lists; the literal county predicate is emitted only when a scope is named, so the planner prunes partitions (never `@x IS NULL OR county_id = ...`).
+
+```csharp
+public static System.Threading.Tasks.Task<System.Collections.Generic.List<DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult>?> GetAttributeCompletenessByCountyIdsAsync(Npgsql.NpgsqlConnection? npgsqlConnection, string? datasetKey, System.Collections.Generic.IEnumerable<int>? countyIds=null, int commandTimeout=600, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter.GetAttributeCompletenessByCountyIdsAsync(Npgsql.NpgsqlConnection,string,System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection') used to execute the command\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter.GetAttributeCompletenessByCountyIdsAsync(Npgsql.NpgsqlConnection,string,System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).datasetKey'></a>
+
+`datasetKey` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The dataset whose table is read, resolved through [OpenBuildingTableName\(string\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Query.OpenBuildingTableName(string) 'DiGi\.GIS\.PostgreSQL\.Query\.OpenBuildingTableName\(string\)')\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter.GetAttributeCompletenessByCountyIdsAsync(Npgsql.NpgsqlConnection,string,System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).countyIds'></a>
+
+`countyIds` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The county parts to read, or null to read every partition\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter.GetAttributeCompletenessByCountyIdsAsync(Npgsql.NpgsqlConnection,string,System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter.GetAttributeCompletenessByCountyIdsAsync(Npgsql.NpgsqlConnection,string,System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken') to monitor for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[OpenBuildingAttributeCompletenessResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task whose result is one [OpenBuildingAttributeCompletenessResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult') per county part, primary source and mapped attribute key, ordered by county part, primary source and key; or null when the connection is null, the key is unknown, the map holds no entry for it, or the table does not exist\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter.GetAttributeCompletenessByCountyIdsAsync(string,System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken)'></a>
+
+## OpenBuildingPostgreSQLConverter\.GetAttributeCompletenessByCountyIdsAsync\(string, IEnumerable\<int\>, int, CancellationToken\) Method
+
+Asynchronously reads the attribute completeness of one dataset's footprint table per county part and primary source, automatically managing the connection \(DiGi\.GIS\.PostgreSQL\#160\)\.
+
+```csharp
+public System.Threading.Tasks.Task<System.Collections.Generic.List<DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult>?> GetAttributeCompletenessByCountyIdsAsync(string? datasetKey, System.Collections.Generic.IEnumerable<int>? countyIds=null, int commandTimeout=600, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter.GetAttributeCompletenessByCountyIdsAsync(string,System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).datasetKey'></a>
+
+`datasetKey` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The dataset whose table is read\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter.GetAttributeCompletenessByCountyIdsAsync(string,System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).countyIds'></a>
+
+`countyIds` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The county parts to read, or null to read every partition\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter.GetAttributeCompletenessByCountyIdsAsync(string,System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter.GetAttributeCompletenessByCountyIdsAsync(string,System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken') to monitor for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[OpenBuildingAttributeCompletenessResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task whose result is one [OpenBuildingAttributeCompletenessResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult') per county part, primary source and mapped attribute key, or null when no connection could be built, the key is unknown, the map holds no entry for it, or the table does not exist\.
 
 <a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPostgreSQLConverter.GetFootprintsByBoundingBox2DAsync(Npgsql.NpgsqlConnection,string,DiGi.Geometry.Planar.Classes.BoundingBox2D,int,System.Threading.CancellationToken)'></a>
 

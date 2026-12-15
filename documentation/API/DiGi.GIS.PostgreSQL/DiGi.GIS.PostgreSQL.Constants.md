@@ -42,6 +42,73 @@ public const string PostgreSQL_Storage = "GIS_PostgreSQL_Storage.conf";
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.GIS.PostgreSQL.Constants.OpenBuildingAttributeRole'></a>
+
+## OpenBuildingAttributeRole Class
+
+Provides the closed vocabulary of the `AttributeRole` member of [OpenBuildingAttributeCompletenessResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingAttributeCompletenessResult 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingAttributeCompletenessResult') \(DiGi\.GIS\.PostgreSQL\#160\)\.
+
+A role states which paper quantity an attribute key stands for: the four roles block 4 of paper 01 measures (section 5.3, PB3). An attribute key with no role answers null, never an empty string - the role is what lets a consumer pick the height and function rows of every dataset without knowing each dataset's key names.
+
+```csharp
+public static class OpenBuildingAttributeRole
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → OpenBuildingAttributeRole
+### Fields
+
+<a name='DiGi.GIS.PostgreSQL.Constants.OpenBuildingAttributeRole.Function'></a>
+
+## OpenBuildingAttributeRole\.Function Field
+
+The function or type attribute \(EUBUCCO `type` and `subtype`, Overture `class` and `subtype`, OSM `building`, DBSM and GHS\-OBAT `use`\)\.
+
+```csharp
+public const string Function = "function";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.GIS.PostgreSQL.Constants.OpenBuildingAttributeRole.Height'></a>
+
+## OpenBuildingAttributeRole\.Height Field
+
+The building height attribute \(EUBUCCO and Overture `height`, OSM `height`, DBSM and GHS\-OBAT `height`, Microsoft `height`\)\.
+
+```csharp
+public const string Height = "height";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.GIS.PostgreSQL.Constants.OpenBuildingAttributeRole.Levels'></a>
+
+## OpenBuildingAttributeRole\.Levels Field
+
+The floors or levels attribute \(EUBUCCO `floors`, Overture `num_floors`, OSM `building:levels`\)\.
+
+```csharp
+public const string Levels = "levels";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.GIS.PostgreSQL.Constants.OpenBuildingAttributeRole.YearBuilt'></a>
+
+## OpenBuildingAttributeRole\.YearBuilt Field
+
+The construction year or age attribute \(EUBUCCO `construction_year`, OSM `building:start_date`\)\.
+
+```csharp
+public const string YearBuilt = "yearbuilt";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.GIS.PostgreSQL.Constants.OpenBuildingMatchSizeClass'></a>
 
 ## OpenBuildingMatchSizeClass Class

@@ -479,6 +479,140 @@ namespace DiGi.GIS.PostgreSQL.Classes
         }
 
         /// <summary>
+        /// Asynchronously reads the attribute completeness of one dataset's footprint table per county part and primary source: for every attribute key the map defines for the dataset, how many rows of the group carry a non-null value, and - where the map defines a source flag - how many of those values were measured, estimated, or neither (DiGi.GIS.PostgreSQL#160).
+        /// <para>The keys, the flag key and the flag vocabulary are data, never identifiers, so every one of them travels as a bound parameter; the table name is the only interpolated identifier and is resolved through <see cref="Query.OpenBuildingTableName(string?)"/> first. GHS-OBAT is served, unlike <see cref="GetSummariesByCountyIdsAsync(NpgsqlConnection, string, IEnumerable{int}, int, CancellationToken)"/>: its <c>object</c> carries <c>Attributes</c> like every other dataset's rows.</para>
+        /// <para>Reading <c>object</c> detoasts every row of the scope, so the method is meant for named county lists; the literal county predicate is emitted only when a scope is named, so the planner prunes partitions (never <c>@x IS NULL OR county_id = ...</c>).</para>
+        /// </summary>
+        /// <param name="npgsqlConnection">The <see cref="NpgsqlConnection"/> used to execute the command.</param>
+        /// <param name="datasetKey">The dataset whose table is read, resolved through <see cref="Query.OpenBuildingTableName(string?)"/>.</param>
+        /// <param name="countyIds">The county parts to read, or null to read every partition.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests.</param>
+        /// <returns>A task whose result is one <see cref="OpenBuildingAttributeCompletenessResult"/> per county part, primary source and mapped attribute key, ordered by county part, primary source and key; or null when the connection is null, the key is unknown, the map holds no entry for it, or the table does not exist.</returns>
+        public static async Task<List<OpenBuildingAttributeCompletenessResult>?> GetAttributeCompletenessByCountyIdsAsync(NpgsqlConnection? npgsqlConnection, string? datasetKey, IEnumerable<int>? countyIds = null, int commandTimeout = 600, CancellationToken cancellationToken = default)
+        {
+            string? tableName = Query.OpenBuildingTableName(datasetKey);
+            if (npgsqlConnection is null || tableName is null)
+            {
+                return null;
+            }
+
+            if (!await DiGi.PostgreSQL.Query.TableExistsAsync(npgsqlConnection, tableName, cancellationToken: cancellationToken))
+            {
+                return null;
+            }
+
+            List<OpenBuildingAttribute>? openBuildingAttributes = Query.OpenBuildingAttributes(datasetKey);
+            if (openBuildingAttributes is null || openBuildingAttributes.Count == 0)
+            {
+                return null;
+            }
+
+            int[]? countyIds_Array = countyIds is null ? null : [.. countyIds];
+
+            // One VALUES row per mapped key: the key, the flag key and the two flag vocabularies are all
+            // bound parameters, so nothing a caller could influence reaches the statement as text.
+            List<string> values = [];
+            for (int i = 0; i < openBuildingAttributes.Count; i++)
+            {
+                values.Add(string.Create(CultureInfo.InvariantCulture, $"(@key_{i}::text, @flag_{i}::text, @measured_{i}::text[], @estimated_{i}::text[])"));
+            }
+
+            string commandText = $@"
+                SELECT
+                    t.county_id,
+                    t.primary_source,
+                    k.attribute_key,
+                    COUNT(*),
+                    COUNT(*) FILTER (WHERE v.value IS NOT NULL AND jsonb_typeof(v.value) <> 'null'),
+                    COUNT(*) FILTER (WHERE v.value IS NOT NULL AND jsonb_typeof(v.value) <> 'null' AND v.flag = ANY(k.measured_values)),
+                    COUNT(*) FILTER (WHERE v.value IS NOT NULL AND jsonb_typeof(v.value) <> 'null' AND v.flag = ANY(k.estimated_values))
+                FROM ""{tableName}"" t
+                CROSS JOIN LATERAL (SELECT t.object -> 'Attributes') AS a(attributes)
+                CROSS JOIN (VALUES {string.Join(", ", values)}) AS k(attribute_key, flag_key, measured_values, estimated_values)
+                CROSS JOIN LATERAL (SELECT a.attributes -> k.attribute_key AS value, a.attributes ->> k.flag_key AS flag) AS v
+                {(countyIds_Array is null ? string.Empty : "WHERE t.county_id = ANY(@countyIds)")}
+                GROUP BY t.county_id, t.primary_source, k.attribute_key
+                ORDER BY t.county_id, t.primary_source, k.attribute_key;";
+
+            await using NpgsqlCommand npgsqlCommand = new(commandText, npgsqlConnection);
+            npgsqlCommand.CommandTimeout = commandTimeout;
+
+            if (countyIds_Array is not null)
+            {
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("countyIds", NpgsqlDbType.Array | NpgsqlDbType.Integer) { Value = countyIds_Array });
+            }
+
+            for (int i = 0; i < openBuildingAttributes.Count; i++)
+            {
+                OpenBuildingAttribute openBuildingAttribute = openBuildingAttributes[i];
+
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter(string.Create(CultureInfo.InvariantCulture, $"key_{i}"), NpgsqlDbType.Text) { Value = openBuildingAttribute.Key });
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter(string.Create(CultureInfo.InvariantCulture, $"flag_{i}"), NpgsqlDbType.Text) { Value = openBuildingAttribute.FlagKey is null ? DBNull.Value : openBuildingAttribute.FlagKey });
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter(string.Create(CultureInfo.InvariantCulture, $"measured_{i}"), NpgsqlDbType.Array | NpgsqlDbType.Text) { Value = openBuildingAttribute.MeasuredValues is null ? DBNull.Value : openBuildingAttribute.MeasuredValues.ToArray() });
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter(string.Create(CultureInfo.InvariantCulture, $"estimated_{i}"), NpgsqlDbType.Array | NpgsqlDbType.Text) { Value = openBuildingAttribute.EstimatedValues is null ? DBNull.Value : openBuildingAttribute.EstimatedValues.ToArray() });
+            }
+
+            List<OpenBuildingAttributeCompletenessResult> result = [];
+
+            await using NpgsqlDataReader npgsqlDataReader = await npgsqlCommand.ExecuteReaderAsync(cancellationToken);
+            while (await npgsqlDataReader.ReadAsync(cancellationToken))
+            {
+                string attributeKey = npgsqlDataReader.GetString(2);
+                OpenBuildingAttribute? openBuildingAttribute = openBuildingAttributes.Find(x => string.Equals(x.Key, attributeKey, StringComparison.Ordinal));
+
+                long nonNullCount = npgsqlDataReader.GetInt64(4);
+
+                long? measuredCount = null;
+                long? estimatedCount = null;
+                long? unknownCount = null;
+
+                if (openBuildingAttribute?.FlagKey is not null)
+                {
+                    long measuredCount_Temp = npgsqlDataReader.GetInt64(5);
+                    long estimatedCount_Temp = npgsqlDataReader.GetInt64(6);
+
+                    measuredCount = measuredCount_Temp;
+                    estimatedCount = estimatedCount_Temp;
+                    unknownCount = nonNullCount - measuredCount_Temp - estimatedCount_Temp;
+                }
+
+                result.Add(new OpenBuildingAttributeCompletenessResult(
+                    npgsqlDataReader.GetInt32(0),
+                    npgsqlDataReader.GetString(1),
+                    attributeKey,
+                    openBuildingAttribute?.Role,
+                    npgsqlDataReader.GetInt64(3),
+                    nonNullCount,
+                    measuredCount,
+                    estimatedCount,
+                    unknownCount));
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Asynchronously reads the attribute completeness of one dataset's footprint table per county part and primary source, automatically managing the connection (DiGi.GIS.PostgreSQL#160).
+        /// </summary>
+        /// <param name="datasetKey">The dataset whose table is read.</param>
+        /// <param name="countyIds">The county parts to read, or null to read every partition.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests.</param>
+        /// <returns>A task whose result is one <see cref="OpenBuildingAttributeCompletenessResult"/> per county part, primary source and mapped attribute key, or null when no connection could be built, the key is unknown, the map holds no entry for it, or the table does not exist.</returns>
+        public async Task<List<OpenBuildingAttributeCompletenessResult>?> GetAttributeCompletenessByCountyIdsAsync(string? datasetKey, IEnumerable<int>? countyIds = null, int commandTimeout = 600, CancellationToken cancellationToken = default)
+        {
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+            return await GetAttributeCompletenessByCountyIdsAsync(npgsqlConnection, datasetKey, countyIds, commandTimeout, cancellationToken);
+        }
+
+        /// <summary>
         /// Asynchronously reads the disk use of the open building tables from the system catalog: one row per county partition of a footprint table, and one row for the unpartitioned GHS-OBAT table (DiGi.GIS.PostgreSQL#150).
         /// <para>Only <c>pg_class</c>, <c>pg_inherits</c> and <c>pg_total_relation_size</c> are read, so no footprint row is touched and the call answers in milliseconds whatever the tables hold. A partition's county part is read from its name, <c>&lt;table&gt;_&lt;countyId&gt;</c>, the name <see cref="Query.PartitionCommandText(string, int)"/> gives it; a partition named otherwise is not reported.</para>
         /// </summary>
