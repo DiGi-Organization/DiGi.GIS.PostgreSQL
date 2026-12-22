@@ -920,6 +920,101 @@ namespace DiGi.GIS.PostgreSQL
         }
 
         /// <summary>
+        /// Creates the planning measure table of the open building datasets (<c>building_dataset_planning_measure</c>) if it does not already exist, partitioned by county_id (DiGi.GIS.PostgreSQL#128).
+        /// <para>One row per county part, dataset, unit and minimum area: a unit is a county part, a municipality or a grid cell, and the columns it does not use are null, so the unique constraint treats nulls as equal. Rows are replaced per dataset, county group and minimum area, never truncated, because every dataset and parameter set shares a county's partition.</para>
+        /// </summary>
+        /// <param name="npgsqlConnection">The <see cref="NpgsqlConnection"/> used to execute the command.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests.</param>
+        /// <returns>A task whose result is true when the table exists afterwards; otherwise, false.</returns>
+        public static async Task<bool> TableAsync_BuildingDatasetPlanningMeasure(this NpgsqlConnection? npgsqlConnection, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            if (npgsqlConnection is null)
+            {
+                return false;
+            }
+
+            const string commandText = $@"
+                CREATE TABLE IF NOT EXISTS {Constants.TableName.BuildingDatasetPlanningMeasure} (
+                    id BIGINT GENERATED ALWAYS AS IDENTITY,
+                    county_id INT NOT NULL,
+                    dataset_key TEXT NOT NULL,
+                    dataset_id INT,
+                    unit_type SMALLINT NOT NULL,
+                    unit_id INT,
+                    cell_size INT,
+                    cell_x INT,
+                    cell_y INT,
+                    min_area DOUBLE PRECISION NOT NULL,
+                    max_search_distance DOUBLE PRECISION NOT NULL,
+                    unit_area DOUBLE PRECISION NOT NULL,
+                    coverage DOUBLE PRECISION NOT NULL,
+                    building_count BIGINT NOT NULL,
+                    footprint_area DOUBLE PRECISION NOT NULL,
+                    nn_count BIGINT NOT NULL,
+                    nn_beyond_count BIGINT NOT NULL,
+                    nn_edge_count BIGINT NOT NULL,
+                    nn_zero_count BIGINT NOT NULL,
+                    nn_median DOUBLE PRECISION,
+                    nn_p10 DOUBLE PRECISION,
+                    nn_p90 DOUBLE PRECISION,
+                    nn_histogram BIGINT[],
+                    lod2_building_count BIGINT NOT NULL,
+                    lod2_footprint_area DOUBLE PRECISION NOT NULL,
+                    lod2_roof_area DOUBLE PRECISION NOT NULL,
+                    computed_at timestamptz NOT NULL DEFAULT now(),
+                    PRIMARY KEY (id, county_id),
+                    UNIQUE NULLS NOT DISTINCT (county_id, dataset_key, unit_type, unit_id, cell_size, cell_x, cell_y, min_area)
+                ) PARTITION BY LIST (county_id);";
+
+            try
+            {
+                await using NpgsqlCommand npgsqlCommand = new(commandText, npgsqlConnection);
+                npgsqlCommand.CommandTimeout = commandTimeout;
+
+                await npgsqlCommand.ExecuteNonQueryAsync(cancellationToken);
+                return true;
+            }
+            catch (NpgsqlException ex)
+            {
+                Console.WriteLine($"Postgres Error ({nameof(TableAsync_BuildingDatasetPlanningMeasure)}): {ex.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Creates the partition of <c>building_dataset_planning_measure</c> for one county part if it does not already exist.
+        /// </summary>
+        /// <param name="npgsqlConnection">The <see cref="NpgsqlConnection"/> used to execute the command.</param>
+        /// <param name="countyId">The identifier of the county part.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests.</param>
+        /// <returns>A task whose result is true when the partition exists afterwards; otherwise, false.</returns>
+        public static async Task<bool> TableAsync_BuildingDatasetPlanningMeasure_Partition(this NpgsqlConnection? npgsqlConnection, int countyId, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            if (npgsqlConnection is null)
+            {
+                return false;
+            }
+
+            string commandText = Query.PartitionCommandText(Constants.TableName.BuildingDatasetPlanningMeasure, countyId);
+
+            try
+            {
+                await using NpgsqlCommand npgsqlCommand = new(commandText, npgsqlConnection);
+                npgsqlCommand.CommandTimeout = commandTimeout;
+
+                await npgsqlCommand.ExecuteNonQueryAsync(cancellationToken);
+                return true;
+            }
+            catch (NpgsqlException ex)
+            {
+                Console.WriteLine($"Postgres Error ({nameof(TableAsync_BuildingDatasetPlanningMeasure_Partition)}): {ex.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>
         /// Asynchronously creates the partition of <c>building_dataset_match</c> for one county part (DiGi.GIS.PostgreSQL#127).
         /// <para>The statement also analyses a partition it has just created (<see cref="Query.PartitionCommandText(string, int)"/>).</para>
         /// </summary>

@@ -618,6 +618,75 @@ namespace DiGi.GIS.PostgreSQL.Classes
         }
 
         /// <summary>
+        /// Asynchronously reads the LoD2 roof surface area of every building of county parts that has an LoD2 CityGML model (DiGi.GIS.PostgreSQL#128).
+        /// <para>Only the LoD2 rows are read; a building with several of them takes the model of the latest year. The models stream one at a time and only the area is kept, so a whole county is never held in memory as geometry.</para>
+        /// </summary>
+        /// <param name="countyIds">The county parts to read; null or empty answers null.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests.</param>
+        /// <returns>A task whose result maps (county part, reference) to the roof area in square metres - a building whose model has no roof surface has no entry - or null when no connection could be built, no county part is given or the table does not exist.</returns>
+        public async Task<Dictionary<(int CountyId, string Reference), double>?> GetLoD2RoofAreasByCountyIdsAsync(IEnumerable<int>? countyIds, int commandTimeout = 600, CancellationToken cancellationToken = default)
+        {
+            int[]? countyIds_Array = countyIds?.Distinct().ToArray();
+            if (countyIds_Array is null || countyIds_Array.Length == 0)
+            {
+                return null;
+            }
+
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+
+            if (!await DiGi.PostgreSQL.Query.TableExistsAsync(npgsqlConnection, TableName.Building, cancellationToken: cancellationToken))
+            {
+                return null;
+            }
+
+            string commandText = $@"
+                SELECT county_id, reference, year, object::text
+                FROM {TableName.Building}
+                WHERE county_id = ANY(@county_ids)
+                    AND lod = @lod;";
+
+            await using NpgsqlCommand npgsqlCommand = new(commandText, npgsqlConnection);
+            npgsqlCommand.CommandTimeout = commandTimeout;
+            npgsqlCommand.Parameters.Add(new NpgsqlParameter("county_ids", NpgsqlDbType.Array | NpgsqlDbType.Integer) { Value = countyIds_Array });
+            npgsqlCommand.Parameters.Add(new NpgsqlParameter("lod", NpgsqlDbType.Smallint) { Value = (short)CityGML.Enums.LOD.LOD2 });
+
+            Dictionary<(int CountyId, string Reference), double> result = [];
+            Dictionary<(int CountyId, string Reference), int> years = [];
+
+            await using NpgsqlDataReader npgsqlDataReader = await npgsqlCommand.ExecuteReaderAsync(cancellationToken);
+            while (await npgsqlDataReader.ReadAsync(cancellationToken))
+            {
+                if (npgsqlDataReader.IsDBNull(0) || npgsqlDataReader.IsDBNull(1) || npgsqlDataReader.IsDBNull(3))
+                {
+                    continue;
+                }
+
+                (int CountyId, string Reference) key = (npgsqlDataReader.GetInt32(0), npgsqlDataReader.GetString(1));
+                int year = npgsqlDataReader.IsDBNull(2) ? int.MinValue : npgsqlDataReader.GetInt16(2);
+                if (years.TryGetValue(key, out int year_Current) && year_Current >= year)
+                {
+                    continue;
+                }
+
+                Building building = new() { Object = JsonNode.Parse(npgsqlDataReader.GetString(3)) as JsonObject };
+                if (Query.RoofArea(building.ToDiGi()) is double roofArea)
+                {
+                    result[key] = roofArea;
+                    years[key] = year;
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// Asynchronously retrieves the count of records, optionally filtered by a specific county identifier.
         /// </summary>
         /// <param name="countyId">The optional integer identifier of the county to filter the count; if null, the count is retrieved for all counties.</param>

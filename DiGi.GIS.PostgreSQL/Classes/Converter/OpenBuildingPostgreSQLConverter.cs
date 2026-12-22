@@ -918,6 +918,65 @@ namespace DiGi.GIS.PostgreSQL.Classes
         }
 
         /// <summary>
+        /// Asynchronously reads the stored one-to-one links of one dataset (match class <see cref="OpenBuildingMatchClass.OneToOne"/>, DiGi.GIS.PostgreSQL#127) over county parts: which BDOT10k building each dataset footprint is.
+        /// <para>Weak, one-to-many and many-to-many links are left out, so a value carried from BDOT10k to a dataset footprint - the LoD2 roof area of DiGi.GIS.PostgreSQL#128 - belongs to that footprint alone.</para>
+        /// </summary>
+        /// <param name="datasetKey">The dataset key; GHS-OBAT holds centroids and is never matched.</param>
+        /// <param name="countyIds">The county parts whose links are read; null or empty answers null.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests.</param>
+        /// <returns>A task whose result maps (county part, source identifier) to (county part, BDOT10k reference), or null when no connection could be built, the key is unknown, no county part is given or the link table does not exist.</returns>
+        public async Task<Dictionary<(int CountyId, string SourceId), (int CountyId, string Reference)>?> GetOneToOneMatchesAsync(string? datasetKey, IEnumerable<int>? countyIds, int commandTimeout = 600, CancellationToken cancellationToken = default)
+        {
+            int[]? countyIds_Array = countyIds?.Distinct().ToArray();
+            if (!IsMatchDatasetKey(datasetKey) || countyIds_Array is null || countyIds_Array.Length == 0)
+            {
+                return null;
+            }
+
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+
+            if (!await DiGi.PostgreSQL.Query.TableExistsAsync(npgsqlConnection, Constants.TableName.BuildingDatasetMatch, cancellationToken: cancellationToken))
+            {
+                return null;
+            }
+
+            string commandText = $@"
+                SELECT source_county_id, source_id, bdot_county_id, bdot_reference
+                FROM {Constants.TableName.BuildingDatasetMatch}
+                WHERE county_id = ANY(@county_ids)
+                    AND match_class = @match_class
+                    AND dataset_id IN (SELECT id FROM {Constants.TableName.BuildingDataset} WHERE lower(dataset_key) = lower(@dataset_key));";
+
+            await using NpgsqlCommand npgsqlCommand = new(commandText, npgsqlConnection);
+            npgsqlCommand.CommandTimeout = commandTimeout;
+            npgsqlCommand.Parameters.Add(new NpgsqlParameter("county_ids", NpgsqlDbType.Array | NpgsqlDbType.Integer) { Value = countyIds_Array });
+            npgsqlCommand.Parameters.Add(new NpgsqlParameter("match_class", NpgsqlDbType.Smallint) { Value = (short)OpenBuildingMatchClass.OneToOne });
+            npgsqlCommand.Parameters.Add(new NpgsqlParameter("dataset_key", NpgsqlDbType.Text) { Value = datasetKey!.Trim() });
+
+            Dictionary<(int CountyId, string SourceId), (int CountyId, string Reference)> result = [];
+
+            await using NpgsqlDataReader npgsqlDataReader = await npgsqlCommand.ExecuteReaderAsync(cancellationToken);
+            while (await npgsqlDataReader.ReadAsync(cancellationToken))
+            {
+                if (npgsqlDataReader.IsDBNull(0) || npgsqlDataReader.IsDBNull(1) || npgsqlDataReader.IsDBNull(2) || npgsqlDataReader.IsDBNull(3))
+                {
+                    continue;
+                }
+
+                result[(npgsqlDataReader.GetInt32(0), npgsqlDataReader.GetString(1))] = (npgsqlDataReader.GetInt32(2), npgsqlDataReader.GetString(3));
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// Asynchronously replaces the stored links of one dataset for a county group with a new snapshot (DiGi.GIS.PostgreSQL#127).
         /// <para>One transaction: the links of every release of the dataset owned by the group's county parts are deleted - a <c>DELETE</c> filtered by dataset, never a <c>TRUNCATE</c>, because every dataset shares a county's partition of <c>building_dataset_match</c> - then the new rows stream in through a binary COPY per partition. A failure or a stop rolls the delete back, so the previous snapshot stays whole. The partitions are created before the transaction opens (partition creation locks the parent). Every row is stamped with <paramref name="openBuildingMatchParameters"/>, so a reader can tell which rule produced it.</para>
         /// </summary>

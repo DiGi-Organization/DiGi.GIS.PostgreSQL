@@ -137,6 +137,46 @@ public static readonly IReadOnlyList<double> Bounds;
 #### Field Value
 [System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
 
+<a name='DiGi.GIS.PostgreSQL.Constants.OpenBuildingPlanningMeasure'></a>
+
+## OpenBuildingPlanningMeasure Class
+
+Constants of the planning measures of the open building datasets \(DiGi\.GIS\.PostgreSQL\#128; paper 01, result block 5\)\.
+
+```csharp
+public static class OpenBuildingPlanningMeasure
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → OpenBuildingPlanningMeasure
+### Fields
+
+<a name='DiGi.GIS.PostgreSQL.Constants.OpenBuildingPlanningMeasure.DatasetKey_BDOT10k'></a>
+
+## OpenBuildingPlanningMeasure\.DatasetKey\_BDOT10k Field
+
+The dataset key under which the measures of BDOT10k \(`building_2d`\) are computed and stored: the reference every open dataset is compared with\.
+
+```csharp
+public const string DatasetKey_BDOT10k = "bdot10k";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+### Properties
+
+<a name='DiGi.GIS.PostgreSQL.Constants.OpenBuildingPlanningMeasure.NearestDistanceBounds'></a>
+
+## OpenBuildingPlanningMeasure\.NearestDistanceBounds Property
+
+The upper bounds, in metres, of the bins of the stored nearest\-building distance histogram\. Bin `i` counts the distances above bound `i - 1` and at most bound `i` \(the first bin holds the zeros, touching and overlapping footprints\); one further bin counts what lies above the last bound or has no neighbour within the search cap\. Stored per unit so distances can be pooled over units, which medians cannot\.
+
+```csharp
+public static System.Collections.Generic.IReadOnlyList<double> NearestDistanceBounds { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
+
 <a name='DiGi.GIS.PostgreSQL.Constants.PopulationDensity'></a>
 
 ## PopulationDensity Class
@@ -383,6 +423,19 @@ The name of the link table between the open building footprints and BDOT10k [Bui
 
 ```csharp
 public const string BuildingDatasetMatch = "building_dataset_match";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.GIS.PostgreSQL.Constants.TableName.BuildingDatasetPlanningMeasure'></a>
+
+## TableName\.BuildingDatasetPlanningMeasure Field
+
+The name of the planning measure table of the open building datasets: built\-up area, nearest\-building distance and roof area of BDOT10k and of each dataset per county part, municipality and grid cell \(DiGi\.GIS\.PostgreSQL\#128\)\. Partitioned by county\_id like the footprint tables, on the Storage database\.
+
+```csharp
+public const string BuildingDatasetPlanningMeasure = "building_dataset_planning_measure";
 ```
 
 #### Field Value

@@ -211,6 +211,43 @@ Another interpreter drew the polygon; only the one who drew it may remove it\.
 
 Another interpreter has labelled the polygon; removing it would delete their labels, so it stays\.
 
+<a name='DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType'></a>
+
+## PlanningMeasureUnitType Enum
+
+Names the kind of spatial unit a planning measure of the open building datasets is aggregated to \(DiGi\.GIS\.PostgreSQL\#128\)\.
+
+The values are stored as integers in `building_dataset_planning_measure.unit_type`, so they are explicit and never renumbered.
+
+```csharp
+public enum PlanningMeasureUnitType
+```
+### Fields
+
+<a name='DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType.Undefined'></a>
+
+`Undefined` 0
+
+Not specified\.
+
+<a name='DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType.County'></a>
+
+`County` 1
+
+One county part \(a row of `administrative_areal_2d`\)\.
+
+<a name='DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType.Municipality'></a>
+
+`Municipality` 2
+
+One municipality \(gmina\)\.
+
+<a name='DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType.GridCell'></a>
+
+`GridCell` 3
+
+One square cell of a regular EPSG:2180 grid with its origin at \(0, 0\)\.
+
 <a name='DiGi.GIS.PostgreSQL.Enums.PopulationDensityClass'></a>
 
 ## PopulationDensityClass Enum

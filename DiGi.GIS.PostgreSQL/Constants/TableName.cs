@@ -56,6 +56,11 @@
         public const string BuildingDatasetMatch = "building_dataset_match";
 
         /// <summary>
+        /// The name of the planning measure table of the open building datasets: built-up area, nearest-building distance and roof area of BDOT10k and of each dataset per county part, municipality and grid cell (DiGi.GIS.PostgreSQL#128). Partitioned by county_id like the footprint tables, on the Storage database.
+        /// </summary>
+        public const string BuildingDatasetPlanningMeasure = "building_dataset_planning_measure";
+
+        /// <summary>
         /// The name of the building 2D table.
         /// </summary>
         public const string Building2D = "building_2d";

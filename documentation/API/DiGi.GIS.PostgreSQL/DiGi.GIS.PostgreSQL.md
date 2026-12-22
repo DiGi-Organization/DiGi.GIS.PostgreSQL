@@ -1269,6 +1269,80 @@ The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dot
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task that represents the asynchronous operation\. The task result is true if the partition exists afterwards; otherwise, false\.
 
+<a name='DiGi.GIS.PostgreSQL.Create.TableAsync_BuildingDatasetPlanningMeasure(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken)'></a>
+
+## Create\.TableAsync\_BuildingDatasetPlanningMeasure\(this NpgsqlConnection, int, CancellationToken\) Method
+
+Creates the planning measure table of the open building datasets \(`building_dataset_planning_measure`\) if it does not already exist, partitioned by county\_id \(DiGi\.GIS\.PostgreSQL\#128\)\.
+
+One row per county part, dataset, unit and minimum area: a unit is a county part, a municipality or a grid cell, and the columns it does not use are null, so the unique constraint treats nulls as equal. Rows are replaced per dataset, county group and minimum area, never truncated, because every dataset and parameter set shares a county's partition.
+
+```csharp
+public static System.Threading.Tasks.Task<bool> TableAsync_BuildingDatasetPlanningMeasure(this Npgsql.NpgsqlConnection? npgsqlConnection, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Create.TableAsync_BuildingDatasetPlanningMeasure(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection') used to execute the command\.
+
+<a name='DiGi.GIS.PostgreSQL.Create.TableAsync_BuildingDatasetPlanningMeasure(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Create.TableAsync_BuildingDatasetPlanningMeasure(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken') to monitor for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task whose result is true when the table exists afterwards; otherwise, false\.
+
+<a name='DiGi.GIS.PostgreSQL.Create.TableAsync_BuildingDatasetPlanningMeasure_Partition(thisNpgsql.NpgsqlConnection,int,int,System.Threading.CancellationToken)'></a>
+
+## Create\.TableAsync\_BuildingDatasetPlanningMeasure\_Partition\(this NpgsqlConnection, int, int, CancellationToken\) Method
+
+Creates the partition of `building_dataset_planning_measure` for one county part if it does not already exist\.
+
+```csharp
+public static System.Threading.Tasks.Task<bool> TableAsync_BuildingDatasetPlanningMeasure_Partition(this Npgsql.NpgsqlConnection? npgsqlConnection, int countyId, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Create.TableAsync_BuildingDatasetPlanningMeasure_Partition(thisNpgsql.NpgsqlConnection,int,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection') used to execute the command\.
+
+<a name='DiGi.GIS.PostgreSQL.Create.TableAsync_BuildingDatasetPlanningMeasure_Partition(thisNpgsql.NpgsqlConnection,int,int,System.Threading.CancellationToken).countyId'></a>
+
+`countyId` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The identifier of the county part\.
+
+<a name='DiGi.GIS.PostgreSQL.Create.TableAsync_BuildingDatasetPlanningMeasure_Partition(thisNpgsql.NpgsqlConnection,int,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Create.TableAsync_BuildingDatasetPlanningMeasure_Partition(thisNpgsql.NpgsqlConnection,int,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken') to monitor for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task whose result is true when the partition exists afterwards; otherwise, false\.
+
 <a name='DiGi.GIS.PostgreSQL.Create.TableAsync_BuildingShapeLabel(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken)'></a>
 
 ## Create\.TableAsync\_BuildingShapeLabel\(this NpgsqlConnection, int, CancellationToken\) Method
@@ -3884,6 +3958,35 @@ The municipality's unit\.
 [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.GIS\.Classes\.StatisticalUnit](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.statisticalunit 'DiGi\.GIS\.Classes\.StatisticalUnit')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
 The district units, in hierarchy order; empty when there are none or either argument is null\.
 
+<a name='DiGi.GIS.PostgreSQL.Query.GridCellAreas(thisNetTopologySuite.Geometries.Geometry,int)'></a>
+
+## Query\.GridCellAreas\(this Geometry, int\) Method
+
+Splits a footprint over the cells of a regular grid with its origin at \(0, 0\): the area of the footprint inside every cell it reaches \(DiGi\.GIS\.PostgreSQL\#128\)\.
+
+A footprint crossing a cell boundary is divided between the cells, so the areas sum to the footprint's own area and nothing is counted twice. Cell (`x`, `y`) spans `[x·size, (x+1)·size] × [y·size, (y+1)·size]`.
+
+```csharp
+public static System.Collections.Generic.List<(int CellX,int CellY,double Area)>? GridCellAreas(this NetTopologySuite.Geometries.Geometry? geometry, int cellSize);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Query.GridCellAreas(thisNetTopologySuite.Geometries.Geometry,int).geometry'></a>
+
+`geometry` [NetTopologySuite\.Geometries\.Geometry](https://learn.microsoft.com/en-us/dotnet/api/nettopologysuite.geometries.geometry 'NetTopologySuite\.Geometries\.Geometry')
+
+The footprint in a metric projected system \(EPSG:2180\)\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.GridCellAreas(thisNetTopologySuite.Geometries.Geometry,int).cellSize'></a>
+
+`cellSize` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The cell size in metres; must be positive\.
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The cells the footprint has a positive area in, or null when the geometry is null or empty or the cell size is not positive\.
+
 <a name='DiGi.GIS.PostgreSQL.Query.HasImages(thisDiGi.GIS.PostgreSQL.Classes.OrtoDatas)'></a>
 
 ## Query\.HasImages\(this OrtoDatas\) Method
@@ -4127,6 +4230,53 @@ The name to check\.
 #### Returns
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 True when the name is one of the five footprint tables or the GHS\-OBAT centroid table; otherwise, false\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.IsSignificantAreaDifference(double,double,double,double,double)'></a>
+
+## Query\.IsSignificantAreaDifference\(double, double, double, double, double\) Method
+
+Decides whether the built\-up area of an open dataset differs significantly from BDOT10k's over one unit \(the rule of figure R3; paper 01 §4\.6, DiGi\.GIS\.PostgreSQL\#128\)\.
+
+The difference must exceed both a fraction of BDOT10k's area and a fraction of the unit area, so nearly empty units do not light up. Where BDOT10k has no building in the unit, only the second condition applies. Both comparisons are strict: a difference equal to a threshold is not significant.
+
+```csharp
+public static bool IsSignificantAreaDifference(double area_BDOT, double area_Dataset, double unitArea, double relativeThreshold=0.1, double shareThreshold=0.005);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Query.IsSignificantAreaDifference(double,double,double,double,double).area_BDOT'></a>
+
+`area_BDOT` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The built\-up area of BDOT10k in the unit, in square metres\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.IsSignificantAreaDifference(double,double,double,double,double).area_Dataset'></a>
+
+`area_Dataset` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The built\-up area of the dataset in the unit, in square metres\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.IsSignificantAreaDifference(double,double,double,double,double).unitArea'></a>
+
+`unitArea` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The area of the unit in square metres\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.IsSignificantAreaDifference(double,double,double,double,double).relativeThreshold'></a>
+
+`relativeThreshold` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The fraction of BDOT10k's area the difference must exceed; 0\.1 is 10 %\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.IsSignificantAreaDifference(double,double,double,double,double).shareThreshold'></a>
+
+`shareThreshold` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The fraction of the unit area the difference must exceed; 0\.005 is 0\.5 percentage point\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when the difference is significant; false when it is not or the unit area is not positive\.
 
 <a name='DiGi.GIS.PostgreSQL.Query.Mae(thisSystem.Collections.Generic.IReadOnlyList_DiGi.GIS.PostgreSQL.Classes.PopulationGridComparisonItem_)'></a>
 
@@ -4415,6 +4565,35 @@ The municipality unit\. This value can be null\.
 [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.GIS\.Classes\.StatisticalUnit](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.statisticalunit 'DiGi\.GIS\.Classes\.StatisticalUnit')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
 The namesakes, the given unit excluded; empty when either argument is null or the unit has no name or a code shorter than 4 digits\.
 
+<a name='DiGi.GIS.PostgreSQL.Query.NearestDistances(thisSystem.Collections.Generic.IReadOnlyList_NetTopologySuite.Geometries.Geometry_,double)'></a>
+
+## Query\.NearestDistances\(this IReadOnlyList\<Geometry\>, double\) Method
+
+Computes, for every geometry of a set, the distance to the nearest other geometry of the same set, edge to edge \(DiGi\.GIS\.PostgreSQL\#128\)\.
+
+Touching and overlapping footprints are 0 apart. A geometry with no other within [maxSearchDistance](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Query.NearestDistances(thisSystem.Collections.Generic.IReadOnlyList_NetTopologySuite.Geometries.Geometry_,double).maxSearchDistance 'DiGi\.GIS\.PostgreSQL\.Query\.NearestDistances\(this System\.Collections\.Generic\.IReadOnlyList\<NetTopologySuite\.Geometries\.Geometry\>, double\)\.maxSearchDistance') gets [System\.Double\.PositiveInfinity](https://learn.microsoft.com/en-us/dotnet/api/system.double.positiveinfinity 'System\.Double\.PositiveInfinity'): the value is censored, not missing. A null or empty entry gets [System\.Double\.NaN](https://learn.microsoft.com/en-us/dotnet/api/system.double.nan 'System\.Double\.NaN') and is nobody's neighbour.
+
+```csharp
+public static System.Collections.Generic.List<double>? NearestDistances(this System.Collections.Generic.IReadOnlyList<NetTopologySuite.Geometries.Geometry?>? geometries, double maxSearchDistance);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Query.NearestDistances(thisSystem.Collections.Generic.IReadOnlyList_NetTopologySuite.Geometries.Geometry_,double).geometries'></a>
+
+`geometries` [System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[NetTopologySuite\.Geometries\.Geometry](https://learn.microsoft.com/en-us/dotnet/api/nettopologysuite.geometries.geometry 'NetTopologySuite\.Geometries\.Geometry')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
+
+The footprints in a metric projected system \(EPSG:2180\)\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.NearestDistances(thisSystem.Collections.Generic.IReadOnlyList_NetTopologySuite.Geometries.Geometry_,double).maxSearchDistance'></a>
+
+`maxSearchDistance` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The cap of the search in metres; must be positive\.
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+One distance per entry, in the same order, or null when [geometries](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Query.NearestDistances(thisSystem.Collections.Generic.IReadOnlyList_NetTopologySuite.Geometries.Geometry_,double).geometries 'DiGi\.GIS\.PostgreSQL\.Query\.NearestDistances\(this System\.Collections\.Generic\.IReadOnlyList\<NetTopologySuite\.Geometries\.Geometry\>, double\)\.geometries') is null or the cap is not positive\.
+
 <a name='DiGi.GIS.PostgreSQL.Query.OccupancySubdivisionId(int,System.Collections.Generic.IReadOnlyDictionary_int,System.Collections.Generic.List_int__,System.Collections.Generic.IReadOnlyDictionary_int,System.Nullable_uint__)'></a>
 
 ## Query\.OccupancySubdivisionId\(int, IReadOnlyDictionary\<int,List\<int\>\>, IReadOnlyDictionary\<int,Nullable\<uint\>\>\) Method
@@ -4665,6 +4844,47 @@ When the rows were computed, or null when not known\.
 #### Returns
 [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[OpenBuildingMatchSummaryResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingMatchSummaryResult 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingMatchSummaryResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
 The total row followed by one row per primary source, or null when the rows are null\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.OpenBuildingPlanningDifferenceResults(thisSystem.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult_,double,double,bool)'></a>
+
+## Query\.OpenBuildingPlanningDifferenceResults\(this IEnumerable\<OpenBuildingPlanningMeasureResult\>, double, double, bool\) Method
+
+Compares every open dataset with BDOT10k unit by unit \(DiGi\.GIS\.PostgreSQL\#128; figure R3 reads the 1 km grid\)\.
+
+A dataset is compared over the county parts it has rows for, at the same minimum area: there, a unit only one side fills counts as zero on the other. A county part the dataset or BDOT10k was not computed for is left out rather than reported as a difference. Units reaching outside the scope (coverage below 1) are left out unless asked for.
+
+```csharp
+public static System.Collections.Generic.List<DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningDifferenceResult>? OpenBuildingPlanningDifferenceResults(this System.Collections.Generic.IEnumerable<DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult>? openBuildingPlanningMeasureResults, double relativeThreshold=0.1, double shareThreshold=0.005, bool includePartial=false);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Query.OpenBuildingPlanningDifferenceResults(thisSystem.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult_,double,double,bool).openBuildingPlanningMeasureResults'></a>
+
+`openBuildingPlanningMeasureResults` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[OpenBuildingPlanningMeasureResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingPlanningMeasureResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The measure rows of BDOT10k and of the datasets\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.OpenBuildingPlanningDifferenceResults(thisSystem.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult_,double,double,bool).relativeThreshold'></a>
+
+`relativeThreshold` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The fraction of BDOT10k's built\-up area a significant difference must exceed\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.OpenBuildingPlanningDifferenceResults(thisSystem.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult_,double,double,bool).shareThreshold'></a>
+
+`shareThreshold` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The fraction of the unit area a significant difference must exceed\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.OpenBuildingPlanningDifferenceResults(thisSystem.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult_,double,double,bool).includePartial'></a>
+
+`includePartial` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether units reaching outside the scope are compared too\.
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[OpenBuildingPlanningDifferenceResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningDifferenceResult 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingPlanningDifferenceResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The comparisons, ordered by dataset key and unit, or null when [openBuildingPlanningMeasureResults](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Query.OpenBuildingPlanningDifferenceResults(thisSystem.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult_,double,double,bool).openBuildingPlanningMeasureResults 'DiGi\.GIS\.PostgreSQL\.Query\.OpenBuildingPlanningDifferenceResults\(this System\.Collections\.Generic\.IEnumerable\<DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingPlanningMeasureResult\>, double, double, bool\)\.openBuildingPlanningMeasureResults') is null\.
 
 <a name='DiGi.GIS.PostgreSQL.Query.OpenBuildingTableName(string)'></a>
 
@@ -4949,6 +5169,33 @@ The identifier of the county the partition holds; it names the partition and is 
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The SQL text creating the partition if it is absent and analysing it if it has never been analysed\.
 
+<a name='DiGi.GIS.PostgreSQL.Query.Percentile(thisSystem.Collections.Generic.IReadOnlyList_double_,double)'></a>
+
+## Query\.Percentile\(this IReadOnlyList\<double\>, double\) Method
+
+Computes a percentile of values sorted ascending, interpolating linearly between the two neighbouring ranks, as PostgreSQL's `percentile_cont` does\.
+
+```csharp
+public static System.Nullable<double> Percentile(this System.Collections.Generic.IReadOnlyList<double>? values, double fraction);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Query.Percentile(thisSystem.Collections.Generic.IReadOnlyList_double_,double).values'></a>
+
+`values` [System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
+
+The values, sorted ascending\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.Percentile(thisSystem.Collections.Generic.IReadOnlyList_double_,double).fraction'></a>
+
+`fraction` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The fraction, from 0 to 1; 0\.5 is the median\.
+
+#### Returns
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
+The percentile, or null when there is no value or the fraction is outside 0 to 1\.
+
 <a name='DiGi.GIS.PostgreSQL.Query.Polygonal2DsByCountyId(thisSystem.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.AdministrativeAreal2D_)'></a>
 
 ## Query\.Polygonal2DsByCountyId\(this IEnumerable\<AdministrativeAreal2D\>\) Method
@@ -5196,6 +5443,27 @@ The queue table to retire from\. An identifier, interpolated at the call site fr
 #### Returns
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
 The statement\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.RoofArea(thisDiGi.CityGML.Classes.Building)'></a>
+
+## Query\.RoofArea\(this Building\) Method
+
+Sums the areas of a CityGML building's roof surfaces, measured in the plane of each surface, so a pitched roof counts its slopes and not their projection\.
+
+```csharp
+public static System.Nullable<double> RoofArea(this DiGi.CityGML.Classes.Building? building);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Query.RoofArea(thisDiGi.CityGML.Classes.Building).building'></a>
+
+`building` [DiGi\.CityGML\.Classes\.Building](https://learn.microsoft.com/en-us/dotnet/api/digi.citygml.classes.building 'DiGi\.CityGML\.Classes\.Building')
+
+The CityGML building\.
+
+#### Returns
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')  
+The roof area in square metres, or null when the building is null or has no roof surface with a geometry\.
 
 <a name='DiGi.GIS.PostgreSQL.Query.RowsByCountyIdAndReference(thisDiGi.Core.IO.Table.Classes.Table,DiGi.Core.IO.Table.Classes.Column,DiGi.Core.IO.Table.Classes.Column)'></a>
 

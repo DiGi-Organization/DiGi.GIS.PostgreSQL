@@ -86,6 +86,7 @@ namespace DiGi.GIS.PostgreSQL
 
                     // The largest data of the repository (six open building datasets) lives on Storage, where the volume is (DiGi.GIS.PostgreSQL#168).
                     result.Add(new OpenBuildingPostgreSQLConverter(connectionData), postgreSQLConfigurationFile_Storage);
+                    result.Add(new OpenBuildingPlanningMeasurePostgreSQLConverter(connectionData), postgreSQLConfigurationFile_Storage);
                 }
             }
 
