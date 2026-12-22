@@ -55,6 +55,7 @@ namespace DiGi.GIS.PostgreSQL
                     null,
                     null,
                     null,
+                    null,
                     0,
                     0,
                     0);

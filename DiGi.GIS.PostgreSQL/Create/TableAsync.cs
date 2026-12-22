@@ -958,6 +958,7 @@ namespace DiGi.GIS.PostgreSQL
                     nn_median DOUBLE PRECISION,
                     nn_p10 DOUBLE PRECISION,
                     nn_p90 DOUBLE PRECISION,
+                    nn_nontouching_median DOUBLE PRECISION,
                     nn_histogram BIGINT[],
                     lod2_building_count BIGINT NOT NULL,
                     lod2_footprint_area DOUBLE PRECISION NOT NULL,

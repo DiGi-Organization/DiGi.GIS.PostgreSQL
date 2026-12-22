@@ -75,6 +75,9 @@ namespace DiGi.GIS.PostgreSQL.Classes
         [JsonInclude, JsonPropertyName(nameof(NearestMedian))]
         private readonly double? nearestMedian;
 
+        [JsonInclude, JsonPropertyName(nameof(NearestNonTouchingMedian))]
+        private readonly double? nearestNonTouchingMedian;
+
         [JsonInclude, JsonPropertyName(nameof(NearestP10))]
         private readonly double? nearestP10;
 
@@ -117,6 +120,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
         /// <param name="nearestMedian">The median distance to the nearest building in metres, or null when there is none.</param>
         /// <param name="nearestP10">The 10th percentile of the distance in metres, or null when there is none.</param>
         /// <param name="nearestP90">The 90th percentile of the distance in metres, or null when there is none.</param>
+        /// <param name="nearestNonTouchingMedian">The median of the distances above zero in metres, or null when there is none.</param>
         /// <param name="nearestHistogram">The distance counts per bin of <see cref="Constants.OpenBuildingPlanningMeasure.NearestDistanceBounds"/>.</param>
         /// <param name="loD2BuildingCount">How many counted footprints have an LoD2 roof.</param>
         /// <param name="loD2FootprintArea">The footprint area of those footprints in square metres: the LoD1 roof of the same buildings.</param>
@@ -144,6 +148,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
             double? nearestMedian,
             double? nearestP10,
             double? nearestP90,
+            double? nearestNonTouchingMedian,
             IEnumerable<long>? nearestHistogram,
             long loD2BuildingCount,
             double loD2FootprintArea,
@@ -171,6 +176,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
             this.nearestMedian = nearestMedian;
             this.nearestP10 = nearestP10;
             this.nearestP90 = nearestP90;
+            this.nearestNonTouchingMedian = nearestNonTouchingMedian;
             this.nearestHistogram = nearestHistogram is null ? null : [.. nearestHistogram];
             this.loD2BuildingCount = loD2BuildingCount;
             this.loD2FootprintArea = loD2FootprintArea;
@@ -208,6 +214,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
                 nearestMedian = openBuildingPlanningMeasureResult.nearestMedian;
                 nearestP10 = openBuildingPlanningMeasureResult.nearestP10;
                 nearestP90 = openBuildingPlanningMeasureResult.nearestP90;
+                nearestNonTouchingMedian = openBuildingPlanningMeasureResult.nearestNonTouchingMedian;
                 nearestHistogram = openBuildingPlanningMeasureResult.nearestHistogram is null ? null : [.. openBuildingPlanningMeasureResult.nearestHistogram];
                 loD2BuildingCount = openBuildingPlanningMeasureResult.loD2BuildingCount;
                 loD2FootprintArea = openBuildingPlanningMeasureResult.loD2FootprintArea;
@@ -344,6 +351,12 @@ namespace DiGi.GIS.PostgreSQL.Classes
         /// </summary>
         [JsonIgnore]
         public double? NearestMedian => nearestMedian;
+
+        /// <summary>
+        /// Gets the median distance to the nearest building over the footprints that touch none - the distances above zero - in metres, or null when there is none. Read it with the touching share, <see cref="NearestZeroCount"/> / <see cref="NearestCount"/>: in a dense area half the footprints touch and <see cref="NearestMedian"/> is 0.
+        /// </summary>
+        [JsonIgnore]
+        public double? NearestNonTouchingMedian => nearestNonTouchingMedian;
 
         /// <summary>
         /// Gets the 10th percentile of the distance to the nearest building in metres, or null when there is none.

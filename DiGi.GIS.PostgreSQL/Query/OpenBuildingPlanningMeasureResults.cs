@@ -321,6 +321,7 @@ namespace DiGi.GIS.PostgreSQL
                     Percentile(openBuildingPlanningMeasureAccumulator.Distances, 0.5),
                     Percentile(openBuildingPlanningMeasureAccumulator.Distances, 0.1),
                     Percentile(openBuildingPlanningMeasureAccumulator.Distances, 0.9),
+                    Percentile(openBuildingPlanningMeasureAccumulator.Distances.FindAll(x => x > 0), 0.5),
                     openBuildingPlanningMeasureAccumulator.Histogram,
                     openBuildingPlanningMeasureAccumulator.LoD2BuildingCount,
                     openBuildingPlanningMeasureAccumulator.LoD2FootprintArea,

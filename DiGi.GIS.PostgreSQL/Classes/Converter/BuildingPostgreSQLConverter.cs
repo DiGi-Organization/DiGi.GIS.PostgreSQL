@@ -624,7 +624,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
         /// <param name="countyIds">The county parts to read; null or empty answers null.</param>
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
         /// <param name="cancellationToken">The <see cref="CancellationToken"/> to monitor for cancellation requests.</param>
-        /// <returns>A task whose result maps (county part, reference) to the roof area in square metres - a building whose model has no roof surface has no entry - or null when no connection could be built, no county part is given or the table does not exist.</returns>
+        /// <returns>A task whose result maps (county part, reference) to the roof area in square metres - a building whose model has no roof surface has no entry, and a database without the table answers an empty map: no model is known - or null when no connection could be built or no county part is given.</returns>
         public async Task<Dictionary<(int CountyId, string Reference), double>?> GetLoD2RoofAreasByCountyIdsAsync(IEnumerable<int>? countyIds, int commandTimeout = 600, CancellationToken cancellationToken = default)
         {
             int[]? countyIds_Array = countyIds?.Distinct().ToArray();
@@ -643,7 +643,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
 
             if (!await DiGi.PostgreSQL.Query.TableExistsAsync(npgsqlConnection, TableName.Building, cancellationToken: cancellationToken))
             {
-                return null;
+                return [];
             }
 
             string commandText = $@"

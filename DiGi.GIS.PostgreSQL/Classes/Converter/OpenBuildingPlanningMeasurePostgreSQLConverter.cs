@@ -126,7 +126,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
                 }
 
                 string commandText_Copy = $@"
-                    COPY {Constants.TableName.BuildingDatasetPlanningMeasure}_{countyId} (county_id, dataset_key, dataset_id, unit_type, unit_id, cell_size, cell_x, cell_y, min_area, max_search_distance, unit_area, coverage, building_count, footprint_area, nn_count, nn_beyond_count, nn_edge_count, nn_zero_count, nn_median, nn_p10, nn_p90, nn_histogram, lod2_building_count, lod2_footprint_area, lod2_roof_area)
+                    COPY {Constants.TableName.BuildingDatasetPlanningMeasure}_{countyId} (county_id, dataset_key, dataset_id, unit_type, unit_id, cell_size, cell_x, cell_y, min_area, max_search_distance, unit_area, coverage, building_count, footprint_area, nn_count, nn_beyond_count, nn_edge_count, nn_zero_count, nn_median, nn_p10, nn_p90, nn_nontouching_median, nn_histogram, lod2_building_count, lod2_footprint_area, lod2_roof_area)
                     FROM STDIN (FORMAT BINARY)";
 
                 await using NpgsqlBinaryImporter npgsqlBinaryImporter = await npgsqlConnection.BeginBinaryImportAsync(commandText_Copy, cancellationToken);
@@ -169,6 +169,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
                     await WriteAsync(openBuildingPlanningMeasureResult.NearestMedian, NpgsqlDbType.Double);
                     await WriteAsync(openBuildingPlanningMeasureResult.NearestP10, NpgsqlDbType.Double);
                     await WriteAsync(openBuildingPlanningMeasureResult.NearestP90, NpgsqlDbType.Double);
+                    await WriteAsync(openBuildingPlanningMeasureResult.NearestNonTouchingMedian, NpgsqlDbType.Double);
 
                     if (openBuildingPlanningMeasureResult.NearestHistogram is List<long> nearestHistogram)
                     {
@@ -249,7 +250,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
             }
 
             npgsqlCommand.CommandText = $@"
-                SELECT county_id, dataset_key, dataset_id, unit_type, unit_id, cell_size, cell_x, cell_y, min_area, max_search_distance, unit_area, coverage, building_count, footprint_area, nn_count, nn_beyond_count, nn_edge_count, nn_zero_count, nn_median, nn_p10, nn_p90, nn_histogram, lod2_building_count, lod2_footprint_area, lod2_roof_area, computed_at
+                SELECT county_id, dataset_key, dataset_id, unit_type, unit_id, cell_size, cell_x, cell_y, min_area, max_search_distance, unit_area, coverage, building_count, footprint_area, nn_count, nn_beyond_count, nn_edge_count, nn_zero_count, nn_median, nn_p10, nn_p90, nn_nontouching_median, nn_histogram, lod2_building_count, lod2_footprint_area, lod2_roof_area, computed_at
                 FROM {Constants.TableName.BuildingDatasetPlanningMeasure}
                 WHERE {string.Join(" AND ", conditions)}
                 ORDER BY dataset_key, county_id, unit_id, cell_x, cell_y;";
@@ -291,11 +292,12 @@ namespace DiGi.GIS.PostgreSQL.Classes
                     Double(18),
                     Double(19),
                     Double(20),
-                    npgsqlDataReader.IsDBNull(21) ? null : npgsqlDataReader.GetFieldValue<long[]>(21),
-                    npgsqlDataReader.GetInt64(22),
-                    npgsqlDataReader.GetDouble(23),
+                    Double(21),
+                    npgsqlDataReader.IsDBNull(22) ? null : npgsqlDataReader.GetFieldValue<long[]>(22),
+                    npgsqlDataReader.GetInt64(23),
                     npgsqlDataReader.GetDouble(24),
-                    npgsqlDataReader.IsDBNull(25) ? null : npgsqlDataReader.GetFieldValue<DateTimeOffset>(25)));
+                    npgsqlDataReader.GetDouble(25),
+                    npgsqlDataReader.IsDBNull(26) ? null : npgsqlDataReader.GetFieldValue<DateTimeOffset>(26)));
             }
 
             return result;

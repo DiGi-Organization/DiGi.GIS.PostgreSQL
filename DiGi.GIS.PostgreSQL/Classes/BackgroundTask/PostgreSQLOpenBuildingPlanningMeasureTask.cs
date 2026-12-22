@@ -45,6 +45,11 @@ namespace DiGi.GIS.PostgreSQL.Classes
         }
 
         /// <summary>
+        /// Gets the county-part rows of the last run, of every dataset and minimum area computed, whether or not they were stored: the run's summary, and the quickest way to see whether an LoD2 roof reached a county (<see cref="OpenBuildingPlanningMeasureResult.LoD2BuildingCount"/>).
+        /// </summary>
+        public List<OpenBuildingPlanningMeasureResult> CountyOpenBuildingPlanningMeasureResults { get; private set; } = [];
+
+        /// <summary>
         /// Gets the number of county groups, across every dataset, that failed and kept their stored rows.
         /// </summary>
         public int FailedGroupCount { get; private set; }
@@ -72,6 +77,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
         /// <returns>A task representing the asynchronous operation. Returns true when every county group of every dataset was computed; otherwise, false.</returns>
         protected override async Task<bool> ExecuteAsync(IProgress<long> progress, CancellationToken cancellationToken)
         {
+            CountyOpenBuildingPlanningMeasureResults = [];
             FailedGroupCount = 0;
             OpenBuildingPlanningMeasureResults = [];
             RowCount = 0;
@@ -356,6 +362,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
                                 OpenBuildingPlanningMeasureResults.AddRange(openBuildingPlanningMeasureResults);
                             }
 
+                            CountyOpenBuildingPlanningMeasureResults.AddRange(openBuildingPlanningMeasureResults.Where(x => x.UnitType == Enums.PlanningMeasureUnitType.County));
                             RowCount += openBuildingPlanningMeasureResults.Count;
                             progress?.Report(RowCount);
 

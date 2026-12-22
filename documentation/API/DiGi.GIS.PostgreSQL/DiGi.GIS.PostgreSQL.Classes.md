@@ -15763,7 +15763,7 @@ The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dot
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.Dictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-A task whose result maps \(county part, reference\) to the roof area in square metres \- a building whose model has no roof surface has no entry \- or null when no connection could be built, no county part is given or the table does not exist\.
+A task whose result maps \(county part, reference\) to the roof area in square metres \- a building whose model has no roof surface has no entry, and a database without the table answers an empty map: no model is known \- or null when no connection could be built or no county part is given\.
 
 <a name='DiGi.GIS.PostgreSQL.Classes.BuildingPostgreSQLConverter.RefreshCountyIdsAsync(System.Collections.Generic.IEnumerable_string_,int,System.Collections.Generic.IEnumerable_int_,int,int,System.Threading.CancellationToken)'></a>
 
@@ -21857,168 +21857,174 @@ public OpenBuildingPlanningMeasureResult(DiGi.GIS.PostgreSQL.Classes.OpenBuildin
 
 The [OpenBuildingPlanningMeasureResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingPlanningMeasureResult') to copy from\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_)'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_)'></a>
 
-## OpenBuildingPlanningMeasureResult\(int, string, Nullable\<int\>, PlanningMeasureUnitType, Nullable\<int\>, Nullable\<int\>, Nullable\<int\>, Nullable\<int\>, double, double, double, double, long, double, long, long, long, long, Nullable\<double\>, Nullable\<double\>, Nullable\<double\>, IEnumerable\<long\>, long, double, double, Nullable\<DateTimeOffset\>\) Constructor
+## OpenBuildingPlanningMeasureResult\(int, string, Nullable\<int\>, PlanningMeasureUnitType, Nullable\<int\>, Nullable\<int\>, Nullable\<int\>, Nullable\<int\>, double, double, double, double, long, double, long, long, long, long, Nullable\<double\>, Nullable\<double\>, Nullable\<double\>, Nullable\<double\>, IEnumerable\<long\>, long, double, double, Nullable\<DateTimeOffset\>\) Constructor
 
 Initializes a new instance of the [OpenBuildingPlanningMeasureResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingPlanningMeasureResult') class\.
 
 ```csharp
-public OpenBuildingPlanningMeasureResult(int countyId, string? datasetKey, System.Nullable<int> datasetId, DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType unitType, System.Nullable<int> unitId, System.Nullable<int> cellSize, System.Nullable<int> cellX, System.Nullable<int> cellY, double minArea, double maxSearchDistance, double unitArea, double coverage, long buildingCount, double footprintArea, long nearestCount, long nearestBeyondCount, long nearestEdgeCount, long nearestZeroCount, System.Nullable<double> nearestMedian, System.Nullable<double> nearestP10, System.Nullable<double> nearestP90, System.Collections.Generic.IEnumerable<long>? nearestHistogram, long loD2BuildingCount, double loD2FootprintArea, double loD2RoofArea, System.Nullable<System.DateTimeOffset> computedAt=null);
+public OpenBuildingPlanningMeasureResult(int countyId, string? datasetKey, System.Nullable<int> datasetId, DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType unitType, System.Nullable<int> unitId, System.Nullable<int> cellSize, System.Nullable<int> cellX, System.Nullable<int> cellY, double minArea, double maxSearchDistance, double unitArea, double coverage, long buildingCount, double footprintArea, long nearestCount, long nearestBeyondCount, long nearestEdgeCount, long nearestZeroCount, System.Nullable<double> nearestMedian, System.Nullable<double> nearestP10, System.Nullable<double> nearestP90, System.Nullable<double> nearestNonTouchingMedian, System.Collections.Generic.IEnumerable<long>? nearestHistogram, long loD2BuildingCount, double loD2FootprintArea, double loD2RoofArea, System.Nullable<System.DateTimeOffset> computedAt=null);
 ```
 #### Parameters
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).countyId'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).countyId'></a>
 
 `countyId` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
 The identifier of the county part the unit is filed under\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).datasetKey'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).datasetKey'></a>
 
 `datasetKey` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The dataset key, or `bdot10k` for BDOT10k\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).datasetId'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).datasetId'></a>
 
 `datasetId` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
 The `building_dataset` register row of the footprints, or null for BDOT10k\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).unitType'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).unitType'></a>
 
 `unitType` [PlanningMeasureUnitType](DiGi.GIS.PostgreSQL.Enums.md#DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType 'DiGi\.GIS\.PostgreSQL\.Enums\.PlanningMeasureUnitType')
 
 The kind of unit\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).unitId'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).unitId'></a>
 
 `unitId` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
 The county part or municipality identifier, or null for a grid cell\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).cellSize'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).cellSize'></a>
 
 `cellSize` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
 The grid cell size in metres, or null for an administrative unit\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).cellX'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).cellX'></a>
 
 `cellX` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
 The grid column of the cell, or null for an administrative unit\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).cellY'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).cellY'></a>
 
 `cellY` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
 The grid row of the cell, or null for an administrative unit\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).minArea'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).minArea'></a>
 
 `minArea` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
 
 The footprint area in square metres below which a footprint was left out\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).maxSearchDistance'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).maxSearchDistance'></a>
 
 `maxSearchDistance` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
 
 The cap in metres of the nearest\-building search\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).unitArea'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).unitArea'></a>
 
 `unitArea` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
 
 The area of the unit in square metres\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).coverage'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).coverage'></a>
 
 `coverage` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
 
 The share of the unit that lies inside the scope of the run, between 0 and 1\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).buildingCount'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).buildingCount'></a>
 
 `buildingCount` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
 The number of footprints whose interior point lies in the unit\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).footprintArea'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).footprintArea'></a>
 
 `footprintArea` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
 
 The footprint area inside the unit in square metres\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).nearestCount'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).nearestCount'></a>
 
 `nearestCount` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
 How many distances the percentiles and the histogram are computed from\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).nearestBeyondCount'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).nearestBeyondCount'></a>
 
 `nearestBeyondCount` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
 How many of them have no neighbour within the search cap and enter at the cap\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).nearestEdgeCount'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).nearestEdgeCount'></a>
 
 `nearestEdgeCount` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
 How many footprints are left out of the distances because their neighbour may lie outside the scope\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).nearestZeroCount'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).nearestZeroCount'></a>
 
 `nearestZeroCount` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
 How many distances are zero: touching or overlapping footprints\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).nearestMedian'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).nearestMedian'></a>
 
 `nearestMedian` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
 The median distance to the nearest building in metres, or null when there is none\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).nearestP10'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).nearestP10'></a>
 
 `nearestP10` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
 The 10th percentile of the distance in metres, or null when there is none\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).nearestP90'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).nearestP90'></a>
 
 `nearestP90` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
 The 90th percentile of the distance in metres, or null when there is none\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).nearestHistogram'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).nearestNonTouchingMedian'></a>
+
+`nearestNonTouchingMedian` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The median of the distances above zero in metres, or null when there is none\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).nearestHistogram'></a>
 
 `nearestHistogram` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
 
 The distance counts per bin of [NearestDistanceBounds](DiGi.GIS.PostgreSQL.Constants.md#DiGi.GIS.PostgreSQL.Constants.OpenBuildingPlanningMeasure.NearestDistanceBounds 'DiGi\.GIS\.PostgreSQL\.Constants\.OpenBuildingPlanningMeasure\.NearestDistanceBounds')\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).loD2BuildingCount'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).loD2BuildingCount'></a>
 
 `loD2BuildingCount` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
 How many counted footprints have an LoD2 roof\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).loD2FootprintArea'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).loD2FootprintArea'></a>
 
 `loD2FootprintArea` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
 
 The footprint area of those footprints in square metres: the LoD1 roof of the same buildings\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).loD2RoofArea'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).loD2RoofArea'></a>
 
 `loD2RoofArea` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
 
 The LoD2 roof surface area of those footprints in square metres\.
 
-<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).computedAt'></a>
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.OpenBuildingPlanningMeasureResult(int,string,System.Nullable_int_,DiGi.GIS.PostgreSQL.Enums.PlanningMeasureUnitType,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,System.Nullable_int_,double,double,double,double,long,double,long,long,long,long,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Nullable_double_,System.Collections.Generic.IEnumerable_long_,long,double,double,System.Nullable_System.DateTimeOffset_).computedAt'></a>
 
 `computedAt` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
@@ -22297,6 +22303,19 @@ Gets the median distance to the nearest building in metres, or null when there i
 
 ```csharp
 public System.Nullable<double> NearestMedian { get; }
+```
+
+#### Property Value
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.NearestNonTouchingMedian'></a>
+
+## OpenBuildingPlanningMeasureResult\.NearestNonTouchingMedian Property
+
+Gets the median distance to the nearest building over the footprints that touch none \- the distances above zero \- in metres, or null when there is none\. Read it with the touching share, [NearestZeroCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.NearestZeroCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingPlanningMeasureResult\.NearestZeroCount') / [NearestCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.NearestCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingPlanningMeasureResult\.NearestCount'): in a dense area half the footprints touch and [NearestMedian](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.NearestMedian 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingPlanningMeasureResult\.NearestMedian') is 0\.
+
+```csharp
+public System.Nullable<double> NearestNonTouchingMedian { get; }
 ```
 
 #### Property Value
@@ -37699,6 +37718,19 @@ private static readonly string[] datasetKeys_Default;
 #### Field Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[\[\]](https://learn.microsoft.com/en-us/dotnet/api/system.array 'System\.Array')
 ### Properties
+
+<a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLOpenBuildingPlanningMeasureTask.CountyOpenBuildingPlanningMeasureResults'></a>
+
+## PostgreSQLOpenBuildingPlanningMeasureTask\.CountyOpenBuildingPlanningMeasureResults Property
+
+Gets the county\-part rows of the last run, of every dataset and minimum area computed, whether or not they were stored: the run's summary, and the quickest way to see whether an LoD2 roof reached a county \([LoD2BuildingCount](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult.LoD2BuildingCount 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingPlanningMeasureResult\.LoD2BuildingCount')\)\.
+
+```csharp
+public System.Collections.Generic.List<DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult> CountyOpenBuildingPlanningMeasureResults { get; private set; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[OpenBuildingPlanningMeasureResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.OpenBuildingPlanningMeasureResult 'DiGi\.GIS\.PostgreSQL\.Classes\.OpenBuildingPlanningMeasureResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
 
 <a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLOpenBuildingPlanningMeasureTask.FailedGroupCount'></a>
 
