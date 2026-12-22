@@ -129,7 +129,9 @@ namespace DiGi.GIS.PostgreSQL
                         new OpenBuildingAttribute("buildingpart:verticalpassage"),
                         new OpenBuildingAttribute("buildingpart:verticalpassage:floorrange"),
                         new OpenBuildingAttribute("source"),
-                        // Not in the pilot release's keys; a future extract may carry it, so it is listed last.
+                        // The standard OpenStreetMap tag for the construction year; building:start_date above is its rare variant. Both carry the role and are counted per key, so their counts are not additive - one object may carry both.
+                        new OpenBuildingAttribute("start_date", Constants.OpenBuildingAttributeRole.YearBuilt),
+                        // Not in the pilot release's keys, because the reader of that import did not keep the tag: it counts zero until the extract is imported again.
                         new OpenBuildingAttribute("height", Constants.OpenBuildingAttributeRole.Height)
                     ];
 
