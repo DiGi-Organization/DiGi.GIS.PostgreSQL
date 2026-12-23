@@ -19,6 +19,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
     /// <summary>
     /// Represents a background task that solves the annual solar radiation of every building of a county part for one or more neighbour radii and stores it, whatever the inputs are read from and the results written to (DiGi.GIS.PostgreSQL#136, DiGi.GIS.PostgreSQL.UI#48).
     /// <para>Each batch is solved through <see cref="Create.BuildingSolarRadiationTileResult(BuildingSolarRadiationTile?, IReadOnlyDictionary{int, EPWFile?}?, BuildingSolarRadiationSolveOptions?, Action{BuildingSolarRadiationSolveOutcome}?, IProgress{long}?, CancellationToken)"/>, the entry the solver node calls too (DiGi.GIS.PostgreSQL#185).</para>
+    /// <para>Each result is written with the hash of the input it was solved from (<see cref="Query.BuildingInputHash"/>) when the transport states the content hash of the models it reads (<see cref="BuildingModelContentHash"/>); otherwise without one (DiGi.GIS.PostgreSQL#186).</para>
     /// <para>Every read and the write is a protected hook: <see cref="PostgreSQLBuildingSolarRadiationSolveTask"/> implements them with the storage database converters, a client implements them with the GIS Web API. The walk, the skip of stored results, the tiling, the batching and read-ahead, the parallel solve, the counting and the logging are this class's alone, so a result and every count do not depend on the transport.</para>
     /// <para>Each building is solved exactly as the viewer solves it (DiGi.GIS.WebAPI.UI <c>SolarController</c>): the same building model detail level, the same neighbour circle (<c>DiGi.GIS.Analytical.Solar.Query.SolarNeighbourCircle</c>), the same nearest EPW station, the same solver options and solver version, and the same stored form - so a result does not depend on which of the two produced it. Radius 0 solves the building alone (<c>SolarRadiusIsolated</c>): it still shades and blocks the view of its own surfaces, but no neighbour does.</para>
     /// <para>A county part is solved in square tiles of <see cref="PostgreSQLBuildingSolarRadiationSolveOptions.TileSize"/>, by the centroid of each building, at most <see cref="PostgreSQLBuildingSolarRadiationSolveOptions.BatchSize"/> buildings at a time: one read of the batch's models, one read of every neighbour any of them can see at the largest radius, and one write of the batch's results. The neighbours of each building and radius are then picked in memory, as <c>gis/buildingmodel/itemsbycircle</c> picks them - every model whose bounding box lies within or intersects the building's circle.</para>
@@ -211,8 +212,11 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                 // the read of a batch touches it, and a batch is read only once the previous read has finished.
                 Dictionary<int, EPWFile?> ePWFiles = [];
 
+                // The content hash of each weather file read for this part, for the input hash of the results.
+                Dictionary<int, string?> contentHashes_EPWFile = [];
+
                 // The read of the next batch, started while the current one is solved; awaited before the part is left.
-                Task<(BuildingSolarRadiationTile BuildingSolarRadiationTile, Dictionary<int, EPWFile?> EPWFiles)>? task_Next = null;
+                Task<(BuildingSolarRadiationTile BuildingSolarRadiationTile, Dictionary<int, EPWFile?> EPWFiles, Dictionary<string, string?> ContentHashes_Receiver, Dictionary<Guid, string?> ContentHashes_Context, Dictionary<int, string?> ContentHashes_EPWFile)>? task_Next = null;
 
                 try
                 {
@@ -296,7 +300,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                         cancellationToken.ThrowIfCancellationRequested();
 
                         Stopwatch stopwatch = Stopwatch.StartNew();
-                        (BuildingSolarRadiationTile buildingSolarRadiationTile, Dictionary<int, EPWFile?> ePWFiles_Batch) = await task_Next!;
+                        (BuildingSolarRadiationTile buildingSolarRadiationTile, Dictionary<int, EPWFile?> ePWFiles_Batch, Dictionary<string, string?> contentHashes_Receiver, Dictionary<Guid, string?> contentHashes_Context, Dictionary<int, string?> contentHashes_EPWFile_Batch) = await task_Next!;
                         long readMilliseconds = stopwatch.ElapsedMilliseconds;
 
                         task_Next = batchIndex + 1 < references_Batches.Count ? ReadBatchAsync(countyId, references_Batches[batchIndex + 1], radii_ByReference) : null;
@@ -345,7 +349,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                         stopwatch.Restart();
                         if (results.Count != 0)
                         {
-                            int? written = await WriteAsync(countyId, results, commandTimeout, cancellationToken);
+                            int? written = await WriteAsync(countyId, results, InputHashes(buildingSolarRadiationTile, results, contentHashes_Receiver, contentHashes_Context, contentHashes_EPWFile_Batch), commandTimeout, cancellationToken);
                             if (written is null)
                             {
                                 throw new InvalidOperationException(string.Format(CultureInfo.InvariantCulture, "the {0} results of a batch could not be written", results.Count));
@@ -478,11 +482,12 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                     countyHighMemoryLoadBatchCount);
 
                 ePWFiles.Clear();
+                contentHashes_EPWFile.Clear();
 
                 // Reads one batch of buildings of the part: the stored models, the neighbours any of them can see at the
                 // largest radius and the weather of each, and puts them into the tile the batch is solved as. It counts
                 // nothing - it runs while the previous batch is solved. Throws when the models or neighbours cannot be read.
-                async Task<(BuildingSolarRadiationTile BuildingSolarRadiationTile, Dictionary<int, EPWFile?> EPWFiles)> ReadBatchAsync(int countyId_Batch, List<string> references_Batch, Dictionary<string, List<double>> radii_ByReference_Batch)
+                async Task<(BuildingSolarRadiationTile BuildingSolarRadiationTile, Dictionary<int, EPWFile?> EPWFiles, Dictionary<string, string?> ContentHashes_Receiver, Dictionary<Guid, string?> ContentHashes_Context, Dictionary<int, string?> ContentHashes_EPWFile)> ReadBatchAsync(int countyId_Batch, List<string> references_Batch, Dictionary<string, List<double>> radii_ByReference_Batch)
                 {
                     List<DiGi.Analytical.Building.Classes.BuildingModel?>? buildingModels_Stored = await ReadBuildingModelsAsync(countyId_Batch, references_Batch, commandTimeout, cancellationToken);
                     if (buildingModels_Stored is null)
@@ -494,6 +499,9 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                     // one that can be solved - the same test the solve applies.
                     List<(DiGi.Analytical.Building.Classes.BuildingModel BuildingModel, string Reference, Circle2D? Circle)> buildings_Read = [];
                     HashSet<string> references_Found = [];
+
+                    // The content hashes are taken right after the read that returned the models, before the next read.
+                    Dictionary<string, string?> contentHashes_Receiver_Batch = [];
                     foreach (DiGi.Analytical.Building.Classes.BuildingModel? buildingModel in buildingModels_Stored)
                     {
                         if (buildingModel is null)
@@ -508,6 +516,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
 
                         buildingModel.TryPrepareSolarReceiver(receiverCountMax, radius_Max, out _, out Circle2D? circle2D, out _, out _);
                         buildings_Read.Add((buildingModel, reference!, circle2D));
+                        contentHashes_Receiver_Batch[reference!] = BuildingModelContentHash(buildingModel);
                     }
 
                     List<Circle2D> circle2Ds = [.. buildings_Read.Where(x => x.Circle is not null).Select(x => x.Circle!)];
@@ -515,6 +524,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                     // Every neighbour any receiver can see at the largest radius, in one read: the smallest circle around the
                     // batch's centre that holds every receiver's circle.
                     List<DiGi.Analytical.Building.Classes.BuildingModel> buildingModels_Context = [];
+                    Dictionary<Guid, string?> contentHashes_Context_Batch = [];
                     if (circle2Ds.Count != 0 && radii.Any(x => x > 0))
                     {
                         double x_Centre = circle2Ds.Average(x => x.Center!.X);
@@ -532,6 +542,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                             if (buildingModel_Neighbour?.GetBoundingBox() is not null)
                             {
                                 buildingModels_Context.Add(buildingModel_Neighbour);
+                                contentHashes_Context_Batch.TryAdd(buildingModel_Neighbour.Guid, BuildingModelContentHash(buildingModel_Neighbour));
                             }
                         }
                     }
@@ -539,6 +550,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                     // The weather of each receiver, read before the solve and kept for the part; the batch is handed only
                     // its own stations, as the part's files are written while it is solved.
                     Dictionary<int, EPWFile?> ePWFiles_Batch = [];
+                    Dictionary<int, string?> contentHashes_EPWFile_Read = [];
                     List<BuildingSolarRadiationTileBuilding> buildings = [];
                     foreach ((DiGi.Analytical.Building.Classes.BuildingModel buildingModel, string reference, Circle2D? circle2D) in buildings_Read)
                     {
@@ -555,9 +567,11 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                             {
                                 ePWFile = await ReadEPWFileAsync(ePWFileId.Value, commandTimeout, cancellationToken);
                                 ePWFiles[ePWFileId.Value] = ePWFile;
+                                contentHashes_EPWFile[ePWFileId.Value] = ePWFile?.ToJsonObject().CanonicalContentHash();
                             }
 
                             ePWFiles_Batch[ePWFileId.Value] = ePWFile;
+                            contentHashes_EPWFile_Read[ePWFileId.Value] = contentHashes_EPWFile[ePWFileId.Value];
                         }
 
                         List<double> radii_Building = radii_ByReference_Batch[reference];
@@ -574,7 +588,58 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                         }
                     }
 
-                    return (new BuildingSolarRadiationTile(countyId_Batch, buildings, buildingModels_Context), ePWFiles_Batch);
+                    return (new BuildingSolarRadiationTile(countyId_Batch, buildings, buildingModels_Context), ePWFiles_Batch, contentHashes_Receiver_Batch, contentHashes_Context_Batch, contentHashes_EPWFile_Read);
+                }
+
+                // The input hash of each result, from the tile it was solved from: the same receivers, candidate
+                // neighbours, weather and radius. Null when the transport states no content hash.
+                static Dictionary<(long BuildingModelId, double Radius, int SolverVersion), string?>? InputHashes(BuildingSolarRadiationTile buildingSolarRadiationTile, List<GIS.Classes.BuildingSolarRadiationResult> buildingSolarRadiationResults, Dictionary<string, string?> contentHashes_Receiver, Dictionary<Guid, string?> contentHashes_Context, Dictionary<int, string?> contentHashes_EPWFile)
+                {
+                    if (contentHashes_Receiver.Values.All(x => x is null))
+                    {
+                        return null;
+                    }
+
+                    List<(DiGi.Analytical.Building.Classes.BuildingModel BuildingModel, double XMin, double YMin, double XMax, double YMax, string? ContentHash)> neighbours = [];
+                    foreach (DiGi.Analytical.Building.Classes.BuildingModel buildingModel in buildingSolarRadiationTile.GetBuildingModels_Context(false) ?? [])
+                    {
+                        BoundingBox3D? boundingBox3D = buildingModel.GetBoundingBox();
+                        if (boundingBox3D?.Min is Point3D min && boundingBox3D.Max is Point3D max)
+                        {
+                            contentHashes_Context.TryGetValue(buildingModel.Guid, out string? contentHash);
+                            neighbours.Add((buildingModel, min.X, min.Y, max.X, max.Y, contentHash));
+                        }
+                    }
+
+                    Dictionary<string, BuildingSolarRadiationTileBuilding> buildings_ByReference = [];
+                    foreach (BuildingSolarRadiationTileBuilding building in buildingSolarRadiationTile.GetBuildings(false) ?? [])
+                    {
+                        if (building.Reference is string reference)
+                        {
+                            buildings_ByReference[reference] = building;
+                        }
+                    }
+
+                    Dictionary<(long BuildingModelId, double Radius, int SolverVersion), string?> result = [];
+                    foreach (GIS.Classes.BuildingSolarRadiationResult buildingSolarRadiationResult in buildingSolarRadiationResults)
+                    {
+                        if (buildingSolarRadiationResult.Reference is not string reference || !buildings_ByReference.TryGetValue(reference, out BuildingSolarRadiationTileBuilding? building))
+                        {
+                            continue;
+                        }
+
+                        contentHashes_Receiver.TryGetValue(reference, out string? contentHash);
+
+                        string? contentHash_EPWFile = null;
+                        if (building.EPWFileId is int ePWFileId)
+                        {
+                            contentHashes_EPWFile.TryGetValue(ePWFileId, out contentHash_EPWFile);
+                        }
+
+                        result[(buildingSolarRadiationResult.BuildingModelId, buildingSolarRadiationResult.Radius, buildingSolarRadiationResult.SolverVersion)] = building.GetBuildingModel(false).BuildingInputHash(contentHash, neighbours, contentHash_EPWFile, buildingSolarRadiationResult.Radius, buildingSolarRadiationResult.SolverVersion);
+                    }
+
+                    return result;
                 }
             }
 
@@ -623,6 +688,17 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                     GC.CollectionCount(2),
                     ThreadPool.ThreadCount);
             }
+        }
+
+        /// <summary>
+        /// Gets the content hash of a building model as it is stored (<c>Query.BuildingModelContentHash</c>), for the input hash of the results solved from it.
+        /// <para>It is asked right after the read that returned the model and before the next read. The default states none, and the results are then written without an input hash.</para>
+        /// </summary>
+        /// <param name="buildingModel">A model of the last <see cref="ReadBuildingModelsAsync"/> or <see cref="ReadNeighbourBuildingModelsAsync"/>.</param>
+        /// <returns>The content hash, or null when it is not known.</returns>
+        protected virtual string? BuildingModelContentHash(DiGi.Analytical.Building.Classes.BuildingModel buildingModel)
+        {
+            return null;
         }
 
         /// <summary>
@@ -707,6 +783,20 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
         /// <param name="cancellationToken">A cancellation token that can be used to cancel the operation.</param>
         /// <returns>A task whose result contains the number of results written, or null when the write failed - the part is then failed.</returns>
         protected abstract Task<int?> WriteAsync(int countyId, List<GIS.Classes.BuildingSolarRadiationResult> buildingSolarRadiationResults, int commandTimeout, CancellationToken cancellationToken);
+
+        /// <summary>
+        /// Writes the results of one batch of one county part with the hashes of the input they were solved from. The default drops the hashes and calls <see cref="WriteAsync(int, List{GIS.Classes.BuildingSolarRadiationResult}, int, CancellationToken)"/>.
+        /// </summary>
+        /// <param name="countyId">The identifier of the county part every result is filed under.</param>
+        /// <param name="buildingSolarRadiationResults">The results of the batch, in job order; never empty.</param>
+        /// <param name="inputHashes">The input hash of each result by its building model id, radius and solver version, or null when none is known.</param>
+        /// <param name="commandTimeout">The timeout in seconds of the write; 0 disables it.</param>
+        /// <param name="cancellationToken">A cancellation token that can be used to cancel the operation.</param>
+        /// <returns>A task whose result contains the number of results written, or null when the write failed - the part is then failed.</returns>
+        protected virtual Task<int?> WriteAsync(int countyId, List<GIS.Classes.BuildingSolarRadiationResult> buildingSolarRadiationResults, IReadOnlyDictionary<(long BuildingModelId, double Radius, int SolverVersion), string?>? inputHashes, int commandTimeout, CancellationToken cancellationToken)
+        {
+            return WriteAsync(countyId, buildingSolarRadiationResults, commandTimeout, cancellationToken);
+        }
 
         // Keeps a failure description while the sample has room; the counts are kept by the callers.
         private void AddFailureSample(string text)

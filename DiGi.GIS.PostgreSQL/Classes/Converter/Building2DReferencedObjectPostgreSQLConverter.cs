@@ -31,6 +31,12 @@ namespace DiGi.GIS.PostgreSQL.Classes
         }
 
         /// <summary>
+        /// Gets a value indicating whether the table of this converter holds a <c>content_hash</c> column beside <c>object</c>.
+        /// <para>When true, every statement of this converter that changes <c>object</c> writes the column as well, from <see cref="ContentHash(JsonObject?)"/>.</para>
+        /// </summary>
+        protected virtual bool HasContentHash => false;
+
+        /// <summary>
         /// Asynchronously retrieves the total count of records, optionally filtered by a specific county identifier.
         /// </summary>
         /// <param name="npgsqlConnection">The PostgreSQL connection instance used to execute the command.</param>
@@ -1509,7 +1515,9 @@ namespace DiGi.GIS.PostgreSQL.Classes
 
             await npgsqlConnection.OpenAsync(cancellationToken);
 
-            bool succeeded = await npgsqlConnection.TableAsync_Building2DReferencedObject(TableName, cancellationToken: cancellationToken);
+            bool succeeded = HasContentHash
+                ? await npgsqlConnection.TableAsync_BuildingModel(TableName, cancellationToken: cancellationToken)
+                : await npgsqlConnection.TableAsync_Building2DReferencedObject(TableName, cancellationToken: cancellationToken);
             if (!succeeded)
             {
                 return null;
@@ -1560,7 +1568,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
 
         /// <summary>
         /// Asynchronously upserts the specified referenced objects through an already-open connection, optionally inside a caller-owned transaction.
-        /// <para>This is the shared core of the upsert: the <c>INSERT … ON CONFLICT (county_id, unique_id) DO UPDATE</c> statement lives here, and the instance <see cref="UpdateAsync(System.Collections.Generic.IEnumerable{TBuilding2DReferencedObject}, int, System.Threading.CancellationToken)"/> delegates its batch loop to it. The caller ensures the table and the objects' partitions exist; this method performs no DDL, which is what allows it to run inside a transaction that must roll back as one unit.</para>
+        /// <para>This is the shared core of the upsert: the <c>INSERT … ON CONFLICT (county_id, unique_id) DO UPDATE</c> statement lives here, and the instance <see cref="UpdateAsync(System.Collections.Generic.IEnumerable{TBuilding2DReferencedObject}, int, System.Threading.CancellationToken)"/> delegates its batch loop to it. The caller ensures the table, with its <c>content_hash</c> column where <see cref="HasContentHash"/>, and the objects' partitions exist; this method performs no DDL, which is what allows it to run inside a transaction that must roll back as one unit.</para>
         /// </summary>
         /// <param name="npgsqlConnection">The open <see cref="NpgsqlConnection"/> to execute the commands on.</param>
         /// <param name="npgsqlTransaction">The transaction the commands join, or null for autocommit.</param>
@@ -1585,6 +1593,10 @@ namespace DiGi.GIS.PostgreSQL.Classes
 
             HashSet<long> result = [];
 
+            string columnText = HasContentHash ? ", content_hash" : string.Empty;
+            string parameterText = HasContentHash ? ", @content_hash" : string.Empty;
+            string assignmentText = HasContentHash ? ", content_hash = EXCLUDED.content_hash" : string.Empty;
+
             const int batchSize = 1000;
             for (int i = 0; i < building2DReferencedObjects_List.Count; i += batchSize)
             {
@@ -1598,18 +1610,22 @@ namespace DiGi.GIS.PostgreSQL.Classes
                 foreach (TBuilding2DReferencedObject countyReferencedObject in chunk)
                 {
                     NpgsqlBatchCommand npgsqlBatchCommand = new($@"
-                        INSERT INTO {TableName} (county_id, unique_id, reference, object)
-                        VALUES (@county_id, @unique_id, @reference, @object)
+                        INSERT INTO {TableName} (county_id, unique_id, reference, object{columnText})
+                        VALUES (@county_id, @unique_id, @reference, @object{parameterText})
                         ON CONFLICT (county_id, unique_id)
                         DO UPDATE SET
                             object = EXCLUDED.object,
-                            reference = EXCLUDED.reference
+                            reference = EXCLUDED.reference{assignmentText}
                         RETURNING id;");
 
                     npgsqlBatchCommand.Parameters.Add(new NpgsqlParameter("county_id", NpgsqlDbType.Integer) { Value = countyReferencedObject.CountyId });
                     npgsqlBatchCommand.Parameters.Add(new NpgsqlParameter("unique_id", NpgsqlDbType.Text) { Value = countyReferencedObject.UniqueId });
                     npgsqlBatchCommand.Parameters.Add(new NpgsqlParameter("reference", NpgsqlDbType.Text) { Value = countyReferencedObject.Reference ?? (object)DBNull.Value });
                     npgsqlBatchCommand.Parameters.Add(new NpgsqlParameter("object", NpgsqlDbType.Jsonb) { Value = (object?)countyReferencedObject.Object?.ToJsonString() ?? DBNull.Value });
+                    if (HasContentHash)
+                    {
+                        npgsqlBatchCommand.Parameters.Add(new NpgsqlParameter("content_hash", NpgsqlDbType.Text) { Value = (object?)ContentHash(countyReferencedObject.Object) ?? DBNull.Value });
+                    }
 
                     npgsqlBatch.BatchCommands.Add(npgsqlBatchCommand);
                 }
@@ -1637,7 +1653,8 @@ namespace DiGi.GIS.PostgreSQL.Classes
 
         /// <summary>
         /// Asynchronously replaces one JSONB property of the stored objects of a county partition, addressed by identifier.
-        /// <para>The property is one key of the <c>object</c> JSONB, set with <c>jsonb_set</c> with the missing-key flag, so exactly that key changes and the rest of the stored object - including members older code wrote that the current class no longer declares - is untouched. The property name travels as a value parameter, not an identifier, so no whitelist applies. The statement never inserts and never touches <c>county_id</c>, so a row a concurrent run removed between the read and the write answers with no identifier rather than coming back as a fresh row, and the identifiers the statement actually updated are returned so the caller sees which of the ones it asked for are gone. Pairs whose value is null are skipped, so a SQL NULL can never reach <c>jsonb_set</c> and delete the key it names. The caller ensures the table exists - the statement runs no DDL - and joins the caller's transaction when one is given.</para>
+        /// <para>The property is one key of the <c>object</c> JSONB, set with <c>jsonb_set</c> with the missing-key flag, so exactly that key changes and the rest of the stored object - including members older code wrote that the current class no longer declares - is untouched. The property name travels as a value parameter, not an identifier, so no whitelist applies. The statement never inserts and never touches <c>county_id</c>, so a row a concurrent run removed between the read and the write answers with no identifier rather than coming back as a fresh row, and the identifiers the statement actually updated are returned so the caller sees which of the ones it asked for are gone. Pairs whose value is null are skipped, so a SQL NULL can never reach <c>jsonb_set</c> and delete the key it names. The caller ensures the table exists, and the statement joins the caller's transaction when one is given.</para>
+        /// <para>Where <see cref="HasContentHash"/>, the hash is written with the property: the first statement sets <c>content_hash</c> to NULL and returns the changed object, the second sets the hash computed from it. Both run in the caller's transaction, or in one of their own per batch, so the row stays locked in between and a failure never leaves the hash of the object as it was. The column is added first when the table does not have it.</para>
         /// </summary>
         /// <param name="npgsqlConnection">The open PostgreSQL connection the statement executes on.</param>
         /// <param name="npgsqlTransaction">The transaction the statement joins, or null for autocommit.</param>
@@ -1646,7 +1663,8 @@ namespace DiGi.GIS.PostgreSQL.Classes
         /// <param name="values">The identifier to new property value pairs to update, or <c>null</c>.</param>
         /// <param name="commandTimeout">The timeout in seconds applied to the statement. A value of 0 disables the timeout.</param>
         /// <param name="cancellationToken">A <see cref="CancellationToken"/> to observe while waiting for the task to complete.</param>
-        /// <returns>A task that represents the asynchronous operation. The task result contains the identifiers the statement updated, or null when the connection or the collection is null.</returns>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the identifiers the statement updated, or null when the connection or the collection is null, or the <c>content_hash</c> column could not be added.</returns>
+        /// <exception cref="InvalidOperationException">The <c>content_hash</c> column could not be added inside <paramref name="npgsqlTransaction"/>, which is then aborted.</exception>
         public async Task<HashSet<long>?> UpdateObjectPropertiesAsync(NpgsqlConnection? npgsqlConnection, NpgsqlTransaction? npgsqlTransaction, int countyId, string propertyName, IEnumerable<KeyValuePair<long, JsonNode?>>? values, int commandTimeout = 30, CancellationToken cancellationToken = default)
         {
             if (npgsqlConnection is null || values is null)
@@ -1672,6 +1690,20 @@ namespace DiGi.GIS.PostgreSQL.Classes
 
             HashSet<long> result = [];
 
+            if (HasContentHash && !await npgsqlConnection.ColumnAsync_ContentHash(TableName, commandTimeout, cancellationToken))
+            {
+                // The failed statement aborted the caller's transaction: an answer would let it be committed and read as rows that are gone.
+                if (npgsqlTransaction is not null)
+                {
+                    throw new InvalidOperationException($"Column content_hash could not be added to {TableName}; the transaction has to be rolled back.");
+                }
+
+                return null;
+            }
+
+            string assignmentText = HasContentHash ? ", content_hash = NULL" : string.Empty;
+            string returningText = HasContentHash ? "id, object" : "id";
+
             const int batchSize = 1000;
             for (int i = 0; i < values_List.Count; i += batchSize)
             {
@@ -1679,17 +1711,20 @@ namespace DiGi.GIS.PostgreSQL.Classes
 
                 List<KeyValuePair<long, JsonNode>> chunk = values_List.GetRange(i, Math.Min(batchSize, values_List.Count - i));
 
-                await using NpgsqlBatch npgsqlBatch = new(npgsqlConnection, npgsqlTransaction);
+                // The two statements of a hashed table must commit together.
+                await using NpgsqlTransaction? npgsqlTransaction_Batch = HasContentHash && npgsqlTransaction is null ? await npgsqlConnection.BeginTransactionAsync(cancellationToken) : null;
+
+                await using NpgsqlBatch npgsqlBatch = new(npgsqlConnection, npgsqlTransaction ?? npgsqlTransaction_Batch);
                 npgsqlBatch.Timeout = commandTimeout;
 
                 foreach (KeyValuePair<long, JsonNode> pair in chunk)
                 {
                     NpgsqlBatchCommand npgsqlBatchCommand = new($@"
                         UPDATE {TableName}
-                        SET object = jsonb_set(object, ARRAY[@property_name], @value::jsonb, true)
+                        SET object = jsonb_set(object, ARRAY[@property_name], @value::jsonb, true){assignmentText}
                         WHERE county_id = @county_id
                           AND id = @id
-                        RETURNING id;");
+                        RETURNING {returningText};");
 
                     npgsqlBatchCommand.Parameters.Add(new NpgsqlParameter("property_name", NpgsqlDbType.Text) { Value = propertyName });
                     npgsqlBatchCommand.Parameters.Add(new NpgsqlParameter("value", NpgsqlDbType.Jsonb) { Value = pair.Value.ToJsonString() });
@@ -1699,15 +1734,54 @@ namespace DiGi.GIS.PostgreSQL.Classes
                     npgsqlBatch.BatchCommands.Add(npgsqlBatchCommand);
                 }
 
-                await using NpgsqlDataReader npgsqlDataReader = await npgsqlBatch.ExecuteReaderAsync(cancellationToken);
-                do
+                Dictionary<long, string?> contentHashes_ById = [];
+
+                // The reader is closed before the hashes are written: one connection runs one command at a time.
+                await using (NpgsqlDataReader npgsqlDataReader = await npgsqlBatch.ExecuteReaderAsync(cancellationToken))
                 {
-                    while (await npgsqlDataReader.ReadAsync(cancellationToken))
+                    do
                     {
-                        result.Add(npgsqlDataReader.GetInt64(0));
+                        while (await npgsqlDataReader.ReadAsync(cancellationToken))
+                        {
+                            long id = npgsqlDataReader.GetInt64(0);
+                            result.Add(id);
+
+                            if (HasContentHash)
+                            {
+                                contentHashes_ById[id] = npgsqlDataReader.IsDBNull(1) ? null : ContentHash(JsonNode.Parse(npgsqlDataReader.GetString(1)) as JsonObject);
+                            }
+                        }
                     }
+                    while (await npgsqlDataReader.NextResultAsync(cancellationToken));
                 }
-                while (await npgsqlDataReader.NextResultAsync(cancellationToken));
+
+                if (contentHashes_ById.Count != 0)
+                {
+                    await using NpgsqlBatch npgsqlBatch_ContentHash = new(npgsqlConnection, npgsqlTransaction ?? npgsqlTransaction_Batch);
+                    npgsqlBatch_ContentHash.Timeout = commandTimeout;
+
+                    foreach (KeyValuePair<long, string?> pair in contentHashes_ById)
+                    {
+                        NpgsqlBatchCommand npgsqlBatchCommand = new($@"
+                            UPDATE {TableName}
+                            SET content_hash = @content_hash
+                            WHERE county_id = @county_id
+                              AND id = @id;");
+
+                        npgsqlBatchCommand.Parameters.Add(new NpgsqlParameter("content_hash", NpgsqlDbType.Text) { Value = (object?)pair.Value ?? DBNull.Value });
+                        npgsqlBatchCommand.Parameters.Add(new NpgsqlParameter("county_id", NpgsqlDbType.Integer) { Value = countyId });
+                        npgsqlBatchCommand.Parameters.Add(new NpgsqlParameter("id", NpgsqlDbType.Bigint) { Value = pair.Key });
+
+                        npgsqlBatch_ContentHash.BatchCommands.Add(npgsqlBatchCommand);
+                    }
+
+                    await npgsqlBatch_ContentHash.ExecuteNonQueryAsync(cancellationToken);
+                }
+
+                if (npgsqlTransaction_Batch is not null)
+                {
+                    await npgsqlTransaction_Batch.CommitAsync(cancellationToken);
+                }
             }
 
             return result;
@@ -2187,6 +2261,16 @@ namespace DiGi.GIS.PostgreSQL.Classes
         /// <param name="createdAt">The optional <see cref="DateTime"/> indicating when the record was created.</param>
         /// <returns>A new instance of <seeref name="TBuilding2DReferencedObject"/>.</returns>
         protected abstract TBuilding2DReferencedObject Create(long id, int? countyId, string? uniqueId, string? reference, JsonObject? @object, DateTime? createdAt);
+
+        /// <summary>
+        /// Computes the value of the <c>content_hash</c> column for a stored object. It is read only where <see cref="HasContentHash"/>.
+        /// </summary>
+        /// <param name="jsonObject">The object as it is stored.</param>
+        /// <returns>The hash, or null when there is none.</returns>
+        protected virtual string? ContentHash(JsonObject? jsonObject)
+        {
+            return null;
+        }
 
         /// <summary>
         /// Creates an instance of <seeref name="TBuilding2DReferencedObject"/> using the data provided by the <see cref="NpgsqlDataReader"/>.

@@ -577,7 +577,7 @@ namespace DiGi.GIS.PostgreSQL
         /// <summary>
         /// Asynchronously creates the <see cref="Constants.TableName.BuildingSolarRadiation"/> table and its indexes, partitioned by county part.
         /// <para>One row holds one building's <see cref="GIS.Classes.BuildingSolarRadiationResult"/>: the <c>object</c> column carries it with every surface's shading factors removed, and <c>shading_factors</c> carries those factors packed into one <c>bytea</c> (<see cref="Convert.ToSystem_Bytes(System.Collections.Generic.IEnumerable{byte[]})"/>), compressed with lz4. Keeping the factors out of the JSONB avoids a third more for base64 and lets lz4 collapse the night-time zeros.</para>
-        /// <para>The key <c>(county_id, building_model_id, radius, solver_version)</c> is unique and every column of it is NOT NULL, so <c>NULLS NOT DISTINCT</c> is not needed. The weather columns describe the stored summary and are not part of the key. Every statement is idempotent.</para>
+        /// <para>The key <c>(county_id, building_model_id, radius, solver_version)</c> is unique and every column of it is NOT NULL, so <c>NULLS NOT DISTINCT</c> is not needed. The weather columns describe the stored summary and are not part of the key. <c>input_hash</c> is the hash of what the stored result was solved from, NULL when the writer brought none (DiGi.GIS.PostgreSQL#186). Every statement is idempotent.</para>
         /// </summary>
         /// <param name="npgsqlConnection">The <see cref="NpgsqlConnection"/> instance used to execute the command.</param>
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
@@ -606,8 +606,18 @@ namespace DiGi.GIS.PostgreSQL
                     object JSONB NOT NULL,
                     shading_factors BYTEA COMPRESSION lz4 NOT NULL,
                     created_at timestamptz DEFAULT now(),
+                    input_hash TEXT,
                     PRIMARY KEY (id, county_id)
                 ) PARTITION BY LIST (county_id);
+
+                -- A table created before input_hash gets it here. The catalog is read first: ALTER TABLE locks every partition even when there is nothing to add.
+                -- It comes before the indexes: a CREATE INDEX statement leaves a shared lock behind even when the index exists, and two writers upgrading it at once deadlock.
+                DO $$
+                BEGIN
+                    IF NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('{Constants.TableName.BuildingSolarRadiation}') AND attname = 'input_hash' AND NOT attisdropped) THEN
+                        ALTER TABLE {Constants.TableName.BuildingSolarRadiation} ADD COLUMN IF NOT EXISTS input_hash TEXT;
+                    END IF;
+                END $$;
 
                 -- The key of a stored result and the conflict target of every write: one row per building model, radius and solver version.
                 CREATE UNIQUE INDEX IF NOT EXISTS idx_{Constants.TableName.BuildingSolarRadiation}_key

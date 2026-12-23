@@ -489,6 +489,47 @@ The shading factors of each surface, in surface order, or null to remove every s
 [DiGi\.GIS\.Classes\.BuildingSolarRadiationResult](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.buildingsolarradiationresult 'DiGi\.GIS\.Classes\.BuildingSolarRadiationResult')  
 The copy, or null when [buildingSolarRadiationResult](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Create.BuildingSolarRadiationResult(thisDiGi.GIS.Classes.BuildingSolarRadiationResult,int,System.Collections.Generic.IList_byte[]_).buildingSolarRadiationResult 'DiGi\.GIS\.PostgreSQL\.Create\.BuildingSolarRadiationResult\(this DiGi\.GIS\.Classes\.BuildingSolarRadiationResult, int, System\.Collections\.Generic\.IList\<byte\[\]\>\)\.buildingSolarRadiationResult') is null or [shadingFactors](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Create.BuildingSolarRadiationResult(thisDiGi.GIS.Classes.BuildingSolarRadiationResult,int,System.Collections.Generic.IList_byte[]_).shadingFactors 'DiGi\.GIS\.PostgreSQL\.Create\.BuildingSolarRadiationResult\(this DiGi\.GIS\.Classes\.BuildingSolarRadiationResult, int, System\.Collections\.Generic\.IList\<byte\[\]\>\)\.shadingFactors') does not hold one entry per surface\.
 
+<a name='DiGi.GIS.PostgreSQL.Create.ColumnAsync_ContentHash(thisNpgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken)'></a>
+
+## Create\.ColumnAsync\_ContentHash\(this NpgsqlConnection, string, int, CancellationToken\) Method
+
+Asynchronously adds the nullable `content_hash` column to an existing table that does not have it yet\.
+
+A column added to a partitioned parent reaches every partition, existing and future. `ALTER TABLE` takes an exclusive lock on the table even when the column is there, so the catalog is read first and the statement runs only when the column is missing. It is idempotent and joins the transaction the connection is in, if any.
+
+```csharp
+public static System.Threading.Tasks.Task<bool> ColumnAsync_ContentHash(this Npgsql.NpgsqlConnection? npgsqlConnection, string tableName, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Create.ColumnAsync_ContentHash(thisNpgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection') instance used to execute the command\.
+
+<a name='DiGi.GIS.PostgreSQL.Create.ColumnAsync_ContentHash(thisNpgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken).tableName'></a>
+
+`tableName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the table\.
+
+<a name='DiGi.GIS.PostgreSQL.Create.ColumnAsync_ContentHash(thisNpgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Create.ColumnAsync_ContentHash(thisNpgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken') to monitor for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. The task result is true if the column exists afterwards; otherwise, false\.
+
 <a name='DiGi.GIS.PostgreSQL.Create.CountyFilingGeometry(thisDiGi.Geometry.Planar.Interfaces.IPolygonal2D)'></a>
 
 ## Create\.CountyFilingGeometry\(this IPolygonal2D\) Method
@@ -1343,6 +1384,47 @@ The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dot
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task whose result is true when the partition exists afterwards; otherwise, false\.
 
+<a name='DiGi.GIS.PostgreSQL.Create.TableAsync_BuildingModel(thisNpgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken)'></a>
+
+## Create\.TableAsync\_BuildingModel\(this NpgsqlConnection, string, int, CancellationToken\) Method
+
+Asynchronously creates the building model table of one detail level with its nullable `content_hash` column, and adds the column to a table that does not have it yet\.
+
+A column added to the partitioned parent reaches every partition, existing and future. The column is added only when it is missing, because `ALTER TABLE` takes an exclusive lock on the table and every write runs this method. Every statement is idempotent.
+
+```csharp
+public static System.Threading.Tasks.Task<bool> TableAsync_BuildingModel(this Npgsql.NpgsqlConnection? npgsqlConnection, string tableName, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Create.TableAsync_BuildingModel(thisNpgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection') instance used to execute the command\.
+
+<a name='DiGi.GIS.PostgreSQL.Create.TableAsync_BuildingModel(thisNpgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken).tableName'></a>
+
+`tableName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the building model table\.
+
+<a name='DiGi.GIS.PostgreSQL.Create.TableAsync_BuildingModel(thisNpgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Create.TableAsync_BuildingModel(thisNpgsql.NpgsqlConnection,string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken') to monitor for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. The task result is true if the table and the column exist afterwards; otherwise, false\.
+
 <a name='DiGi.GIS.PostgreSQL.Create.TableAsync_BuildingShapeLabel(thisNpgsql.NpgsqlConnection,int,System.Threading.CancellationToken)'></a>
 
 ## Create\.TableAsync\_BuildingShapeLabel\(this NpgsqlConnection, int, CancellationToken\) Method
@@ -1421,7 +1503,7 @@ Asynchronously creates the [BuildingSolarRadiation](DiGi.GIS.PostgreSQL.Constant
 
 One row holds one building's [DiGi\.GIS\.Classes\.BuildingSolarRadiationResult](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.buildingsolarradiationresult 'DiGi\.GIS\.Classes\.BuildingSolarRadiationResult'): the `object` column carries it with every surface's shading factors removed, and `shading_factors` carries those factors packed into one `bytea` ([ToSystem\_Bytes\(this IEnumerable&lt;byte\[\]&gt;\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Convert.ToSystem_Bytes(thisSystem.Collections.Generic.IEnumerable_byte[]_) 'DiGi\.GIS\.PostgreSQL\.Convert\.ToSystem\_Bytes\(this System\.Collections\.Generic\.IEnumerable\<byte\[\]\>\)')), compressed with lz4. Keeping the factors out of the JSONB avoids a third more for base64 and lets lz4 collapse the night-time zeros.
 
-The key `(county_id, building_model_id, radius, solver_version)` is unique and every column of it is NOT NULL, so `NULLS NOT DISTINCT` is not needed. The weather columns describe the stored summary and are not part of the key. Every statement is idempotent.
+The key `(county_id, building_model_id, radius, solver_version)` is unique and every column of it is NOT NULL, so `NULLS NOT DISTINCT` is not needed. The weather columns describe the stored summary and are not part of the key. `input_hash` is the hash of what the stored result was solved from, NULL when the writer brought none (DiGi.GIS.PostgreSQL#186). Every statement is idempotent.
 
 ```csharp
 public static System.Threading.Tasks.Task<bool> TableAsync_BuildingSolarRadiation(this Npgsql.NpgsqlConnection? npgsqlConnection, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
@@ -3399,6 +3481,86 @@ The cancellation token to monitor for cancellation requests\.
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task whose result holds the JSON object of every stored result of the references found, or null when the connection or the references are null or the table is missing\.
 
+<a name='DiGi.GIS.PostgreSQL.Query.BuildingModelContentHash(thisSystem.Text.Json.Nodes.JsonObject)'></a>
+
+## Query\.BuildingModelContentHash\(this JsonObject\) Method
+
+Computes the content hash of a stored building model object: the [CanonicalContentHash\(this JsonNode\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Query.CanonicalContentHash(thisSystem.Text.Json.Nodes.JsonNode) 'DiGi\.GIS\.PostgreSQL\.Query\.CanonicalContentHash\(this System\.Text\.Json\.Nodes\.JsonNode\)') of the object with its identifiers replaced by their positions and its parameters sorted\.
+
+Every rebuild of a model gives it, and its parts, new random identifiers. The identifier of the model and of every item of its relation cluster is therefore replaced, wherever it is written, by the position of the item, so a rebuild that changes nothing keeps the hash. Parameter groups and parameters have no meaningful order and are sorted; geometry points and every other array keep theirs.
+
+The input is the object as it is stored, never a Web API response, which rewrites the building reference.
+
+```csharp
+public static string? BuildingModelContentHash(this System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Query.BuildingModelContentHash(thisSystem.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The building model object as it is stored\. It is not modified\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The 64\-character lowercase hexadecimal hash, or null when the object is null\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.BuildingModelRowsByCircle2DAsync(thisDiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.BuildingModelPostgreSQLConverter,DiGi.Geometry.Planar.Classes.Circle2D,double,int,System.Threading.CancellationToken)'></a>
+
+## Query\.BuildingModelRowsByCircle2DAsync\(this Building2DPostgreSQLConverter, BuildingModelPostgreSQLConverter, Circle2D, double, int, CancellationToken\) Method
+
+Asynchronously reads the stored `building_model` rows of every building whose footprint bounding box lies within or intersects a circle, with the county part each one is filed under\.
+
+The buildings are found in `building_2d` (Main database) and their models read from `building_model` (Storage database), one statement per county part the circle reaches - no join across the two databases (`Coding - PostgreSQL.md` §6). A row carries the object as it is stored, which is what a content hash is computed from ([BuildingModelContentHash\(this JsonObject\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Query.BuildingModelContentHash(thisSystem.Text.Json.Nodes.JsonObject) 'DiGi\.GIS\.PostgreSQL\.Query\.BuildingModelContentHash\(this System\.Text\.Json\.Nodes\.JsonObject\)')).
+
+A building without a stored model is simply absent; a county part whose read fails throws, because a partial set of neighbours would understate the shading.
+
+```csharp
+public static System.Threading.Tasks.Task<System.Collections.Generic.List<(int CountyId,DiGi.GIS.PostgreSQL.Classes.BuildingModel BuildingModel)>?> BuildingModelRowsByCircle2DAsync(this DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter? building2DPostgreSQLConverter, DiGi.GIS.PostgreSQL.Classes.BuildingModelPostgreSQLConverter? buildingModelPostgreSQLConverter, DiGi.Geometry.Planar.Classes.Circle2D? circle2D, double tolerance=1E-06, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Query.BuildingModelRowsByCircle2DAsync(thisDiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.BuildingModelPostgreSQLConverter,DiGi.Geometry.Planar.Classes.Circle2D,double,int,System.Threading.CancellationToken).building2DPostgreSQLConverter'></a>
+
+`building2DPostgreSQLConverter` [Building2DPostgreSQLConverter](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DPostgreSQLConverter')
+
+The converter that finds the buildings in `building_2d`\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.BuildingModelRowsByCircle2DAsync(thisDiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.BuildingModelPostgreSQLConverter,DiGi.Geometry.Planar.Classes.Circle2D,double,int,System.Threading.CancellationToken).buildingModelPostgreSQLConverter'></a>
+
+`buildingModelPostgreSQLConverter` [BuildingModelPostgreSQLConverter](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.BuildingModelPostgreSQLConverter 'DiGi\.GIS\.PostgreSQL\.Classes\.BuildingModelPostgreSQLConverter')
+
+The converter that reads their models from `building_model`\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.BuildingModelRowsByCircle2DAsync(thisDiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.BuildingModelPostgreSQLConverter,DiGi.Geometry.Planar.Classes.Circle2D,double,int,System.Threading.CancellationToken).circle2D'></a>
+
+`circle2D` [DiGi\.Geometry\.Planar\.Classes\.Circle2D](https://learn.microsoft.com/en-us/dotnet/api/digi.geometry.planar.classes.circle2d 'DiGi\.Geometry\.Planar\.Classes\.Circle2D')
+
+The circle, in EPSG:2180\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.BuildingModelRowsByCircle2DAsync(thisDiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.BuildingModelPostgreSQLConverter,DiGi.Geometry.Planar.Classes.Circle2D,double,int,System.Threading.CancellationToken).tolerance'></a>
+
+`tolerance` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The distance by which the circle is widened, in m\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.BuildingModelRowsByCircle2DAsync(thisDiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.BuildingModelPostgreSQLConverter,DiGi.Geometry.Planar.Classes.Circle2D,double,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.BuildingModelRowsByCircle2DAsync(thisDiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.BuildingModelPostgreSQLConverter,DiGi.Geometry.Planar.Classes.Circle2D,double,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token to monitor for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[BuildingModel](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.BuildingModel 'DiGi\.GIS\.PostgreSQL\.Classes\.BuildingModel')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. The task result contains each row with the county part it was read from, empty when no building lies in the circle, or null when an input is missing or the buildings could not be found\.
+
 <a name='DiGi.GIS.PostgreSQL.Query.BuildingModelsByCircle2DAsync(thisDiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.BuildingModelPostgreSQLConverter,DiGi.Geometry.Planar.Classes.Circle2D,double,int,System.Threading.CancellationToken)'></a>
 
 ## Query\.BuildingModelsByCircle2DAsync\(this Building2DPostgreSQLConverter, BuildingModelPostgreSQLConverter, Circle2D, double, int, CancellationToken\) Method
@@ -3514,6 +3676,29 @@ The cancellation token to monitor for cancellation requests\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.GIS\.Classes\.BuildingShapeSampleItem](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.buildingshapesampleitem 'DiGi\.GIS\.Classes\.BuildingShapeSampleItem')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task that represents the asynchronous operation\. The task result contains the sample items in labelling order, or null when the converter or the county ids are null, the key is blank or the size is not positive\.
+
+<a name='DiGi.GIS.PostgreSQL.Query.CanonicalContentHash(thisSystem.Text.Json.Nodes.JsonNode)'></a>
+
+## Query\.CanonicalContentHash\(this JsonNode\) Method
+
+Computes the SHA\-256 of the content of a JSON node, so that a value read back from a PostgreSQL `jsonb` column hashes as the value written to it\.
+
+The order of the keys of an object and the notation of a number do not change the hash, the order of the items of an array does. A number is taken as its [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double') value, so integers above 2^53 are not told apart.
+
+```csharp
+public static string? CanonicalContentHash(this System.Text.Json.Nodes.JsonNode? jsonNode);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Query.CanonicalContentHash(thisSystem.Text.Json.Nodes.JsonNode).jsonNode'></a>
+
+`jsonNode` [System\.Text\.Json\.Nodes\.JsonNode](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonnode 'System\.Text\.Json\.Nodes\.JsonNode')
+
+The node to hash\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The 64\-character lowercase hexadecimal hash, or null when the node is null\.
 
 <a name='DiGi.GIS.PostgreSQL.Query.ChildAdministrativeArealType(thisDiGi.GIS.PostgreSQL.Enums.AdministrativeArealType)'></a>
 

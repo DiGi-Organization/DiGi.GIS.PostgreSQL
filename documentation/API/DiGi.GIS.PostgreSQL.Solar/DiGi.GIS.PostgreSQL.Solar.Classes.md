@@ -467,6 +467,8 @@ Represents a background task that solves the annual solar radiation of every bui
 
 Each batch is solved through [BuildingSolarRadiationTileResult\(this BuildingSolarRadiationTile, IReadOnlyDictionary&lt;int,EPWFile&gt;, BuildingSolarRadiationSolveOptions, Action&lt;BuildingSolarRadiationSolveOutcome&gt;, IProgress&lt;long&gt;, CancellationToken\)](DiGi.GIS.PostgreSQL.Solar.md#DiGi.GIS.PostgreSQL.Solar.Create.BuildingSolarRadiationTileResult(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile,System.Collections.Generic.IReadOnlyDictionary_int,DiGi.EPW.Classes.EPWFile_,DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions,System.Action_DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOutcome_,System.IProgress_long_,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Solar\.Create\.BuildingSolarRadiationTileResult\(this DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationTile, System\.Collections\.Generic\.IReadOnlyDictionary\<int,DiGi\.EPW\.Classes\.EPWFile\>, DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationSolveOptions, System\.Action\<DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationSolveOutcome\>, System\.IProgress\<long\>, System\.Threading\.CancellationToken\)'), the entry the solver node calls too (DiGi.GIS.PostgreSQL#185).
 
+Each result is written with the hash of the input it was solved from ([DiGi\.GIS\.PostgreSQL\.Solar\.Query\.BuildingInputHash\(DiGi\.Analytical\.Building\.Classes\.BuildingModel,System\.String,System\.Collections\.Generic\.IEnumerable\{System\.ValueTuple\{DiGi\.Analytical\.Building\.Classes\.BuildingModel,System\.Double,System\.Double,System\.Double,System\.Double,System\.String\}\},System\.String,System\.Double,System\.Int32\)](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.solar.query.buildinginputhash#digi-gis-postgresql-solar-query-buildinginputhash(digi-analytical-building-classes-buildingmodel-system-string-system-collections-generic-ienumerable{system-valuetuple{digi-analytical-building-classes-buildingmodel-system-double-system-double-system-double-system-double-system-string}}-system-string-system-double-system-int32) 'DiGi\.GIS\.PostgreSQL\.Solar\.Query\.BuildingInputHash\(DiGi\.Analytical\.Building\.Classes\.BuildingModel,System\.String,System\.Collections\.Generic\.IEnumerable\{System\.ValueTuple\{DiGi\.Analytical\.Building\.Classes\.BuildingModel,System\.Double,System\.Double,System\.Double,System\.Double,System\.String\}\},System\.String,System\.Double,System\.Int32\)')) when the transport states the content hash of the models it reads ([BuildingModelContentHash\(BuildingModel\)](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveTask.BuildingModelContentHash(DiGi.Analytical.Building.Classes.BuildingModel) 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationSolveTask\.BuildingModelContentHash\(DiGi\.Analytical\.Building\.Classes\.BuildingModel\)')); otherwise without one (DiGi.GIS.PostgreSQL#186).
+
 Every read and the write is a protected hook: [PostgreSQLBuildingSolarRadiationSolveTask](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.PostgreSQLBuildingSolarRadiationSolveTask 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.PostgreSQLBuildingSolarRadiationSolveTask') implements them with the storage database converters, a client implements them with the GIS Web API. The walk, the skip of stored results, the tiling, the batching and read-ahead, the parallel solve, the counting and the logging are this class's alone, so a result and every count do not depend on the transport.
 
 Each building is solved exactly as the viewer solves it (DiGi.GIS.WebAPI.UI `SolarController`): the same building model detail level, the same neighbour circle (`DiGi.GIS.Analytical.Solar.Query.SolarNeighbourCircle`), the same nearest EPW station, the same solver options and solver version, and the same stored form - so a result does not depend on which of the two produced it. Radius 0 solves the building alone (`SolarRadiusIsolated`): it still shades and blocks the view of its own surfaces, but no neighbour does.
@@ -647,6 +649,29 @@ public long SolveMilliseconds { get; private set; }
 #### Property Value
 [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 ### Methods
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveTask.BuildingModelContentHash(DiGi.Analytical.Building.Classes.BuildingModel)'></a>
+
+## BuildingSolarRadiationSolveTask\.BuildingModelContentHash\(BuildingModel\) Method
+
+Gets the content hash of a building model as it is stored \(`Query.BuildingModelContentHash`\), for the input hash of the results solved from it\.
+
+It is asked right after the read that returned the model and before the next read. The default states none, and the results are then written without an input hash.
+
+```csharp
+protected virtual string? BuildingModelContentHash(DiGi.Analytical.Building.Classes.BuildingModel buildingModel);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveTask.BuildingModelContentHash(DiGi.Analytical.Building.Classes.BuildingModel).buildingModel'></a>
+
+`buildingModel` [DiGi\.Analytical\.Building\.Classes\.BuildingModel](https://learn.microsoft.com/en-us/dotnet/api/digi.analytical.building.classes.buildingmodel 'DiGi\.Analytical\.Building\.Classes\.BuildingModel')
+
+A model of the last [ReadBuildingModelsAsync\(int, List&lt;string&gt;, int, CancellationToken\)](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveTask.ReadBuildingModelsAsync(int,System.Collections.Generic.List_string_,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationSolveTask\.ReadBuildingModelsAsync\(int, System\.Collections\.Generic\.List\<string\>, int, System\.Threading\.CancellationToken\)') or [ReadNeighbourBuildingModelsAsync\(Circle2D, int, CancellationToken\)](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveTask.ReadNeighbourBuildingModelsAsync(DiGi.Geometry.Planar.Classes.Circle2D,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationSolveTask\.ReadNeighbourBuildingModelsAsync\(DiGi\.Geometry\.Planar\.Classes\.Circle2D, int, System\.Threading\.CancellationToken\)')\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The content hash, or null when it is not known\.
 
 <a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveTask.ExecuteAsync(System.IProgress_long_,System.Threading.CancellationToken)'></a>
 
@@ -1767,6 +1792,8 @@ Represents a background task that solves the annual solar radiation of every bui
 
 The run itself - scope, tiling, batching, parallel solve, counting and logging - is [BuildingSolarRadiationSolveTask](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveTask 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationSolveTask')'s; this class only supplies its reads and its write. Batch rows carry no user email: no user asked for them.
 
+Every model is read with its stored object, so its content hash is known and each result is written with the hash of its input (DiGi.GIS.PostgreSQL#186).
+
 ```csharp
 public class PostgreSQLBuildingSolarRadiationSolveTask : DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveTask, DiGi.GIS.PostgreSQL.Interfaces.IGISPostgreSQLObject, DiGi.Core.Interfaces.IObject
 ```
@@ -1807,6 +1834,29 @@ protected readonly GISPostgreSQLConverterManager gISPostgreSQLConverterManager;
 #### Field Value
 [DiGi\.GIS\.PostgreSQL\.Classes\.GISPostgreSQLConverterManager](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.gispostgresqlconvertermanager 'DiGi\.GIS\.PostgreSQL\.Classes\.GISPostgreSQLConverterManager')
 ### Methods
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.PostgreSQLBuildingSolarRadiationSolveTask.BuildingModelContentHash(DiGi.Analytical.Building.Classes.BuildingModel)'></a>
+
+## PostgreSQLBuildingSolarRadiationSolveTask\.BuildingModelContentHash\(BuildingModel\) Method
+
+Gets the content hash of a building model as it is stored \(`Query.BuildingModelContentHash`\), for the input hash of the results solved from it\.
+
+It is asked right after the read that returned the model and before the next read. The default states none, and the results are then written without an input hash.
+
+```csharp
+protected override string? BuildingModelContentHash(DiGi.Analytical.Building.Classes.BuildingModel buildingModel);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.PostgreSQLBuildingSolarRadiationSolveTask.BuildingModelContentHash(DiGi.Analytical.Building.Classes.BuildingModel).buildingModel'></a>
+
+`buildingModel` [DiGi\.Analytical\.Building\.Classes\.BuildingModel](https://learn.microsoft.com/en-us/dotnet/api/digi.analytical.building.classes.buildingmodel 'DiGi\.Analytical\.Building\.Classes\.BuildingModel')
+
+A model of the last [ReadBuildingModelsAsync\(int, List&lt;string&gt;, int, CancellationToken\)](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveTask.ReadBuildingModelsAsync(int,System.Collections.Generic.List_string_,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationSolveTask\.ReadBuildingModelsAsync\(int, System\.Collections\.Generic\.List\<string\>, int, System\.Threading\.CancellationToken\)') or [ReadNeighbourBuildingModelsAsync\(Circle2D, int, CancellationToken\)](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveTask.ReadNeighbourBuildingModelsAsync(DiGi.Geometry.Planar.Classes.Circle2D,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationSolveTask\.ReadNeighbourBuildingModelsAsync\(DiGi\.Geometry\.Planar\.Classes\.Circle2D, int, System\.Threading\.CancellationToken\)')\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The content hash, or null when it is not known\.
 
 <a name='DiGi.GIS.PostgreSQL.Solar.Classes.PostgreSQLBuildingSolarRadiationSolveTask.ReadBuilding2DCentroidsAsync(int,int,System.Threading.CancellationToken)'></a>
 

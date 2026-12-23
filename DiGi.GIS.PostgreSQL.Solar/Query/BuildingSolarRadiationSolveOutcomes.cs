@@ -1,6 +1,5 @@
 using DiGi.Analytical.Building.Solar;
 using DiGi.Core.Classes;
-using DiGi.Geometry.Planar.Classes;
 using DiGi.GIS.Analytical.Solar;
 using DiGi.GIS.PostgreSQL.Solar.Classes;
 using DiGi.GIS.PostgreSQL.Solar.Enums;
@@ -8,7 +7,6 @@ using DiGi.Solar.Classes;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -18,7 +16,7 @@ namespace DiGi.GIS.PostgreSQL.Solar
     {
         /// <summary>
         /// Solves the jobs of one batch of the batch solar radiation solve, several at a time, and returns one outcome per job in job order (DiGi.GIS.PostgreSQL#139).
-        /// <para>Each job is solved exactly as the viewer solves a building: the neighbours are the models whose planar bounding box lies within or intersects the building's circle at the job's radius (<c>SolarNeighbourCircle</c>, as <c>gis/buildingmodel/itemsbycircle</c> picks them), none at radius 0; the shading model receives on the job's normals only; above <paramref name="casterTriangleCountMax"/> caster triangles the job is over the ceiling and not solved.</para>
+        /// <para>Each job is solved exactly as the viewer solves a building: the neighbours are the models whose planar bounding box lies within or intersects the building's circle at the job's radius (<see cref="SolarNeighbourBuildingModels"/>, as <c>gis/buildingmodel/itemsbycircle</c> picks them), none at radius 0; the shading model receives on the job's normals only; above <paramref name="casterTriangleCountMax"/> caster triangles the job is over the ceiling and not solved.</para>
         /// <para>Jobs run on up to <paramref name="maxDegreeOfParallelism"/> threads. Each one builds its own shading model - a shading element clones its face - and only reads the building models, so the outcomes do not depend on the degree of parallelism: 1 is the sequential solve.</para>
         /// <para>The solver also parallelises inside each solve, over the receivers. The jobs and those loops share one scheduler that runs at most <paramref name="maxDegreeOfParallelism"/> work items at once: a solve's loop runs on its own job's thread and is helped only by the slots the other jobs have left, so a batch never runs more than the degree at once, while the last heavy job of a batch still gets every slot the others have released. Before, each job ran its solver's loops at 90 % of the processors on top of the jobs, and a batch of heavy jobs held 20 GB in flight and spent its time in the garbage collector (DiGi.GIS.PostgreSQL#167).</para>
         /// <para>A job that throws is a <see cref="BuildingSolarRadiationSolveOutcomeType.Failed"/> outcome carrying the exception; only a requested cancellation leaves the method, after the jobs in flight have finished.</para>
@@ -35,23 +33,6 @@ namespace DiGi.GIS.PostgreSQL.Solar
             if (buildingSolarRadiationSolveJobs is null || buildingSolarRadiationSolveJobs.Count == 0)
             {
                 return [];
-            }
-
-            // Whether a planar bounding box lies within or intersects a circle - the box's nearest point to the centre is inside it.
-            static bool Intersects(Circle2D circle2D, double xMin, double yMin, double xMax, double yMax)
-            {
-                Point2D? center = circle2D.Center;
-                if (center is null)
-                {
-                    return false;
-                }
-
-                double dx = Math.Max(Math.Max(xMin - center.X, 0), center.X - xMax);
-                double dy = Math.Max(Math.Max(yMin - center.Y, 0), center.Y - yMax);
-
-                double radius = circle2D.Radius + Core.Constants.Tolerance.Distance;
-
-                return (dx * dx) + (dy * dy) <= radius * radius;
             }
 
             // Each job writes only its own slot, so the outcomes need no lock and keep the job order.
@@ -87,12 +68,8 @@ namespace DiGi.GIS.PostgreSQL.Solar
                     {
                         DiGi.Analytical.Building.Classes.BuildingModel buildingModel = buildingSolarRadiationSolveJob.BuildingModel;
 
-                        List<DiGi.Analytical.Building.Classes.BuildingModel>? buildingModels_Surrounding = null;
-                        if (buildingSolarRadiationSolveJob.Radius > 0)
-                        {
-                            Circle2D? circle2D = buildingModel.SolarNeighbourCircle(buildingSolarRadiationSolveJob.Radius);
-                            buildingModels_Surrounding = circle2D is null || neighbours is null ? [] : [.. neighbours.Where(x => Intersects(circle2D, x.XMin, x.YMin, x.XMax, x.YMax)).Select(x => x.BuildingModel)];
-                        }
+                        // The one choice of neighbours, which the input hash of the result makes too (DiGi.GIS.PostgreSQL#186).
+                        List<DiGi.Analytical.Building.Classes.BuildingModel>? buildingModels_Surrounding = buildingSolarRadiationSolveJob.Radius > 0 ? buildingModel.SolarNeighbourBuildingModels(neighbours, buildingSolarRadiationSolveJob.Radius) : null;
 
                         Dictionary<string, Geometry.Spatial.Classes.Vector3D> normals = buildingSolarRadiationSolveJob.Normals;
                         ShadingModel? shadingModel = buildingModel.ToSolar(buildingModels_Surrounding, x => new GuidReference(x).ToString() is string reference_Component && normals.ContainsKey(reference_Component));

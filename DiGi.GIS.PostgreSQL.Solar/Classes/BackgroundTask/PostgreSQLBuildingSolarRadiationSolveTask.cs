@@ -13,6 +13,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
     /// <summary>
     /// Represents a background task that solves the annual solar radiation of every building of a county part for one or more neighbour radii and stores it in the building solar radiation table, reading and writing the storage database directly through its converters (DiGi.GIS.PostgreSQL#136).
     /// <para>The run itself - scope, tiling, batching, parallel solve, counting and logging - is <see cref="BuildingSolarRadiationSolveTask"/>'s; this class only supplies its reads and its write. Batch rows carry no user email: no user asked for them.</para>
+    /// <para>Every model is read with its stored object, so its content hash is known and each result is written with the hash of its input (DiGi.GIS.PostgreSQL#186).</para>
     /// </summary>
     public class PostgreSQLBuildingSolarRadiationSolveTask : BuildingSolarRadiationSolveTask, IGISPostgreSQLObject
     {
@@ -20,6 +21,9 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
         /// The GIS PostgreSQL converter manager used to retrieve converters and execute operations.
         /// </summary>
         protected readonly GISPostgreSQLConverterManager gISPostgreSQLConverterManager;
+
+        // The content hash of each model of the last read, by the model's Guid.
+        private readonly Dictionary<Guid, string?> contentHashes_ByGuid = [];
 
         private AdministrativeAreal2DPostgreSQLConverter? administrativeAreal2DPostgreSQLConverter;
         private Building2DPostgreSQLConverter? building2DPostgreSQLConverter;
@@ -37,6 +41,13 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
         }
 
         /// <inheritdoc />
+        protected override string? BuildingModelContentHash(DiGi.Analytical.Building.Classes.BuildingModel buildingModel)
+        {
+            contentHashes_ByGuid.TryGetValue(buildingModel.Guid, out string? result);
+            return result;
+        }
+
+        /// <inheritdoc />
         protected override async Task<List<DiGi.Analytical.Building.Classes.BuildingModel?>?> ReadBuildingModelsAsync(int countyId, List<string> references, int commandTimeout, CancellationToken cancellationToken)
         {
             if (buildingModelPostgreSQLConverter is null)
@@ -50,10 +61,21 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                 return null;
             }
 
+            contentHashes_ByGuid.Clear();
+
             List<DiGi.Analytical.Building.Classes.BuildingModel?> result = [];
             foreach (BuildingModel? buildingModel_Stored in buildingModels_Stored)
             {
-                result.Add(buildingModel_Stored?.ToDiGi());
+                // Hashed before the conversion, from the object as it is stored.
+                string? contentHash = buildingModel_Stored?.Object.BuildingModelContentHash();
+
+                DiGi.Analytical.Building.Classes.BuildingModel? buildingModel = buildingModel_Stored?.ToDiGi();
+                if (buildingModel is not null)
+                {
+                    contentHashes_ByGuid.TryAdd(buildingModel.Guid, contentHash);
+                }
+
+                result.Add(buildingModel);
             }
 
             return result;
@@ -111,16 +133,25 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                 return null;
             }
 
-            List<(int CountyId, DiGi.Analytical.Building.Classes.BuildingModel BuildingModel)>? buildingModels = await building2DPostgreSQLConverter.BuildingModelsByCircle2DAsync(buildingModelPostgreSQLConverter, circle2D, commandTimeout: commandTimeout, cancellationToken: cancellationToken);
+            List<(int CountyId, BuildingModel BuildingModel)>? buildingModels = await building2DPostgreSQLConverter.BuildingModelRowsByCircle2DAsync(buildingModelPostgreSQLConverter, circle2D, commandTimeout: commandTimeout, cancellationToken: cancellationToken);
             if (buildingModels is null)
             {
                 return null;
             }
 
+            contentHashes_ByGuid.Clear();
+
             List<DiGi.Analytical.Building.Classes.BuildingModel?> result = [];
-            foreach ((int _, DiGi.Analytical.Building.Classes.BuildingModel buildingModel) in buildingModels)
+            foreach ((int _, BuildingModel buildingModel_Stored) in buildingModels)
             {
-                result.Add(buildingModel);
+                string? contentHash = buildingModel_Stored.Object.BuildingModelContentHash();
+
+                if (buildingModel_Stored.ToDiGi() is DiGi.Analytical.Building.Classes.BuildingModel buildingModel)
+                {
+                    contentHashes_ByGuid.TryAdd(buildingModel.Guid, contentHash);
+
+                    result.Add(buildingModel);
+                }
             }
 
             return result;
@@ -157,12 +188,18 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
         /// <inheritdoc />
         protected override async Task<int?> WriteAsync(int countyId, List<GIS.Classes.BuildingSolarRadiationResult> buildingSolarRadiationResults, int commandTimeout, CancellationToken cancellationToken)
         {
+            return await WriteAsync(countyId, buildingSolarRadiationResults, null, commandTimeout, cancellationToken);
+        }
+
+        /// <inheritdoc />
+        protected override async Task<int?> WriteAsync(int countyId, List<GIS.Classes.BuildingSolarRadiationResult> buildingSolarRadiationResults, IReadOnlyDictionary<(long BuildingModelId, double Radius, int SolverVersion), string?>? inputHashes, int commandTimeout, CancellationToken cancellationToken)
+        {
             if (buildingSolarRadiationPostgreSQLConverter is null)
             {
                 return null;
             }
 
-            return await buildingSolarRadiationPostgreSQLConverter.UpdateAsync(countyId, buildingSolarRadiationResults, commandTimeout, cancellationToken);
+            return await buildingSolarRadiationPostgreSQLConverter.UpdateAsync(countyId, buildingSolarRadiationResults, inputHashes, commandTimeout, cancellationToken);
         }
     }
 }

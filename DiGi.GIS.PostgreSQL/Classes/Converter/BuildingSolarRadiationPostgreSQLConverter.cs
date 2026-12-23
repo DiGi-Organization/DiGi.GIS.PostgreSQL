@@ -147,7 +147,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
 
         /// <summary>
         /// Asynchronously stores the solar radiation of a building, replacing the row stored for the same key.
-        /// <para>The key is <c>(county_id, building_model_id, radius, solver_version)</c>. A write for an existing key replaces the summary, the weather members, the user email, the shading factors and <c>created_at</c>; no history is kept. The table and the partition of <paramref name="countyId"/> are created when missing.</para>
+        /// <para>The key is <c>(county_id, building_model_id, radius, solver_version)</c>. A write for an existing key replaces the summary, the weather members, the user email, the shading factors, <c>created_at</c> and <c>input_hash</c>, the last with NULL here; no history is kept. The table and the partition of <paramref name="countyId"/> are created when missing.</para>
         /// <para><paramref name="countyId"/> is written as given, and the stored object is filed under it whatever its own <see cref="GIS.Classes.BuildingSolarRadiationResult.CountyId"/> says. The caller resolves the county part of the building first (<c>Query.CountyIdsByReferencesWithSiblingFallbackAsync</c>), as every other write endpoint does: a county code maps to one row per polygon part (<c>Coding - GIS Administrative Data.md</c>).</para>
         /// </summary>
         /// <param name="npgsqlConnection">The <see cref="NpgsqlConnection"/> used to connect to the database.</param>
@@ -157,6 +157,22 @@ namespace DiGi.GIS.PostgreSQL.Classes
         /// <param name="cancellationToken">The cancellation token to monitor for cancellation requests.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains the id of the stored row, or null when the result has no reference, a non-finite radius, no surfaces, or factors that cannot be packed, or when the table or partition could not be created.</returns>
         public static async Task<long?> UpdateAsync(NpgsqlConnection? npgsqlConnection, int countyId, GIS.Classes.BuildingSolarRadiationResult? buildingSolarRadiationResult, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            return await UpdateAsync(npgsqlConnection, countyId, buildingSolarRadiationResult, (string?)null, commandTimeout, cancellationToken);
+        }
+
+        /// <summary>
+        /// Asynchronously stores the solar radiation of a building with the hash of the input it was solved from, replacing the row stored for the same key.
+        /// <para>As <see cref="UpdateAsync(NpgsqlConnection?, int, GIS.Classes.BuildingSolarRadiationResult?, int, CancellationToken)"/>, which stores NULL: a row never keeps the hash of an earlier result (DiGi.GIS.PostgreSQL#186).</para>
+        /// </summary>
+        /// <param name="npgsqlConnection">The <see cref="NpgsqlConnection"/> used to connect to the database.</param>
+        /// <param name="countyId">The resolved county part the building is filed under.</param>
+        /// <param name="buildingSolarRadiationResult">The result to store. Every surface must carry shading factors of one common length.</param>
+        /// <param name="inputHash">The hash of the input the result was solved from, or null when it is not known.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The cancellation token to monitor for cancellation requests.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the id of the stored row, or null when nothing was stored.</returns>
+        public static async Task<long?> UpdateAsync(NpgsqlConnection? npgsqlConnection, int countyId, GIS.Classes.BuildingSolarRadiationResult? buildingSolarRadiationResult, string? inputHash, int commandTimeout = 30, CancellationToken cancellationToken = default)
         {
             if (npgsqlConnection is null || buildingSolarRadiationResult is null || string.IsNullOrWhiteSpace(buildingSolarRadiationResult.Reference) || !double.IsFinite(buildingSolarRadiationResult.Radius))
             {
@@ -192,8 +208,8 @@ namespace DiGi.GIS.PostgreSQL.Classes
             }
 
             string commandText = $@"
-                INSERT INTO {TableName} (county_id, reference, building_model_id, radius, solver_version, weather_source_type, weather_source_id, weather_period_start, weather_period_end, user_email, object, shading_factors, created_at)
-                VALUES (@county_id, @reference, @building_model_id, @radius, @solver_version, @weather_source_type, @weather_source_id, @weather_period_start, @weather_period_end, @user_email, @object, @shading_factors, @created_at)
+                INSERT INTO {TableName} (county_id, reference, building_model_id, radius, solver_version, weather_source_type, weather_source_id, weather_period_start, weather_period_end, user_email, object, shading_factors, created_at, input_hash)
+                VALUES (@county_id, @reference, @building_model_id, @radius, @solver_version, @weather_source_type, @weather_source_id, @weather_period_start, @weather_period_end, @user_email, @object, @shading_factors, @created_at, @input_hash)
                 ON CONFLICT (county_id, building_model_id, radius, solver_version)
                 DO UPDATE SET
                     reference = EXCLUDED.reference,
@@ -204,7 +220,8 @@ namespace DiGi.GIS.PostgreSQL.Classes
                     user_email = EXCLUDED.user_email,
                     object = EXCLUDED.object,
                     shading_factors = EXCLUDED.shading_factors,
-                    created_at = EXCLUDED.created_at
+                    created_at = EXCLUDED.created_at,
+                    input_hash = EXCLUDED.input_hash
                 RETURNING id;";
 
             await using NpgsqlCommand npgsqlCommand = new(commandText, npgsqlConnection);
@@ -223,6 +240,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
             npgsqlCommand.Parameters.Add(new NpgsqlParameter("object", NpgsqlDbType.Jsonb) { Value = json });
             npgsqlCommand.Parameters.Add(new NpgsqlParameter("shading_factors", NpgsqlDbType.Bytea) { Value = shadingFactors });
             npgsqlCommand.Parameters.Add(new NpgsqlParameter("created_at", NpgsqlDbType.TimestampTz) { Value = (buildingSolarRadiationResult.CreatedAt ?? DateTimeOffset.UtcNow).ToUniversalTime() });
+            npgsqlCommand.Parameters.Add(new NpgsqlParameter("input_hash", NpgsqlDbType.Text) { Value = (object?)inputHash ?? DBNull.Value });
 
             object? id = await npgsqlCommand.ExecuteScalarAsync(cancellationToken);
             return id is long id_Long ? id_Long : null;
@@ -240,6 +258,22 @@ namespace DiGi.GIS.PostgreSQL.Classes
         /// <param name="cancellationToken">The cancellation token to monitor for cancellation requests.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains the number of rows written - 0 when nothing in the batch could be stored - or null when the connection or the results are null, or the table or partition could not be created.</returns>
         public static async Task<int?> UpdateAsync(NpgsqlConnection? npgsqlConnection, int countyId, IEnumerable<GIS.Classes.BuildingSolarRadiationResult?>? buildingSolarRadiationResults, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            return await UpdateAsync(npgsqlConnection, countyId, buildingSolarRadiationResults, (IReadOnlyDictionary<(long BuildingModelId, double Radius, int SolverVersion), string?>?)null, commandTimeout, cancellationToken);
+        }
+
+        /// <summary>
+        /// Asynchronously stores the solar radiation of several buildings of one county part in one statement, each with the hash of the input it was solved from.
+        /// <para>As <see cref="UpdateAsync(NpgsqlConnection?, int, IEnumerable{GIS.Classes.BuildingSolarRadiationResult?}?, int, CancellationToken)"/>. A result whose key is not in <paramref name="inputHashes"/> is stored with NULL, so a row never keeps the hash of an earlier result (DiGi.GIS.PostgreSQL#186).</para>
+        /// </summary>
+        /// <param name="npgsqlConnection">The <see cref="NpgsqlConnection"/> used to connect to the database.</param>
+        /// <param name="countyId">The resolved county part every building is filed under.</param>
+        /// <param name="buildingSolarRadiationResults">The results to store. Every surface must carry shading factors of one common length.</param>
+        /// <param name="inputHashes">The input hash of each result by its building model id, radius and solver version, or null when none is known.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The cancellation token to monitor for cancellation requests.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the number of rows written - 0 when nothing in the batch could be stored - or null when the connection or the results are null, or the table or partition could not be created.</returns>
+        public static async Task<int?> UpdateAsync(NpgsqlConnection? npgsqlConnection, int countyId, IEnumerable<GIS.Classes.BuildingSolarRadiationResult?>? buildingSolarRadiationResults, IReadOnlyDictionary<(long BuildingModelId, double Radius, int SolverVersion), string?>? inputHashes, int commandTimeout = 30, CancellationToken cancellationToken = default)
         {
             if (npgsqlConnection is null || buildingSolarRadiationResults is null)
             {
@@ -299,7 +333,7 @@ namespace DiGi.GIS.PostgreSQL.Classes
             foreach ((GIS.Classes.BuildingSolarRadiationResult result, string json, byte[] shadingFactors) in rows.Values)
             {
                 string suffix = index.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                values.Add($"(@county_id, @reference_{suffix}, @building_model_id_{suffix}, @radius_{suffix}, @solver_version_{suffix}, @weather_source_type_{suffix}, @weather_source_id_{suffix}, @weather_period_start_{suffix}, @weather_period_end_{suffix}, @user_email_{suffix}, @object_{suffix}, @shading_factors_{suffix}, @created_at_{suffix})");
+                values.Add($"(@county_id, @reference_{suffix}, @building_model_id_{suffix}, @radius_{suffix}, @solver_version_{suffix}, @weather_source_type_{suffix}, @weather_source_id_{suffix}, @weather_period_start_{suffix}, @weather_period_end_{suffix}, @user_email_{suffix}, @object_{suffix}, @shading_factors_{suffix}, @created_at_{suffix}, @input_hash_{suffix})");
 
                 npgsqlCommand.Parameters.Add(new NpgsqlParameter($"reference_{suffix}", NpgsqlDbType.Text) { Value = result.Reference! });
                 npgsqlCommand.Parameters.Add(new NpgsqlParameter($"building_model_id_{suffix}", NpgsqlDbType.Bigint) { Value = result.BuildingModelId });
@@ -314,11 +348,15 @@ namespace DiGi.GIS.PostgreSQL.Classes
                 npgsqlCommand.Parameters.Add(new NpgsqlParameter($"shading_factors_{suffix}", NpgsqlDbType.Bytea) { Value = shadingFactors });
                 npgsqlCommand.Parameters.Add(new NpgsqlParameter($"created_at_{suffix}", NpgsqlDbType.TimestampTz) { Value = (result.CreatedAt ?? DateTimeOffset.UtcNow).ToUniversalTime() });
 
+                string? inputHash = null;
+                inputHashes?.TryGetValue((result.BuildingModelId, result.Radius, result.SolverVersion), out inputHash);
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter($"input_hash_{suffix}", NpgsqlDbType.Text) { Value = (object?)inputHash ?? DBNull.Value });
+
                 index++;
             }
 
             npgsqlCommand.CommandText = $@"
-                INSERT INTO {TableName} (county_id, reference, building_model_id, radius, solver_version, weather_source_type, weather_source_id, weather_period_start, weather_period_end, user_email, object, shading_factors, created_at)
+                INSERT INTO {TableName} (county_id, reference, building_model_id, radius, solver_version, weather_source_type, weather_source_id, weather_period_start, weather_period_end, user_email, object, shading_factors, created_at, input_hash)
                 VALUES {string.Join(",\n                       ", values)}
                 ON CONFLICT (county_id, building_model_id, radius, solver_version)
                 DO UPDATE SET
@@ -330,7 +368,8 @@ namespace DiGi.GIS.PostgreSQL.Classes
                     user_email = EXCLUDED.user_email,
                     object = EXCLUDED.object,
                     shading_factors = EXCLUDED.shading_factors,
-                    created_at = EXCLUDED.created_at;";
+                    created_at = EXCLUDED.created_at,
+                    input_hash = EXCLUDED.input_hash;";
 
             return await npgsqlCommand.ExecuteNonQueryAsync(cancellationToken);
         }
@@ -353,6 +392,27 @@ namespace DiGi.GIS.PostgreSQL.Classes
 
             await npgsqlConnection.OpenAsync(cancellationToken);
             return await UpdateAsync(npgsqlConnection, countyId, buildingSolarRadiationResults, commandTimeout, cancellationToken);
+        }
+
+        /// <summary>
+        /// Asynchronously stores the solar radiation of several buildings of one county part in one statement, each with the hash of its input, automatically managing the connection.
+        /// </summary>
+        /// <param name="countyId">The resolved county part every building is filed under.</param>
+        /// <param name="buildingSolarRadiationResults">The results to store. Every surface must carry shading factors of one common length.</param>
+        /// <param name="inputHashes">The input hash of each result by its building model id, radius and solver version, or null when none is known.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The cancellation token to monitor for cancellation requests.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the number of rows written, or null when nothing could be written.</returns>
+        public async Task<int?> UpdateAsync(int countyId, IEnumerable<GIS.Classes.BuildingSolarRadiationResult?>? buildingSolarRadiationResults, IReadOnlyDictionary<(long BuildingModelId, double Radius, int SolverVersion), string?>? inputHashes, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+            return await UpdateAsync(npgsqlConnection, countyId, buildingSolarRadiationResults, inputHashes, commandTimeout, cancellationToken);
         }
 
         /// <summary>
@@ -499,6 +559,27 @@ namespace DiGi.GIS.PostgreSQL.Classes
 
             await npgsqlConnection.OpenAsync(cancellationToken);
             return await UpdateAsync(npgsqlConnection, countyId, buildingSolarRadiationResult, commandTimeout, cancellationToken);
+        }
+
+        /// <summary>
+        /// Asynchronously stores the solar radiation of a building with the hash of its input, replacing the row stored for the same key, automatically managing the connection.
+        /// </summary>
+        /// <param name="countyId">The resolved county part the building is filed under.</param>
+        /// <param name="buildingSolarRadiationResult">The result to store. Every surface must carry shading factors of one common length.</param>
+        /// <param name="inputHash">The hash of the input the result was solved from, or null when it is not known.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The cancellation token to monitor for cancellation requests.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the id of the stored row, or null when nothing was stored.</returns>
+        public async Task<long?> UpdateAsync(int countyId, GIS.Classes.BuildingSolarRadiationResult? buildingSolarRadiationResult, string? inputHash, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+            return await UpdateAsync(npgsqlConnection, countyId, buildingSolarRadiationResult, inputHash, commandTimeout, cancellationToken);
         }
 
         /// <summary>

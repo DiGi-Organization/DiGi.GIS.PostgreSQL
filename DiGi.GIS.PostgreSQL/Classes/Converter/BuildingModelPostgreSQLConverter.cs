@@ -32,6 +32,15 @@ namespace DiGi.GIS.PostgreSQL.Classes
         public override string TableName => $"{Constants.TableName.BuildingModel}_{BuildingModelDetailLevel.ToString().ToLowerInvariant()}";
 
         /// <inheritdoc />
+        protected override bool HasContentHash => true;
+
+        /// <inheritdoc />
+        protected override string? ContentHash(JsonObject? jsonObject)
+        {
+            return jsonObject.BuildingModelContentHash();
+        }
+
+        /// <inheritdoc />
         protected override BuildingModel Create(long id, int? countyId, string? uniqueId, string? reference, JsonObject? @object, DateTime? createdAt)
         {
             return new BuildingModel()

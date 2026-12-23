@@ -9611,7 +9611,44 @@ public Building2DReferencedObjectPostgreSQLConverter(DiGi.PostgreSQL.Classes.Con
 `connectionData` [DiGi\.PostgreSQL\.Classes\.ConnectionData](https://learn.microsoft.com/en-us/dotnet/api/digi.postgresql.classes.connectiondata 'DiGi\.PostgreSQL\.Classes\.ConnectionData')
 
 The [DiGi\.PostgreSQL\.Classes\.ConnectionData](https://learn.microsoft.com/en-us/dotnet/api/digi.postgresql.classes.connectiondata 'DiGi\.PostgreSQL\.Classes\.ConnectionData') containing the connection settings required to establish a connection to the PostgreSQL database\. This value can be null\.
+### Properties
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DReferencedObjectPostgreSQLConverter_TBuilding2DReferencedObject,TUniqueObject_.HasContentHash'></a>
+
+## Building2DReferencedObjectPostgreSQLConverter\<TBuilding2DReferencedObject,TUniqueObject\>\.HasContentHash Property
+
+Gets a value indicating whether the table of this converter holds a `content_hash` column beside `object`\.
+
+When true, every statement of this converter that changes `object` writes the column as well, from [ContentHash\(JsonObject\)](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DReferencedObjectPostgreSQLConverter_TBuilding2DReferencedObject,TUniqueObject_.ContentHash(System.Text.Json.Nodes.JsonObject) 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DReferencedObjectPostgreSQLConverter\<TBuilding2DReferencedObject,TUniqueObject\>\.ContentHash\(System\.Text\.Json\.Nodes\.JsonObject\)').
+
+```csharp
+protected virtual bool HasContentHash { protected get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 ### Methods
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DReferencedObjectPostgreSQLConverter_TBuilding2DReferencedObject,TUniqueObject_.ContentHash(System.Text.Json.Nodes.JsonObject)'></a>
+
+## Building2DReferencedObjectPostgreSQLConverter\<TBuilding2DReferencedObject,TUniqueObject\>\.ContentHash\(JsonObject\) Method
+
+Computes the value of the `content_hash` column for a stored object\. It is read only where [HasContentHash](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DReferencedObjectPostgreSQLConverter_TBuilding2DReferencedObject,TUniqueObject_.HasContentHash 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DReferencedObjectPostgreSQLConverter\<TBuilding2DReferencedObject,TUniqueObject\>\.HasContentHash')\.
+
+```csharp
+protected virtual string? ContentHash(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DReferencedObjectPostgreSQLConverter_TBuilding2DReferencedObject,TUniqueObject_.ContentHash(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The object as it is stored\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The hash, or null when there is none\.
 
 <a name='DiGi.GIS.PostgreSQL.Classes.Building2DReferencedObjectPostgreSQLConverter_TBuilding2DReferencedObject,TUniqueObject_.Create(long,System.Nullable_int_,string,string,System.Text.Json.Nodes.JsonObject,System.Nullable_System.DateTime_)'></a>
 
@@ -11588,7 +11625,7 @@ A task that represents the asynchronous operation\. The task result contains the
 
 Asynchronously upserts the specified referenced objects through an already\-open connection, optionally inside a caller\-owned transaction\.
 
-This is the shared core of the upsert: the `INSERT … ON CONFLICT (county_id, unique_id) DO UPDATE` statement lives here, and the instance [UpdateAsync\(IEnumerable&lt;TBuilding2DReferencedObject&gt;, int, CancellationToken\)](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DReferencedObjectPostgreSQLConverter_TBuilding2DReferencedObject,TUniqueObject_.UpdateAsync(System.Collections.Generic.IEnumerable_TBuilding2DReferencedObject_,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DReferencedObjectPostgreSQLConverter\<TBuilding2DReferencedObject,TUniqueObject\>\.UpdateAsync\(System\.Collections\.Generic\.IEnumerable\<TBuilding2DReferencedObject\>, int, System\.Threading\.CancellationToken\)') delegates its batch loop to it. The caller ensures the table and the objects' partitions exist; this method performs no DDL, which is what allows it to run inside a transaction that must roll back as one unit.
+This is the shared core of the upsert: the `INSERT … ON CONFLICT (county_id, unique_id) DO UPDATE` statement lives here, and the instance [UpdateAsync\(IEnumerable&lt;TBuilding2DReferencedObject&gt;, int, CancellationToken\)](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DReferencedObjectPostgreSQLConverter_TBuilding2DReferencedObject,TUniqueObject_.UpdateAsync(System.Collections.Generic.IEnumerable_TBuilding2DReferencedObject_,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DReferencedObjectPostgreSQLConverter\<TBuilding2DReferencedObject,TUniqueObject\>\.UpdateAsync\(System\.Collections\.Generic\.IEnumerable\<TBuilding2DReferencedObject\>, int, System\.Threading\.CancellationToken\)') delegates its batch loop to it. The caller ensures the table, with its `content_hash` column where [HasContentHash](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DReferencedObjectPostgreSQLConverter_TBuilding2DReferencedObject,TUniqueObject_.HasContentHash 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DReferencedObjectPostgreSQLConverter\<TBuilding2DReferencedObject,TUniqueObject\>\.HasContentHash'), and the objects' partitions exist; this method performs no DDL, which is what allows it to run inside a transaction that must roll back as one unit.
 
 ```csharp
 public System.Threading.Tasks.Task<DiGi.GIS.PostgreSQL.Classes.PostgreSQLUpdateResult?> UpdateAsync(Npgsql.NpgsqlConnection? npgsqlConnection, Npgsql.NpgsqlTransaction? npgsqlTransaction, System.Collections.Generic.IEnumerable<TBuilding2DReferencedObject>? building2DReferencedObjects, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
@@ -11717,7 +11754,9 @@ A task that represents the asynchronous operation\. The task result contains the
 
 Asynchronously replaces one JSONB property of the stored objects of a county partition, addressed by identifier\.
 
-The property is one key of the `object` JSONB, set with `jsonb_set` with the missing-key flag, so exactly that key changes and the rest of the stored object - including members older code wrote that the current class no longer declares - is untouched. The property name travels as a value parameter, not an identifier, so no whitelist applies. The statement never inserts and never touches `county_id`, so a row a concurrent run removed between the read and the write answers with no identifier rather than coming back as a fresh row, and the identifiers the statement actually updated are returned so the caller sees which of the ones it asked for are gone. Pairs whose value is null are skipped, so a SQL NULL can never reach `jsonb_set` and delete the key it names. The caller ensures the table exists - the statement runs no DDL - and joins the caller's transaction when one is given.
+The property is one key of the `object` JSONB, set with `jsonb_set` with the missing-key flag, so exactly that key changes and the rest of the stored object - including members older code wrote that the current class no longer declares - is untouched. The property name travels as a value parameter, not an identifier, so no whitelist applies. The statement never inserts and never touches `county_id`, so a row a concurrent run removed between the read and the write answers with no identifier rather than coming back as a fresh row, and the identifiers the statement actually updated are returned so the caller sees which of the ones it asked for are gone. Pairs whose value is null are skipped, so a SQL NULL can never reach `jsonb_set` and delete the key it names. The caller ensures the table exists, and the statement joins the caller's transaction when one is given.
+
+Where [HasContentHash](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DReferencedObjectPostgreSQLConverter_TBuilding2DReferencedObject,TUniqueObject_.HasContentHash 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DReferencedObjectPostgreSQLConverter\<TBuilding2DReferencedObject,TUniqueObject\>\.HasContentHash'), the hash is written with the property: the first statement sets `content_hash` to NULL and returns the changed object, the second sets the hash computed from it. Both run in the caller's transaction, or in one of their own per batch, so the row stays locked in between and a failure never leaves the hash of the object as it was. The column is added first when the table does not have it.
 
 ```csharp
 public System.Threading.Tasks.Task<System.Collections.Generic.HashSet<long>?> UpdateObjectPropertiesAsync(Npgsql.NpgsqlConnection? npgsqlConnection, Npgsql.NpgsqlTransaction? npgsqlTransaction, int countyId, string propertyName, System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<long,System.Text.Json.Nodes.JsonNode?>>? values, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
@@ -11768,7 +11807,12 @@ A [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotne
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.HashSet&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1 'System\.Collections\.Generic\.HashSet\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1 'System\.Collections\.Generic\.HashSet\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-A task that represents the asynchronous operation\. The task result contains the identifiers the statement updated, or null when the connection or the collection is null\.
+A task that represents the asynchronous operation\. The task result contains the identifiers the statement updated, or null when the connection or the collection is null, or the `content_hash` column could not be added\.
+
+#### Exceptions
+
+[System\.InvalidOperationException](https://learn.microsoft.com/en-us/dotnet/api/system.invalidoperationexception 'System\.InvalidOperationException')  
+The `content_hash` column could not be added inside [npgsqlTransaction](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DReferencedObjectPostgreSQLConverter_TBuilding2DReferencedObject,TUniqueObject_.UpdateObjectPropertiesAsync(Npgsql.NpgsqlConnection,Npgsql.NpgsqlTransaction,int,string,System.Collections.Generic.IEnumerable_System.Collections.Generic.KeyValuePair_long,System.Text.Json.Nodes.JsonNode__,int,System.Threading.CancellationToken).npgsqlTransaction 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DReferencedObjectPostgreSQLConverter\<TBuilding2DReferencedObject,TUniqueObject\>\.UpdateObjectPropertiesAsync\(Npgsql\.NpgsqlConnection, Npgsql\.NpgsqlTransaction, int, string, System\.Collections\.Generic\.IEnumerable\<System\.Collections\.Generic\.KeyValuePair\<long,System\.Text\.Json\.Nodes\.JsonNode\>\>, int, System\.Threading\.CancellationToken\)\.npgsqlTransaction'), which is then aborted\.
 
 <a name='DiGi.GIS.PostgreSQL.Classes.Building2DReferencedObjectStrayResult'></a>
 
@@ -14885,6 +14929,21 @@ private DiGi.Analytical.Building.Enums.BuildingModelDetailLevel BuildingModelDet
 #### Property Value
 [DiGi\.Analytical\.Building\.Enums\.BuildingModelDetailLevel](https://learn.microsoft.com/en-us/dotnet/api/digi.analytical.building.enums.buildingmodeldetaillevel 'DiGi\.Analytical\.Building\.Enums\.BuildingModelDetailLevel')
 
+<a name='DiGi.GIS.PostgreSQL.Classes.BuildingModelPostgreSQLConverter.HasContentHash'></a>
+
+## BuildingModelPostgreSQLConverter\.HasContentHash Property
+
+Gets a value indicating whether the table of this converter holds a `content_hash` column beside `object`\.
+
+When true, every statement of this converter that changes `object` writes the column as well, from [ContentHash\(JsonObject\)](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DReferencedObjectPostgreSQLConverter_TBuilding2DReferencedObject,TUniqueObject_.ContentHash(System.Text.Json.Nodes.JsonObject) 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DReferencedObjectPostgreSQLConverter\<TBuilding2DReferencedObject,TUniqueObject\>\.ContentHash\(System\.Text\.Json\.Nodes\.JsonObject\)').
+
+```csharp
+protected override bool HasContentHash { protected get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
 <a name='DiGi.GIS.PostgreSQL.Classes.BuildingModelPostgreSQLConverter.TableName'></a>
 
 ## BuildingModelPostgreSQLConverter\.TableName Property
@@ -14898,6 +14957,27 @@ public override string TableName { get; }
 #### Property Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 ### Methods
+
+<a name='DiGi.GIS.PostgreSQL.Classes.BuildingModelPostgreSQLConverter.ContentHash(System.Text.Json.Nodes.JsonObject)'></a>
+
+## BuildingModelPostgreSQLConverter\.ContentHash\(JsonObject\) Method
+
+Computes the value of the `content_hash` column for a stored object\. It is read only where [HasContentHash](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DReferencedObjectPostgreSQLConverter_TBuilding2DReferencedObject,TUniqueObject_.HasContentHash 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DReferencedObjectPostgreSQLConverter\<TBuilding2DReferencedObject,TUniqueObject\>\.HasContentHash')\.
+
+```csharp
+protected override string? ContentHash(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.BuildingModelPostgreSQLConverter.ContentHash(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The object as it is stored\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The hash, or null when there is none\.
 
 <a name='DiGi.GIS.PostgreSQL.Classes.BuildingModelPostgreSQLConverter.Create(long,System.Nullable_int_,string,string,System.Text.Json.Nodes.JsonObject,System.Nullable_System.DateTime_)'></a>
 
@@ -17347,6 +17427,51 @@ The cancellation token to monitor for cancellation requests\.
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task that represents the asynchronous operation\. The task result contains the id of the stored row, or null when nothing was stored\.
 
+<a name='DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(int,DiGi.GIS.Classes.BuildingSolarRadiationResult,string,int,System.Threading.CancellationToken)'></a>
+
+## BuildingSolarRadiationPostgreSQLConverter\.UpdateAsync\(int, BuildingSolarRadiationResult, string, int, CancellationToken\) Method
+
+Asynchronously stores the solar radiation of a building with the hash of its input, replacing the row stored for the same key, automatically managing the connection\.
+
+```csharp
+public System.Threading.Tasks.Task<System.Nullable<long>> UpdateAsync(int countyId, DiGi.GIS.Classes.BuildingSolarRadiationResult? buildingSolarRadiationResult, string? inputHash, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(int,DiGi.GIS.Classes.BuildingSolarRadiationResult,string,int,System.Threading.CancellationToken).countyId'></a>
+
+`countyId` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The resolved county part the building is filed under\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(int,DiGi.GIS.Classes.BuildingSolarRadiationResult,string,int,System.Threading.CancellationToken).buildingSolarRadiationResult'></a>
+
+`buildingSolarRadiationResult` [DiGi\.GIS\.Classes\.BuildingSolarRadiationResult](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.buildingsolarradiationresult 'DiGi\.GIS\.Classes\.BuildingSolarRadiationResult')
+
+The result to store\. Every surface must carry shading factors of one common length\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(int,DiGi.GIS.Classes.BuildingSolarRadiationResult,string,int,System.Threading.CancellationToken).inputHash'></a>
+
+`inputHash` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The hash of the input the result was solved from, or null when it is not known\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(int,DiGi.GIS.Classes.BuildingSolarRadiationResult,string,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(int,DiGi.GIS.Classes.BuildingSolarRadiationResult,string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token to monitor for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. The task result contains the id of the stored row, or null when nothing was stored\.
+
 <a name='DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,int,System.Threading.CancellationToken)'></a>
 
 ## BuildingSolarRadiationPostgreSQLConverter\.UpdateAsync\(int, IEnumerable\<BuildingSolarRadiationResult\>, int, CancellationToken\) Method
@@ -17392,7 +17517,7 @@ A task that represents the asynchronous operation\. The task result contains the
 
 Asynchronously stores the solar radiation of a building, replacing the row stored for the same key\.
 
-The key is `(county_id, building_model_id, radius, solver_version)`. A write for an existing key replaces the summary, the weather members, the user email, the shading factors and `created_at`; no history is kept. The table and the partition of [countyId](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(Npgsql.NpgsqlConnection,int,DiGi.GIS.Classes.BuildingSolarRadiationResult,int,System.Threading.CancellationToken).countyId 'DiGi\.GIS\.PostgreSQL\.Classes\.BuildingSolarRadiationPostgreSQLConverter\.UpdateAsync\(Npgsql\.NpgsqlConnection, int, DiGi\.GIS\.Classes\.BuildingSolarRadiationResult, int, System\.Threading\.CancellationToken\)\.countyId') are created when missing.
+The key is `(county_id, building_model_id, radius, solver_version)`. A write for an existing key replaces the summary, the weather members, the user email, the shading factors, `created_at` and `input_hash`, the last with NULL here; no history is kept. The table and the partition of [countyId](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(Npgsql.NpgsqlConnection,int,DiGi.GIS.Classes.BuildingSolarRadiationResult,int,System.Threading.CancellationToken).countyId 'DiGi\.GIS\.PostgreSQL\.Classes\.BuildingSolarRadiationPostgreSQLConverter\.UpdateAsync\(Npgsql\.NpgsqlConnection, int, DiGi\.GIS\.Classes\.BuildingSolarRadiationResult, int, System\.Threading\.CancellationToken\)\.countyId') are created when missing.
 
 [countyId](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(Npgsql.NpgsqlConnection,int,DiGi.GIS.Classes.BuildingSolarRadiationResult,int,System.Threading.CancellationToken).countyId 'DiGi\.GIS\.PostgreSQL\.Classes\.BuildingSolarRadiationPostgreSQLConverter\.UpdateAsync\(Npgsql\.NpgsqlConnection, int, DiGi\.GIS\.Classes\.BuildingSolarRadiationResult, int, System\.Threading\.CancellationToken\)\.countyId') is written as given, and the stored object is filed under it whatever its own [DiGi\.GIS\.Classes\.BuildingSolarRadiationResult\.CountyId](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.buildingsolarradiationresult.countyid 'DiGi\.GIS\.Classes\.BuildingSolarRadiationResult\.CountyId') says. The caller resolves the county part of the building first (`Query.CountyIdsByReferencesWithSiblingFallbackAsync`), as every other write endpoint does: a county code maps to one row per polygon part (`Coding - GIS Administrative Data.md`).
 
@@ -17434,6 +17559,59 @@ The cancellation token to monitor for cancellation requests\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task that represents the asynchronous operation\. The task result contains the id of the stored row, or null when the result has no reference, a non\-finite radius, no surfaces, or factors that cannot be packed, or when the table or partition could not be created\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(Npgsql.NpgsqlConnection,int,DiGi.GIS.Classes.BuildingSolarRadiationResult,string,int,System.Threading.CancellationToken)'></a>
+
+## BuildingSolarRadiationPostgreSQLConverter\.UpdateAsync\(NpgsqlConnection, int, BuildingSolarRadiationResult, string, int, CancellationToken\) Method
+
+Asynchronously stores the solar radiation of a building with the hash of the input it was solved from, replacing the row stored for the same key\.
+
+As [UpdateAsync\(NpgsqlConnection, int, BuildingSolarRadiationResult, int, CancellationToken\)](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(Npgsql.NpgsqlConnection,int,DiGi.GIS.Classes.BuildingSolarRadiationResult,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Classes\.BuildingSolarRadiationPostgreSQLConverter\.UpdateAsync\(Npgsql\.NpgsqlConnection, int, DiGi\.GIS\.Classes\.BuildingSolarRadiationResult, int, System\.Threading\.CancellationToken\)'), which stores NULL: a row never keeps the hash of an earlier result (DiGi.GIS.PostgreSQL#186).
+
+```csharp
+public static System.Threading.Tasks.Task<System.Nullable<long>> UpdateAsync(Npgsql.NpgsqlConnection? npgsqlConnection, int countyId, DiGi.GIS.Classes.BuildingSolarRadiationResult? buildingSolarRadiationResult, string? inputHash, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(Npgsql.NpgsqlConnection,int,DiGi.GIS.Classes.BuildingSolarRadiationResult,string,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection') used to connect to the database\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(Npgsql.NpgsqlConnection,int,DiGi.GIS.Classes.BuildingSolarRadiationResult,string,int,System.Threading.CancellationToken).countyId'></a>
+
+`countyId` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The resolved county part the building is filed under\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(Npgsql.NpgsqlConnection,int,DiGi.GIS.Classes.BuildingSolarRadiationResult,string,int,System.Threading.CancellationToken).buildingSolarRadiationResult'></a>
+
+`buildingSolarRadiationResult` [DiGi\.GIS\.Classes\.BuildingSolarRadiationResult](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.buildingsolarradiationresult 'DiGi\.GIS\.Classes\.BuildingSolarRadiationResult')
+
+The result to store\. Every surface must carry shading factors of one common length\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(Npgsql.NpgsqlConnection,int,DiGi.GIS.Classes.BuildingSolarRadiationResult,string,int,System.Threading.CancellationToken).inputHash'></a>
+
+`inputHash` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The hash of the input the result was solved from, or null when it is not known\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(Npgsql.NpgsqlConnection,int,DiGi.GIS.Classes.BuildingSolarRadiationResult,string,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(Npgsql.NpgsqlConnection,int,DiGi.GIS.Classes.BuildingSolarRadiationResult,string,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token to monitor for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. The task result contains the id of the stored row, or null when nothing was stored\.
 
 <a name='DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter.UpdateAsync(Npgsql.NpgsqlConnection,int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,int,System.Threading.CancellationToken)'></a>
 
