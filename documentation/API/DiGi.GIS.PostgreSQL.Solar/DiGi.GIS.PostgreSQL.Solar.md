@@ -3,6 +3,199 @@
 ## DiGi\.GIS\.PostgreSQL\.Solar Namespace
 ### Classes
 
+<a name='DiGi.GIS.PostgreSQL.Solar.Create'></a>
+
+## Create Class
+
+```csharp
+public static class Create
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Create
+### Methods
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Create.BuildingSolarRadiationTileResult(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile,DiGi.EPW.Classes.EPWFile,DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions,System.IProgress_long_,System.Threading.CancellationToken)'></a>
+
+## Create\.BuildingSolarRadiationTileResult\(this BuildingSolarRadiationTile, EPWFile, BuildingSolarRadiationSolveOptions, IProgress\<long\>, CancellationToken\) Method
+
+Solves the annual solar radiation of the receiving buildings of a tile with one weather file, without writing anything and without any network call \(DiGi\.GIS\.PostgreSQL\#185\)\.
+
+Every building is solved with [ePWFile](DiGi.GIS.PostgreSQL.Solar.md#DiGi.GIS.PostgreSQL.Solar.Create.BuildingSolarRadiationTileResult(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile,DiGi.EPW.Classes.EPWFile,DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions,System.IProgress_long_,System.Threading.CancellationToken).ePWFile 'DiGi\.GIS\.PostgreSQL\.Solar\.Create\.BuildingSolarRadiationTileResult\(this DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationTile, DiGi\.EPW\.Classes\.EPWFile, DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationSolveOptions, System\.IProgress\<long\>, System\.Threading\.CancellationToken\)\.ePWFile'), and its result is stored under the station id the building carries, so the buildings of a tile must belong to the station the file is of. A building with no station id is counted as not solvable. See the other overload for how a tile is solved.
+
+```csharp
+public static DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult? BuildingSolarRadiationTileResult(this DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile? buildingSolarRadiationTile, DiGi.EPW.Classes.EPWFile? ePWFile, DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions? buildingSolarRadiationSolveOptions, System.IProgress<long>? progress=null, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Create.BuildingSolarRadiationTileResult(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile,DiGi.EPW.Classes.EPWFile,DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions,System.IProgress_long_,System.Threading.CancellationToken).buildingSolarRadiationTile'></a>
+
+`buildingSolarRadiationTile` [BuildingSolarRadiationTile](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationTile')
+
+The receiving buildings and the models that can shade them\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Create.BuildingSolarRadiationTileResult(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile,DiGi.EPW.Classes.EPWFile,DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions,System.IProgress_long_,System.Threading.CancellationToken).ePWFile'></a>
+
+`ePWFile` [DiGi\.EPW\.Classes\.EPWFile](https://learn.microsoft.com/en-us/dotnet/api/digi.epw.classes.epwfile 'DiGi\.EPW\.Classes\.EPWFile')
+
+The weather file\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Create.BuildingSolarRadiationTileResult(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile,DiGi.EPW.Classes.EPWFile,DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions,System.IProgress_long_,System.Threading.CancellationToken).buildingSolarRadiationSolveOptions'></a>
+
+`buildingSolarRadiationSolveOptions` [BuildingSolarRadiationSolveOptions](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationSolveOptions')
+
+The values the solve runs with, validated by the caller\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Create.BuildingSolarRadiationTileResult(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile,DiGi.EPW.Classes.EPWFile,DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions,System.IProgress_long_,System.Threading.CancellationToken).progress'></a>
+
+`progress` [System\.IProgress&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.iprogress-1 'System\.IProgress\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.iprogress-1 'System\.IProgress\`1')
+
+Receives the number of buildings considered so far, after each batch\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Create.BuildingSolarRadiationTileResult(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile,DiGi.EPW.Classes.EPWFile,DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions,System.IProgress_long_,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token to monitor for cancellation requests\.
+
+#### Returns
+[BuildingSolarRadiationTileResult](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationTileResult')  
+The results and counts, or null when the tile, the weather file or the options are null or no radius is usable\.
+
+#### Exceptions
+
+[System\.OperationCanceledException](https://learn.microsoft.com/en-us/dotnet/api/system.operationcanceledexception 'System\.OperationCanceledException')  
+The [cancellationToken](DiGi.GIS.PostgreSQL.Solar.md#DiGi.GIS.PostgreSQL.Solar.Create.BuildingSolarRadiationTileResult(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile,DiGi.EPW.Classes.EPWFile,DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions,System.IProgress_long_,System.Threading.CancellationToken).cancellationToken 'DiGi\.GIS\.PostgreSQL\.Solar\.Create\.BuildingSolarRadiationTileResult\(this DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationTile, DiGi\.EPW\.Classes\.EPWFile, DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationSolveOptions, System\.IProgress\<long\>, System\.Threading\.CancellationToken\)\.cancellationToken') was cancelled\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Create.BuildingSolarRadiationTileResult(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile,System.Collections.Generic.IReadOnlyDictionary_int,DiGi.EPW.Classes.EPWFile_,DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions,System.Action_DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOutcome_,System.IProgress_long_,System.Threading.CancellationToken)'></a>
+
+## Create\.BuildingSolarRadiationTileResult\(this BuildingSolarRadiationTile, IReadOnlyDictionary\<int,EPWFile\>, BuildingSolarRadiationSolveOptions, Action\<BuildingSolarRadiationSolveOutcome\>, IProgress\<long\>, CancellationToken\) Method
+
+Solves the annual solar radiation of the receiving buildings of a tile, each with the weather file of its station, without writing anything and without any network call \(DiGi\.GIS\.PostgreSQL\#185\)\. The batch solve and the solver node both solve through it, so a result does not depend on the caller\.
+
+The buildings are solved in tile order, at most [BuildingBatchSize](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions.BuildingBatchSize 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationSolveOptions\.BuildingBatchSize') at a time. Radii already stored for a building are skipped. A building with no model, that cannot be located, has no closed envelope or has no weather is counted as not solvable, one above a ceiling as over the ceiling. The neighbours of a building and radius are the context models whose planar bounding box lies within or intersects the building's circle (`SolarNeighbourCircle`).
+
+The building information of the receivers' stored models is overwritten (`UpdateBuildingInformation`, idempotent). Only the CPU is used.
+
+```csharp
+public static DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult? BuildingSolarRadiationTileResult(this DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile? buildingSolarRadiationTile, System.Collections.Generic.IReadOnlyDictionary<int,DiGi.EPW.Classes.EPWFile?>? ePWFiles, DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions? buildingSolarRadiationSolveOptions, System.Action<DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOutcome>? action=null, System.IProgress<long>? progress=null, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Create.BuildingSolarRadiationTileResult(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile,System.Collections.Generic.IReadOnlyDictionary_int,DiGi.EPW.Classes.EPWFile_,DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions,System.Action_DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOutcome_,System.IProgress_long_,System.Threading.CancellationToken).buildingSolarRadiationTile'></a>
+
+`buildingSolarRadiationTile` [BuildingSolarRadiationTile](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationTile')
+
+The receiving buildings and the models that can shade them\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Create.BuildingSolarRadiationTileResult(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile,System.Collections.Generic.IReadOnlyDictionary_int,DiGi.EPW.Classes.EPWFile_,DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions,System.Action_DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOutcome_,System.IProgress_long_,System.Threading.CancellationToken).ePWFiles'></a>
+
+`ePWFiles` [System\.Collections\.Generic\.IReadOnlyDictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[DiGi\.EPW\.Classes\.EPWFile](https://learn.microsoft.com/en-us/dotnet/api/digi.epw.classes.epwfile 'DiGi\.EPW\.Classes\.EPWFile')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')
+
+The weather files by station id; a building whose station has none here is counted as not solvable\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Create.BuildingSolarRadiationTileResult(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile,System.Collections.Generic.IReadOnlyDictionary_int,DiGi.EPW.Classes.EPWFile_,DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions,System.Action_DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOutcome_,System.IProgress_long_,System.Threading.CancellationToken).buildingSolarRadiationSolveOptions'></a>
+
+`buildingSolarRadiationSolveOptions` [BuildingSolarRadiationSolveOptions](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationSolveOptions')
+
+The values the solve runs with, validated by the caller\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Create.BuildingSolarRadiationTileResult(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile,System.Collections.Generic.IReadOnlyDictionary_int,DiGi.EPW.Classes.EPWFile_,DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions,System.Action_DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOutcome_,System.IProgress_long_,System.Threading.CancellationToken).action'></a>
+
+`action` [System\.Action&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1 'System\.Action\`1')[BuildingSolarRadiationSolveOutcome](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOutcome 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationSolveOutcome')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1 'System\.Action\`1')
+
+Receives the outcome of every job, in job order, once its batch is solved \- the place to log an exception or add up the solve time\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Create.BuildingSolarRadiationTileResult(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile,System.Collections.Generic.IReadOnlyDictionary_int,DiGi.EPW.Classes.EPWFile_,DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions,System.Action_DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOutcome_,System.IProgress_long_,System.Threading.CancellationToken).progress'></a>
+
+`progress` [System\.IProgress&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.iprogress-1 'System\.IProgress\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.iprogress-1 'System\.IProgress\`1')
+
+Receives the number of buildings considered so far, after each batch\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Create.BuildingSolarRadiationTileResult(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile,System.Collections.Generic.IReadOnlyDictionary_int,DiGi.EPW.Classes.EPWFile_,DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions,System.Action_DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOutcome_,System.IProgress_long_,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token to monitor for cancellation requests\.
+
+#### Returns
+[BuildingSolarRadiationTileResult](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationTileResult')  
+The results and counts, or null when the tile, the weather files or the options are null or no radius is usable\.
+
+#### Exceptions
+
+[System\.OperationCanceledException](https://learn.microsoft.com/en-us/dotnet/api/system.operationcanceledexception 'System\.OperationCanceledException')  
+The [cancellationToken](DiGi.GIS.PostgreSQL.Solar.md#DiGi.GIS.PostgreSQL.Solar.Create.BuildingSolarRadiationTileResult(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTile,System.Collections.Generic.IReadOnlyDictionary_int,DiGi.EPW.Classes.EPWFile_,DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOptions,System.Action_DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOutcome_,System.IProgress_long_,System.Threading.CancellationToken).cancellationToken 'DiGi\.GIS\.PostgreSQL\.Solar\.Create\.BuildingSolarRadiationTileResult\(this DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationTile, System\.Collections\.Generic\.IReadOnlyDictionary\<int,DiGi\.EPW\.Classes\.EPWFile\>, DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationSolveOptions, System\.Action\<DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationSolveOutcome\>, System\.IProgress\<long\>, System\.Threading\.CancellationToken\)\.cancellationToken') was cancelled\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Modify'></a>
+
+## Modify Class
+
+```csharp
+public static class Modify
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Modify
+### Methods
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Modify.TryPrepareSolarReceiver(thisDiGi.Analytical.Building.Classes.BuildingModel,int,double,System.Collections.Generic.Dictionary_string,DiGi.Geometry.Spatial.Classes.Vector3D_,DiGi.Geometry.Planar.Classes.Circle2D,DiGi.GIS.PostgreSQL.Solar.Enums.BuildingSolarRadiationSolveOutcomeType,string)'></a>
+
+## Modify\.TryPrepareSolarReceiver\(this BuildingModel, int, double, Dictionary\<string,Vector3D\>, Circle2D, BuildingSolarRadiationSolveOutcomeType, string\) Method
+
+Prepares a building model to receive in a solar radiation solve: stamps its building information, takes the outward normals of its receiving surfaces and its neighbour circle \(DiGi\.GIS\.PostgreSQL\#185\)\.
+
+The single test of whether a building can be solved, shared by the solve entry and by the batch engine, which reads the neighbours of the receivers that pass it.
+
+```csharp
+public static bool TryPrepareSolarReceiver(this DiGi.Analytical.Building.Classes.BuildingModel? buildingModel, int receiverCountMax, double radius, out System.Collections.Generic.Dictionary<string,DiGi.Geometry.Spatial.Classes.Vector3D>? normals, out DiGi.Geometry.Planar.Classes.Circle2D? circle2D, out DiGi.GIS.PostgreSQL.Solar.Enums.BuildingSolarRadiationSolveOutcomeType buildingSolarRadiationSolveOutcomeType, out string? reason);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Modify.TryPrepareSolarReceiver(thisDiGi.Analytical.Building.Classes.BuildingModel,int,double,System.Collections.Generic.Dictionary_string,DiGi.Geometry.Spatial.Classes.Vector3D_,DiGi.Geometry.Planar.Classes.Circle2D,DiGi.GIS.PostgreSQL.Solar.Enums.BuildingSolarRadiationSolveOutcomeType,string).buildingModel'></a>
+
+`buildingModel` [DiGi\.Analytical\.Building\.Classes\.BuildingModel](https://learn.microsoft.com/en-us/dotnet/api/digi.analytical.building.classes.buildingmodel 'DiGi\.Analytical\.Building\.Classes\.BuildingModel')
+
+The building model; its building information is overwritten \(`UpdateBuildingInformation`, idempotent\)\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Modify.TryPrepareSolarReceiver(thisDiGi.Analytical.Building.Classes.BuildingModel,int,double,System.Collections.Generic.Dictionary_string,DiGi.Geometry.Spatial.Classes.Vector3D_,DiGi.Geometry.Planar.Classes.Circle2D,DiGi.GIS.PostgreSQL.Solar.Enums.BuildingSolarRadiationSolveOutcomeType,string).receiverCountMax'></a>
+
+`receiverCountMax` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The largest number of receiving surfaces a building may have\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Modify.TryPrepareSolarReceiver(thisDiGi.Analytical.Building.Classes.BuildingModel,int,double,System.Collections.Generic.Dictionary_string,DiGi.Geometry.Spatial.Classes.Vector3D_,DiGi.Geometry.Planar.Classes.Circle2D,DiGi.GIS.PostgreSQL.Solar.Enums.BuildingSolarRadiationSolveOutcomeType,string).radius'></a>
+
+`radius` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The radius, in m, of the neighbour circle\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Modify.TryPrepareSolarReceiver(thisDiGi.Analytical.Building.Classes.BuildingModel,int,double,System.Collections.Generic.Dictionary_string,DiGi.Geometry.Spatial.Classes.Vector3D_,DiGi.Geometry.Planar.Classes.Circle2D,DiGi.GIS.PostgreSQL.Solar.Enums.BuildingSolarRadiationSolveOutcomeType,string).normals'></a>
+
+`normals` [System\.Collections\.Generic\.Dictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[DiGi\.Geometry\.Spatial\.Classes\.Vector3D](https://learn.microsoft.com/en-us/dotnet/api/digi.geometry.spatial.classes.vector3d 'DiGi\.Geometry\.Spatial\.Classes\.Vector3D')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')
+
+The outward normal of each receiving surface, by the surface's reference; null when the building is not solvable\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Modify.TryPrepareSolarReceiver(thisDiGi.Analytical.Building.Classes.BuildingModel,int,double,System.Collections.Generic.Dictionary_string,DiGi.Geometry.Spatial.Classes.Vector3D_,DiGi.Geometry.Planar.Classes.Circle2D,DiGi.GIS.PostgreSQL.Solar.Enums.BuildingSolarRadiationSolveOutcomeType,string).circle2D'></a>
+
+`circle2D` [DiGi\.Geometry\.Planar\.Classes\.Circle2D](https://learn.microsoft.com/en-us/dotnet/api/digi.geometry.planar.classes.circle2d 'DiGi\.Geometry\.Planar\.Classes\.Circle2D')
+
+The neighbour circle at [radius](DiGi.GIS.PostgreSQL.Solar.md#DiGi.GIS.PostgreSQL.Solar.Modify.TryPrepareSolarReceiver(thisDiGi.Analytical.Building.Classes.BuildingModel,int,double,System.Collections.Generic.Dictionary_string,DiGi.Geometry.Spatial.Classes.Vector3D_,DiGi.Geometry.Planar.Classes.Circle2D,DiGi.GIS.PostgreSQL.Solar.Enums.BuildingSolarRadiationSolveOutcomeType,string).radius 'DiGi\.GIS\.PostgreSQL\.Solar\.Modify\.TryPrepareSolarReceiver\(this DiGi\.Analytical\.Building\.Classes\.BuildingModel, int, double, System\.Collections\.Generic\.Dictionary\<string,DiGi\.Geometry\.Spatial\.Classes\.Vector3D\>, DiGi\.Geometry\.Planar\.Classes\.Circle2D, DiGi\.GIS\.PostgreSQL\.Solar\.Enums\.BuildingSolarRadiationSolveOutcomeType, string\)\.radius'); null when the building is not solvable\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Modify.TryPrepareSolarReceiver(thisDiGi.Analytical.Building.Classes.BuildingModel,int,double,System.Collections.Generic.Dictionary_string,DiGi.Geometry.Spatial.Classes.Vector3D_,DiGi.Geometry.Planar.Classes.Circle2D,DiGi.GIS.PostgreSQL.Solar.Enums.BuildingSolarRadiationSolveOutcomeType,string).buildingSolarRadiationSolveOutcomeType'></a>
+
+`buildingSolarRadiationSolveOutcomeType` [BuildingSolarRadiationSolveOutcomeType](DiGi.GIS.PostgreSQL.Solar.Enums.md#DiGi.GIS.PostgreSQL.Solar.Enums.BuildingSolarRadiationSolveOutcomeType 'DiGi\.GIS\.PostgreSQL\.Solar\.Enums\.BuildingSolarRadiationSolveOutcomeType')
+
+Why the building is not prepared; [Undefined](DiGi.GIS.PostgreSQL.Solar.Enums.md#DiGi.GIS.PostgreSQL.Solar.Enums.BuildingSolarRadiationSolveOutcomeType.Undefined 'DiGi\.GIS\.PostgreSQL\.Solar\.Enums\.BuildingSolarRadiationSolveOutcomeType\.Undefined') when it is\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Modify.TryPrepareSolarReceiver(thisDiGi.Analytical.Building.Classes.BuildingModel,int,double,System.Collections.Generic.Dictionary_string,DiGi.Geometry.Spatial.Classes.Vector3D_,DiGi.Geometry.Planar.Classes.Circle2D,DiGi.GIS.PostgreSQL.Solar.Enums.BuildingSolarRadiationSolveOutcomeType,string).reason'></a>
+
+`reason` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The description of a not solvable building; null when the building is prepared, is over the receiver ceiling or is null\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when the building can be solved\.
+
 <a name='DiGi.GIS.PostgreSQL.Solar.Query'></a>
 
 ## Query Class
@@ -42,6 +235,29 @@ The high memory load threshold, in bytes\. 0 or less \- no collection has run ye
 #### Returns
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 True when [highMemoryLoadThresholdBytes](DiGi.GIS.PostgreSQL.Solar.md#DiGi.GIS.PostgreSQL.Solar.Query.IsHighMemoryLoad(long,long).highMemoryLoadThresholdBytes 'DiGi\.GIS\.PostgreSQL\.Solar\.Query\.IsHighMemoryLoad\(long, long\)\.highMemoryLoadThresholdBytes') is positive and [memoryLoadBytes](DiGi.GIS.PostgreSQL.Solar.md#DiGi.GIS.PostgreSQL.Solar.Query.IsHighMemoryLoad(long,long).memoryLoadBytes 'DiGi\.GIS\.PostgreSQL\.Solar\.Query\.IsHighMemoryLoad\(long, long\)\.memoryLoadBytes') is at or above it; otherwise, false\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Query.SolarSolveRadii(thisSystem.Collections.Generic.IEnumerable_double_)'></a>
+
+## Query\.SolarSolveRadii\(this IEnumerable\<double\>\) Method
+
+Gets the neighbour radii a solar radiation solve solves and stores, from the radii asked for \(DiGi\.GIS\.PostgreSQL\#185\)\.
+
+Each is rounded once to the value it is solved and stored under (`SolarRadiusKey`); a negative or non-finite radius is ignored, and the radii are distinct and ascending.
+
+```csharp
+public static System.Collections.Generic.List<double>? SolarSolveRadii(this System.Collections.Generic.IEnumerable<double>? radii);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Query.SolarSolveRadii(thisSystem.Collections.Generic.IEnumerable_double_).radii'></a>
+
+`radii` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The radii asked for, in m\.
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The radii, empty when none is usable, or null when [radii](DiGi.GIS.PostgreSQL.Solar.md#DiGi.GIS.PostgreSQL.Solar.Query.SolarSolveRadii(thisSystem.Collections.Generic.IEnumerable_double_).radii 'DiGi\.GIS\.PostgreSQL\.Solar\.Query\.SolarSolveRadii\(this System\.Collections\.Generic\.IEnumerable\<double\>\)\.radii') is null\.
 
 <a name='DiGi.GIS.PostgreSQL.Solar.Query.SolarSolveTiles(thisSystem.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2DCentroid_,double,System.Nullable_int_)'></a>
 

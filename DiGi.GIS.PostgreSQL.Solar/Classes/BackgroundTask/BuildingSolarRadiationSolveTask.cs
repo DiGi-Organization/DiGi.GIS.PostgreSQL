@@ -1,4 +1,3 @@
-using DiGi.Analytical.Building.Solar;
 using DiGi.Core.Classes;
 using DiGi.EPW.Classes;
 using DiGi.Geometry.Planar.Classes;
@@ -19,6 +18,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
 {
     /// <summary>
     /// Represents a background task that solves the annual solar radiation of every building of a county part for one or more neighbour radii and stores it, whatever the inputs are read from and the results written to (DiGi.GIS.PostgreSQL#136, DiGi.GIS.PostgreSQL.UI#48).
+    /// <para>Each batch is solved through <see cref="Create.BuildingSolarRadiationTileResult(BuildingSolarRadiationTile?, IReadOnlyDictionary{int, EPWFile?}?, BuildingSolarRadiationSolveOptions?, Action{BuildingSolarRadiationSolveOutcome}?, IProgress{long}?, CancellationToken)"/>, the entry the solver node calls too (DiGi.GIS.PostgreSQL#185).</para>
     /// <para>Every read and the write is a protected hook: <see cref="PostgreSQLBuildingSolarRadiationSolveTask"/> implements them with the storage database converters, a client implements them with the GIS Web API. The walk, the skip of stored results, the tiling, the batching and read-ahead, the parallel solve, the counting and the logging are this class's alone, so a result and every count do not depend on the transport.</para>
     /// <para>Each building is solved exactly as the viewer solves it (DiGi.GIS.WebAPI.UI <c>SolarController</c>): the same building model detail level, the same neighbour circle (<c>DiGi.GIS.Analytical.Solar.Query.SolarNeighbourCircle</c>), the same nearest EPW station, the same solver options and solver version, and the same stored form - so a result does not depend on which of the two produced it. Radius 0 solves the building alone (<c>SolarRadiusIsolated</c>): it still shades and blocks the view of its own surfaces, but no neighbour does.</para>
     /// <para>A county part is solved in square tiles of <see cref="PostgreSQLBuildingSolarRadiationSolveOptions.TileSize"/>, by the centroid of each building, at most <see cref="PostgreSQLBuildingSolarRadiationSolveOptions.BatchSize"/> buildings at a time: one read of the batch's models, one read of every neighbour any of them can see at the largest radius, and one write of the batch's results. The neighbours of each building and radius are then picked in memory, as <c>gis/buildingmodel/itemsbycircle</c> picks them - every model whose bounding box lies within or intersects the building's circle.</para>
@@ -28,11 +28,6 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
     /// </summary>
     public abstract class BuildingSolarRadiationSolveTask : ReportableBackgroundTask<long>
     {
-        /// <summary>
-        /// The largest number of failure descriptions kept in <see cref="FailureSamples"/>; the counts are never capped.
-        /// </summary>
-        private const int failureSampleCountMax = 50;
-
         private readonly List<string> failureSamples = [];
 
         /// <summary>
@@ -46,7 +41,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
         public long FailedCountyCount { get; private set; }
 
         /// <summary>
-        /// Gets a bounded sample of the failures of the last run, at most 50 descriptions; <see cref="FailedCount"/> and <see cref="FailedCountyCount"/> are the full counts.
+        /// Gets a bounded sample of the failures of the last run, at most <see cref="Constants.Count.FailureSampleCountMax"/> descriptions; <see cref="FailedCount"/> and <see cref="FailedCountyCount"/> are the full counts.
         /// </summary>
         public IReadOnlyList<string> FailureSamples => failureSamples;
 
@@ -130,20 +125,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
             int solverVersion = Analytical.Solar.Constants.Default.SolarSolverVersion;
 
             // Each radius is rounded once, to the value it is solved and stored under.
-            List<double> radii = [];
-            foreach (double radius in PostgreSQLBuildingSolarRadiationSolveOptions.Radii ?? [])
-            {
-                if (double.IsFinite(radius) && radius >= 0)
-                {
-                    double radius_Key = Analytical.Solar.Query.SolarRadiusKey(radius);
-                    if (!radii.Contains(radius_Key))
-                    {
-                        radii.Add(radius_Key);
-                    }
-                }
-            }
-
-            radii.Sort();
+            List<double> radii = PostgreSQLBuildingSolarRadiationSolveOptions.Radii.SolarSolveRadii() ?? [];
             if (radii.Count == 0)
             {
                 Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Error, "{Type}: no usable radius - nothing to solve", type);
@@ -192,6 +174,17 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                 maxDegreeOfParallelism,
                 solverVersion);
 
+            // What every batch is solved with; the walk applies the building cap, so a batch is solved whole.
+            BuildingSolarRadiationSolveOptions buildingSolarRadiationSolveOptions = new()
+            {
+                BuildingBatchSize = batchSize,
+                BuildingCountMax = null,
+                CasterTriangleCountMax = casterTriangleCountMax,
+                MaxDegreeOfParallelism = maxDegreeOfParallelism,
+                Radii = radii,
+                ReceiverCountMax = receiverCountMax
+            };
+
             foreach (AdministrativeAreal2DReference? countyReference in countyReferences.OrderBy(x => x?.Id ?? int.MaxValue))
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -219,7 +212,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                 Dictionary<int, EPWFile?> ePWFiles = [];
 
                 // The read of the next batch, started while the current one is solved; awaited before the part is left.
-                Task<BuildingSolarRadiationSolveBatch>? task_Next = null;
+                Task<(BuildingSolarRadiationTile BuildingSolarRadiationTile, Dictionary<int, EPWFile?> EPWFiles)>? task_Next = null;
 
                 try
                 {
@@ -303,36 +296,51 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                         cancellationToken.ThrowIfCancellationRequested();
 
                         Stopwatch stopwatch = Stopwatch.StartNew();
-                        BuildingSolarRadiationSolveBatch buildingSolarRadiationSolveBatch = await task_Next!;
+                        (BuildingSolarRadiationTile buildingSolarRadiationTile, Dictionary<int, EPWFile?> ePWFiles_Batch) = await task_Next!;
                         long readMilliseconds = stopwatch.ElapsedMilliseconds;
 
                         task_Next = batchIndex + 1 < references_Batches.Count ? ReadBatchAsync(countyId, references_Batches[batchIndex + 1], radii_ByReference) : null;
 
-                        // The solve leaves the asynchronous flow, so the next read goes on while the jobs run.
-                        stopwatch.Restart();
-                        List<BuildingSolarRadiationSolveOutcome> buildingSolarRadiationSolveOutcomes = buildingSolarRadiationSolveBatch.BuildingSolarRadiationSolveJobs.Count == 0
-                            ? []
-                            : await Task.Run(() => buildingSolarRadiationSolveBatch.BuildingSolarRadiationSolveJobs.BuildingSolarRadiationSolveOutcomes(buildingSolarRadiationSolveBatch.Neighbours, casterTriangleCountMax, maxDegreeOfParallelism, cancellationToken), cancellationToken);
-                        long solveWallMilliseconds = stopwatch.ElapsedMilliseconds;
-
-                        // The results are collected in job order and written in one call per batch.
-                        List<GIS.Classes.BuildingSolarRadiationResult> results = [];
+                        int buildingCount = references_Batches[batchIndex].Count;
+                        int jobCount = 0;
                         long solveMilliseconds = 0;
                         long casterTriangleCount = 0;
                         int casterTriangleCount_Max = 0;
-                        foreach (BuildingSolarRadiationSolveOutcome buildingSolarRadiationSolveOutcome in buildingSolarRadiationSolveOutcomes)
+
+                        // What a job's outcome adds to the batch line, and the log of a failed one.
+                        void Observe(BuildingSolarRadiationSolveOutcome buildingSolarRadiationSolveOutcome)
                         {
+                            jobCount++;
                             solveMilliseconds += buildingSolarRadiationSolveOutcome.Milliseconds;
                             casterTriangleCount += buildingSolarRadiationSolveOutcome.CasterTriangleCount;
                             casterTriangleCount_Max = Math.Max(casterTriangleCount_Max, buildingSolarRadiationSolveOutcome.CasterTriangleCount);
-                            if (buildingSolarRadiationSolveOutcome.BuildingSolarRadiationSolveOutcomeType == BuildingSolarRadiationSolveOutcomeType.Solved && buildingSolarRadiationSolveOutcome.BuildingSolarRadiationResult is not null)
+                            if (buildingSolarRadiationSolveOutcome.Exception is Exception exception)
                             {
-                                results.Add(buildingSolarRadiationSolveOutcome.BuildingSolarRadiationResult);
+                                Serilog.Modify.Log(exception, "{Type}: building {Reference} of county part {CountyId} failed at radius {Radius} m", type, buildingSolarRadiationSolveOutcome.BuildingSolarRadiationSolveJob.Reference, countyId, buildingSolarRadiationSolveOutcome.BuildingSolarRadiationSolveJob.Radius);
                             }
                         }
 
+                        // The solve leaves the asynchronous flow, so the next read goes on while the jobs run.
+                        stopwatch.Restart();
+                        BuildingSolarRadiationTileResult? buildingSolarRadiationTileResult = await Task.Run(() => buildingSolarRadiationTile.BuildingSolarRadiationTileResult(ePWFiles_Batch, buildingSolarRadiationSolveOptions, Observe, null, cancellationToken), cancellationToken);
+                        long solveWallMilliseconds = stopwatch.ElapsedMilliseconds;
+                        if (buildingSolarRadiationTileResult is null)
+                        {
+                            throw new InvalidOperationException("the batch could not be solved");
+                        }
+
+                        // The results are collected in job order and written in one call per batch.
+                        List<GIS.Classes.BuildingSolarRadiationResult> results = buildingSolarRadiationTileResult.GetBuildingSolarRadiationResults(false) ?? [];
+
                         // Counted before the write, as a sequential run counts a building it steps over before it writes.
-                        Aggregate(countyId, buildingSolarRadiationSolveBatch, buildingSolarRadiationSolveOutcomes);
+                        // The stored radii are not: the walk has counted them.
+                        FailedCount += buildingSolarRadiationTileResult.FailedCount;
+                        NotSolvableCount += buildingSolarRadiationTileResult.NotSolvableCount;
+                        OverCeilingCount += buildingSolarRadiationTileResult.OverCeilingCount;
+                        foreach (string failureSample in buildingSolarRadiationTileResult.FailureSamples ?? [])
+                        {
+                            AddFailureSample(failureSample);
+                        }
 
                         stopwatch.Restart();
                         if (results.Count != 0)
@@ -353,8 +361,8 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                         countyReadMilliseconds += readMilliseconds;
                         countySolveWallMilliseconds += solveWallMilliseconds;
                         countyWriteMilliseconds += writeMilliseconds;
-                        countyBuildingCount += buildingSolarRadiationSolveBatch.BuildingCount;
-                        ProcessedBuildingCount += buildingSolarRadiationSolveBatch.BuildingCount;
+                        countyBuildingCount += buildingCount;
+                        ProcessedBuildingCount += buildingCount;
                         progress.Report(ProcessedBuildingCount);
 
                         (long workingSetMB, long heapMB, long heapMB_FullCollection, long fragmentedMB, long committedMB, double pauseTimePercentage, int fullCollectionCount, int threadCount) = Memory();
@@ -366,10 +374,10 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                             countyId,
                             batchIndex + 1,
                             references_Batches.Count,
-                            buildingSolarRadiationSolveBatch.BuildingCount,
-                            buildingSolarRadiationSolveBatch.BuildingSolarRadiationSolveJobs.Count,
+                            buildingCount,
+                            jobCount,
                             results.Count,
-                            buildingSolarRadiationSolveBatch.Neighbours.Count,
+                            buildingSolarRadiationTile.GetBuildingModels_Context(false)?.Count ?? 0,
                             casterTriangleCount,
                             casterTriangleCount_Max,
                             readMilliseconds,
@@ -472,24 +480,19 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                 ePWFiles.Clear();
 
                 // Reads one batch of buildings of the part: the stored models, the neighbours any of them can see at the
-                // largest radius and the weather of each, and turns them into solve jobs. It counts nothing - it runs while
-                // the previous batch is solved - and records the buildings it steps over, in order. Throws when the models or
-                // neighbours cannot be read.
-                async Task<BuildingSolarRadiationSolveBatch> ReadBatchAsync(int countyId_Batch, List<string> references_Batch, Dictionary<string, List<double>> radii_ByReference_Batch)
+                // largest radius and the weather of each, and puts them into the tile the batch is solved as. It counts
+                // nothing - it runs while the previous batch is solved. Throws when the models or neighbours cannot be read.
+                async Task<(BuildingSolarRadiationTile BuildingSolarRadiationTile, Dictionary<int, EPWFile?> EPWFiles)> ReadBatchAsync(int countyId_Batch, List<string> references_Batch, Dictionary<string, List<double>> radii_ByReference_Batch)
                 {
-                    List<(string? Reference, BuildingSolarRadiationSolveOutcomeType BuildingSolarRadiationSolveOutcomeType, int Count, string? Reason)> issues = [];
-                    List<(string Reference, int Count, bool HasWeather)> receivers_Batch = [];
-                    List<BuildingSolarRadiationSolveJob> buildingSolarRadiationSolveJobs = [];
-                    List<(DiGi.Analytical.Building.Classes.BuildingModel BuildingModel, double XMin, double YMin, double XMax, double YMax)> neighbours = [];
-
                     List<DiGi.Analytical.Building.Classes.BuildingModel?>? buildingModels_Stored = await ReadBuildingModelsAsync(countyId_Batch, references_Batch, commandTimeout, cancellationToken);
                     if (buildingModels_Stored is null)
                     {
                         throw new InvalidOperationException("the building models could not be read");
                     }
 
-                    // The receivers: stamped, with their outward normals and their circle at the largest radius.
-                    List<(DiGi.Analytical.Building.Classes.BuildingModel BuildingModel, string Reference, Dictionary<string, Vector3D> Normals, Circle2D Circle)> receivers = [];
+                    // The buildings of the batch in the order they were read, and the circle at the largest radius of each
+                    // one that can be solved - the same test the solve applies.
+                    List<(DiGi.Analytical.Building.Classes.BuildingModel BuildingModel, string Reference, Circle2D? Circle)> buildings_Read = [];
                     HashSet<string> references_Found = [];
                     foreach (DiGi.Analytical.Building.Classes.BuildingModel? buildingModel in buildingModels_Stored)
                     {
@@ -498,107 +501,80 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                             continue;
                         }
 
-                        if (!buildingModel.TryGetValue(GIS.Analytical.Enums.BuildingModelParameter.Reference, out string? reference) || string.IsNullOrWhiteSpace(reference) || !radii_ByReference_Batch.TryGetValue(reference!, out List<double>? radii_Building) || !references_Found.Add(reference!))
+                        if (!buildingModel.TryGetValue(GIS.Analytical.Enums.BuildingModelParameter.Reference, out string? reference) || string.IsNullOrWhiteSpace(reference) || !radii_ByReference_Batch.ContainsKey(reference!) || !references_Found.Add(reference!))
                         {
                             continue;
                         }
 
-                        if (!GIS.Analytical.Modify.UpdateBuildingInformation(buildingModel))
-                        {
-                            issues.Add((reference, BuildingSolarRadiationSolveOutcomeType.NotSolvable, radii_Building.Count, "it cannot be located"));
-                            continue;
-                        }
-
-                        Dictionary<string, Vector3D>? normals = buildingModel.SolarReceiverNormals();
-                        if (normals is null || normals.Count == 0)
-                        {
-                            issues.Add((reference, BuildingSolarRadiationSolveOutcomeType.NotSolvable, radii_Building.Count, "it has no closed external envelope"));
-                            continue;
-                        }
-
-                        if (normals.Count > receiverCountMax)
-                        {
-                            issues.Add((reference, BuildingSolarRadiationSolveOutcomeType.OverCeiling, radii_Building.Count, null));
-                            continue;
-                        }
-
-                        Circle2D? circle2D = buildingModel.SolarNeighbourCircle(radius_Max);
-                        if (circle2D is null)
-                        {
-                            issues.Add((reference, BuildingSolarRadiationSolveOutcomeType.NotSolvable, radii_Building.Count, "it has no bounding box"));
-                            continue;
-                        }
-
-                        receivers.Add((buildingModel, reference!, normals, circle2D));
+                        buildingModel.TryPrepareSolarReceiver(receiverCountMax, radius_Max, out _, out Circle2D? circle2D, out _, out _);
+                        buildings_Read.Add((buildingModel, reference!, circle2D));
                     }
 
-                    // A building with no stored model is counted without a sample.
+                    List<Circle2D> circle2Ds = [.. buildings_Read.Where(x => x.Circle is not null).Select(x => x.Circle!)];
+
+                    // Every neighbour any receiver can see at the largest radius, in one read: the smallest circle around the
+                    // batch's centre that holds every receiver's circle.
+                    List<DiGi.Analytical.Building.Classes.BuildingModel> buildingModels_Context = [];
+                    if (circle2Ds.Count != 0 && radii.Any(x => x > 0))
+                    {
+                        double x_Centre = circle2Ds.Average(x => x.Center!.X);
+                        double y_Centre = circle2Ds.Average(x => x.Center!.Y);
+                        double radius_Batch = circle2Ds.Max(x => Math.Sqrt(Math.Pow(x.Center!.X - x_Centre, 2) + Math.Pow(x.Center!.Y - y_Centre, 2)) + x.Radius);
+
+                        List<DiGi.Analytical.Building.Classes.BuildingModel?>? neighbours_Batch = await ReadNeighbourBuildingModelsAsync(new Circle2D(new Point2D(x_Centre, y_Centre), radius_Batch), commandTimeout, cancellationToken);
+                        if (neighbours_Batch is null)
+                        {
+                            throw new InvalidOperationException("the neighbours could not be read");
+                        }
+
+                        foreach (DiGi.Analytical.Building.Classes.BuildingModel? buildingModel_Neighbour in neighbours_Batch)
+                        {
+                            if (buildingModel_Neighbour?.GetBoundingBox() is not null)
+                            {
+                                buildingModels_Context.Add(buildingModel_Neighbour);
+                            }
+                        }
+                    }
+
+                    // The weather of each receiver, read before the solve and kept for the part; the batch is handed only
+                    // its own stations, as the part's files are written while it is solved.
+                    Dictionary<int, EPWFile?> ePWFiles_Batch = [];
+                    List<BuildingSolarRadiationTileBuilding> buildings = [];
+                    foreach ((DiGi.Analytical.Building.Classes.BuildingModel buildingModel, string reference, Circle2D? circle2D) in buildings_Read)
+                    {
+                        int? ePWFileId = null;
+                        if (circle2D is not null)
+                        {
+                            Point2D? centre = buildingModel.SolarNeighbourCircle(0)?.Center;
+                            ePWFileId = centre is null ? null : ePWFileLocations.NearestEPWFileId(centre.X, centre.Y);
+                        }
+
+                        if (ePWFileId is not null)
+                        {
+                            if (!ePWFiles.TryGetValue(ePWFileId.Value, out EPWFile? ePWFile))
+                            {
+                                ePWFile = await ReadEPWFileAsync(ePWFileId.Value, commandTimeout, cancellationToken);
+                                ePWFiles[ePWFileId.Value] = ePWFile;
+                            }
+
+                            ePWFiles_Batch[ePWFileId.Value] = ePWFile;
+                        }
+
+                        List<double> radii_Building = radii_ByReference_Batch[reference];
+                        buildings.Add(new BuildingSolarRadiationTileBuilding(reference, buildingModel, ePWFileId, radii.Where(x => !radii_Building.Contains(x))));
+                    }
+
+                    // A building with no stored model goes in without one, and is counted as not solvable.
                     foreach (string reference in references_Batch)
                     {
                         if (!references_Found.Contains(reference))
                         {
-                            issues.Add((null, BuildingSolarRadiationSolveOutcomeType.NotSolvable, radii_ByReference_Batch[reference].Count, null));
+                            List<double> radii_Building = radii_ByReference_Batch[reference];
+                            buildings.Add(new BuildingSolarRadiationTileBuilding(reference, null, null, radii.Where(x => !radii_Building.Contains(x))));
                         }
                     }
 
-                    if (receivers.Count == 0)
-                    {
-                        return new BuildingSolarRadiationSolveBatch(references_Batch.Count, buildingSolarRadiationSolveJobs, neighbours, issues, receivers_Batch);
-                    }
-
-                    // Every neighbour any receiver can see at the largest radius, in one read: the smallest circle around the
-                    // batch's centre that holds every receiver's circle.
-                    double x_Centre = receivers.Average(x => x.Circle.Center!.X);
-                    double y_Centre = receivers.Average(x => x.Circle.Center!.Y);
-                    double radius_Batch = receivers.Max(x => Math.Sqrt(Math.Pow(x.Circle.Center!.X - x_Centre, 2) + Math.Pow(x.Circle.Center!.Y - y_Centre, 2)) + x.Circle.Radius);
-
-                    List<DiGi.Analytical.Building.Classes.BuildingModel?>? neighbours_Batch = radii.Any(x => x > 0)
-                        ? await ReadNeighbourBuildingModelsAsync(new Circle2D(new Point2D(x_Centre, y_Centre), radius_Batch), commandTimeout, cancellationToken)
-                        : [];
-                    if (neighbours_Batch is null)
-                    {
-                        throw new InvalidOperationException("the neighbours could not be read");
-                    }
-
-                    // The planar bounding box of each neighbour, computed once for every receiver and radius.
-                    foreach (DiGi.Analytical.Building.Classes.BuildingModel? buildingModel_Neighbour in neighbours_Batch)
-                    {
-                        BoundingBox3D? boundingBox3D = buildingModel_Neighbour?.GetBoundingBox();
-                        Point3D? min = boundingBox3D?.Min;
-                        Point3D? max = boundingBox3D?.Max;
-                        if (min is not null && max is not null)
-                        {
-                            neighbours.Add((buildingModel_Neighbour!, min.X, min.Y, max.X, max.Y));
-                        }
-                    }
-
-                    // The weather of each receiver, read before the solve and kept for the part.
-                    foreach ((DiGi.Analytical.Building.Classes.BuildingModel buildingModel, string reference, Dictionary<string, Vector3D> normals, Circle2D _) in receivers)
-                    {
-                        Point2D? centre = buildingModel.SolarNeighbourCircle(0)?.Center;
-                        int? ePWFileId = centre is null ? null : ePWFileLocations.NearestEPWFileId(centre.X, centre.Y);
-                        EPWFile? ePWFile = null;
-                        if (ePWFileId is not null && !ePWFiles.TryGetValue(ePWFileId.Value, out ePWFile))
-                        {
-                            ePWFile = await ReadEPWFileAsync(ePWFileId.Value, commandTimeout, cancellationToken);
-                            ePWFiles[ePWFileId.Value] = ePWFile;
-                        }
-
-                        List<double> radii_Building = radii_ByReference_Batch[reference];
-                        if (ePWFileId is null || ePWFile is null)
-                        {
-                            receivers_Batch.Add((reference, radii_Building.Count, false));
-                            continue;
-                        }
-
-                        receivers_Batch.Add((reference, radii_Building.Count, true));
-                        foreach (double radius in radii_Building)
-                        {
-                            buildingSolarRadiationSolveJobs.Add(new BuildingSolarRadiationSolveJob(buildingModel, reference, normals, radius, countyId_Batch, ePWFileId.Value, ePWFile));
-                        }
-                    }
-
-                    return new BuildingSolarRadiationSolveBatch(references_Batch.Count, buildingSolarRadiationSolveJobs, neighbours, issues, receivers_Batch);
+                    return (new BuildingSolarRadiationTile(countyId_Batch, buildings, buildingModels_Context), ePWFiles_Batch);
                 }
             }
 
@@ -624,65 +600,6 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
 
             return true;
 
-            // Counts a solved and written batch in the order a sequential run met its buildings: the buildings stepped over
-            // while reading, then receiver by receiver its missing weather or its outcomes, radius by radius.
-            void Aggregate(int countyId_Batch, BuildingSolarRadiationSolveBatch buildingSolarRadiationSolveBatch, List<BuildingSolarRadiationSolveOutcome> buildingSolarRadiationSolveOutcomes)
-            {
-                foreach ((string? reference, BuildingSolarRadiationSolveOutcomeType buildingSolarRadiationSolveOutcomeType, int count, string? reason) in buildingSolarRadiationSolveBatch.Issues)
-                {
-                    if (buildingSolarRadiationSolveOutcomeType == BuildingSolarRadiationSolveOutcomeType.OverCeiling)
-                    {
-                        OverCeilingCount += count;
-                    }
-                    else if (reference is null || reason is null)
-                    {
-                        NotSolvableCount += count;
-                    }
-                    else
-                    {
-                        NotSolvable(reference, count, reason);
-                    }
-                }
-
-                int index = 0;
-                foreach ((string reference, int count, bool hasWeather) in buildingSolarRadiationSolveBatch.Receivers)
-                {
-                    if (!hasWeather)
-                    {
-                        NotSolvable(reference, count, "no weather file could be read for it");
-                        continue;
-                    }
-
-                    for (int i = 0; i < count && index < buildingSolarRadiationSolveOutcomes.Count; i++, index++)
-                    {
-                        BuildingSolarRadiationSolveOutcome buildingSolarRadiationSolveOutcome = buildingSolarRadiationSolveOutcomes[index];
-                        double radius = buildingSolarRadiationSolveOutcome.BuildingSolarRadiationSolveJob.Radius;
-                        switch (buildingSolarRadiationSolveOutcome.BuildingSolarRadiationSolveOutcomeType)
-                        {
-                            case BuildingSolarRadiationSolveOutcomeType.Solved:
-                                break;
-
-                            case BuildingSolarRadiationSolveOutcomeType.NotSolvable:
-                                NotSolvable(reference, 1, buildingSolarRadiationSolveOutcome.Reason ?? "it cannot be solved");
-                                break;
-
-                            case BuildingSolarRadiationSolveOutcomeType.OverCeiling:
-                                OverCeilingCount++;
-                                break;
-
-                            default:
-                                Failed(reference, radius, buildingSolarRadiationSolveOutcome.Reason ?? "the solve did not run");
-                                if (buildingSolarRadiationSolveOutcome.Exception is Exception exception)
-                                {
-                                    Serilog.Modify.Log(exception, "{Type}: building {Reference} of county part {CountyId} failed at radius {Radius} m", type, reference, countyId_Batch, radius);
-                                }
-
-                                break;
-                        }
-                    }
-                }
-            }
-
             // The process memory a batch and a part line log, in MB: the working set, the managed heap after the last
             // collection and after the last full (blocking or background) one - the figure that grows across batches only
             // when something keeps their data - its fragmentation, the committed memory, the share of time paused for
@@ -705,18 +622,6 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                     Math.Round(gCMemoryInfo.PauseTimePercentage, 1),
                     GC.CollectionCount(2),
                     ThreadPool.ThreadCount);
-            }
-
-            void NotSolvable(string reference, int count, string reason)
-            {
-                NotSolvableCount += count;
-                AddFailureSample(string.Format(CultureInfo.InvariantCulture, "{0}: not solvable, {1}", reference, reason));
-            }
-
-            void Failed(string reference, double radius, string reason)
-            {
-                FailedCount++;
-                AddFailureSample(string.Format(CultureInfo.InvariantCulture, "{0} at {1} m: {2}", reference, radius, reason));
             }
         }
 
@@ -806,7 +711,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
         // Keeps a failure description while the sample has room; the counts are kept by the callers.
         private void AddFailureSample(string text)
         {
-            if (failureSamples.Count < failureSampleCountMax)
+            if (failureSamples.Count < Constants.Count.FailureSampleCountMax)
             {
                 failureSamples.Add(text);
             }
