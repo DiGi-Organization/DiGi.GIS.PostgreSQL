@@ -8,10 +8,11 @@ Scripts that concern only the GIS database. The scripts that serve every reposit
 |--------|----------|
 | [ExplainAddressPointSearch.ps1](ExplainAddressPointSearch.ps1) | The address search is slow, or its statement, index or similarity threshold changed: measures it **on the database server** (written for DiGi.GIS.PostgreSQL#104 and #112). |
 | [ExplainOrtoDatasRetire.ps1](ExplainOrtoDatasRetire.ps1) | The OrtoDatas queue keeps exhausted entries, or its retirement statement times out: diagnoses it **on the database server** (written for DiGi.GIS.PostgreSQL#145). |
+| [CheckHashColumns.ps1](CheckHashColumns.ps1) | After a rollout: do `content_hash` and `input_hash` exist, **on the database server**? `-Add` adds a missing one (written for DiGi.GIS.PostgreSQL#188). |
 
 Keys and machine settings stay in `DiGi.Maintenance/user files`: never put one here or in this file, both are public.
 
-Both write nothing that stays: what they run is read-only or rolled back. A plan of a development database says nothing about
+The two `Explain` scripts write nothing that stays: what they run is read-only or rolled back. `CheckHashColumns.ps1` writes only with `-Add`. A plan of a development database says nothing about
 production (`Coding - PostgreSQL.md` §6).
 
 ## Explain the address search
@@ -40,4 +41,19 @@ PowerShell -ExecutionPolicy Bypass -File ".\ExplainOrtoDatasRetire.ps1" -Root "<
 
 # Explicit conf and county part (default 17371 - the part of DiGi.GIS.PostgreSQL#145)
 PowerShell -ExecutionPolicy Bypass -File ".\ExplainOrtoDatasRetire.ps1" -ConfPath "<path>\GIS_PostgreSQL_Storage.conf" -CountyId 17371
+```
+
+## Check the hash columns
+Checks that `building_model_component` has `content_hash` and `building_solar_radiation` has `input_hash`
+(DiGi.GIS.PostgreSQL#186) in the Storage database the GIS Web API reads, and counts the stored results with and without a hash.
+Read-only without `-Add`. The programs add a missing column with their first write, whenever that comes, and `ALTER TABLE` makes
+everybody else wait for the table; `-Add` does it at a time you choose and gives up after `-LockTimeout` seconds (default 5).
+Update every program that writes the tables first. Exits 0 when both columns exist, 1 when one is missing or psql failed, 2 on an
+invalid invocation.
+```powershell
+# Check only
+PowerShell -NoProfile -ExecutionPolicy Bypass -File ".\CheckHashColumns.ps1" -ConfPath "<path>\GIS_PostgreSQL_Storage.conf"
+
+# Add what is missing, at a quiet time
+PowerShell -NoProfile -ExecutionPolicy Bypass -File ".\CheckHashColumns.ps1" -ConfPath "<path>\GIS_PostgreSQL_Storage.conf" -Add
 ```
