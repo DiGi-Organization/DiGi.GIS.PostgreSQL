@@ -18,6 +18,9 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
         [JsonInclude, JsonPropertyName(nameof(EPWFileId))]
         private readonly int? ePWFileId;
 
+        [JsonInclude, JsonPropertyName(nameof(InputHashes))]
+        private readonly Dictionary<string, string>? inputHashes;
+
         [JsonInclude, JsonPropertyName(nameof(Reference))]
         private readonly string? reference;
 
@@ -31,12 +34,14 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
         /// <param name="buildingModel">The building model, stamped with its reference; null when the building has no stored model, which the solve counts as not solvable. It is cloned.</param>
         /// <param name="ePWFileId">The id of the weather station the building is solved with, the <c>epw_file</c> row id a result is stored with; null when the building has none.</param>
         /// <param name="solvedRadii">The neighbour radii, in m, already stored for the building, which are skipped; null or empty when every radius is to be solved.</param>
-        public BuildingSolarRadiationTileBuilding(string? reference, DiGi.Analytical.Building.Classes.BuildingModel? buildingModel, int? ePWFileId, IEnumerable<double>? solvedRadii)
+        /// <param name="inputHashes">The hash of everything the building is solved from (<c>Query.BuildingInputHash</c>) for each radius to be solved, by <c>Query.SolarRadiusText</c>, or null when it is not known. The solve does not use it: whoever stores the results takes it from its own copy of the tile (DiGi.Node#15).</param>
+        public BuildingSolarRadiationTileBuilding(string? reference, DiGi.Analytical.Building.Classes.BuildingModel? buildingModel, int? ePWFileId, IEnumerable<double>? solvedRadii, IReadOnlyDictionary<string, string>? inputHashes = null)
         {
             this.reference = reference;
             this.buildingModel = Core.Query.Clone(buildingModel);
             this.ePWFileId = ePWFileId;
             this.solvedRadii = solvedRadii is null ? null : [.. solvedRadii];
+            this.inputHashes = inputHashes is null ? null : new Dictionary<string, string>(inputHashes);
         }
 
         /// <summary>
@@ -52,6 +57,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                 buildingModel = Core.Query.Clone(buildingSolarRadiationTileBuilding.buildingModel);
                 ePWFileId = buildingSolarRadiationTileBuilding.ePWFileId;
                 solvedRadii = buildingSolarRadiationTileBuilding.solvedRadii is null ? null : [.. buildingSolarRadiationTileBuilding.solvedRadii];
+                inputHashes = buildingSolarRadiationTileBuilding.inputHashes is null ? null : new Dictionary<string, string>(buildingSolarRadiationTileBuilding.inputHashes);
             }
         }
 
@@ -75,6 +81,12 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
         /// </summary>
         [JsonIgnore]
         public int? EPWFileId => ePWFileId;
+
+        /// <summary>
+        /// Gets a copy of the input hashes of the building by the text of their radius (<c>Query.SolarRadiusText</c>), or null when they are not known.
+        /// </summary>
+        [JsonIgnore]
+        public Dictionary<string, string>? InputHashes => inputHashes is null ? null : new Dictionary<string, string>(inputHashes);
 
         /// <summary>
         /// Gets the <c>building_2d</c> reference of the building.

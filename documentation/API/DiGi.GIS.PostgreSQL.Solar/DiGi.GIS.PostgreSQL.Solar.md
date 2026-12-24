@@ -236,6 +236,94 @@ The high memory load threshold, in bytes\. 0 or less \- no collection has run ye
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 True when [highMemoryLoadThresholdBytes](DiGi.GIS.PostgreSQL.Solar.md#DiGi.GIS.PostgreSQL.Solar.Query.IsHighMemoryLoad(long,long).highMemoryLoadThresholdBytes 'DiGi\.GIS\.PostgreSQL\.Solar\.Query\.IsHighMemoryLoad\(long, long\)\.highMemoryLoadThresholdBytes') is positive and [memoryLoadBytes](DiGi.GIS.PostgreSQL.Solar.md#DiGi.GIS.PostgreSQL.Solar.Query.IsHighMemoryLoad(long,long).memoryLoadBytes 'DiGi\.GIS\.PostgreSQL\.Solar\.Query\.IsHighMemoryLoad\(long, long\)\.memoryLoadBytes') is at or above it; otherwise, false\.
 
+<a name='DiGi.GIS.PostgreSQL.Solar.Query.PendingSolarRadiiAsync(thisDiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2DCentroid_,int,System.Collections.Generic.IReadOnlyList_double_,int,bool,int,System.Threading.CancellationToken)'></a>
+
+## Query\.PendingSolarRadiiAsync\(this BuildingSolarRadiationPostgreSQLConverter, IEnumerable\<Building2DCentroid\>, int, IReadOnlyList\<double\>, int, bool, int, CancellationToken\) Method
+
+Gets the neighbour radii each building of a county part still has to be solved for: every radius, less those with a stored result of the solver version\.
+
+A building with nothing left is not in the answer. A centroid without a reference or with a coordinate that is no number is stepped over.
+
+```csharp
+public static System.Threading.Tasks.Task<System.Collections.Generic.Dictionary<string,System.Collections.Generic.List<double>>?> PendingSolarRadiiAsync(this DiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter? buildingSolarRadiationPostgreSQLConverter, System.Collections.Generic.IEnumerable<DiGi.GIS.PostgreSQL.Classes.Building2DCentroid?>? building2DCentroids, int countyId, System.Collections.Generic.IReadOnlyList<double>? radii, int solverVersion, bool skipExisting=true, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Query.PendingSolarRadiiAsync(thisDiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2DCentroid_,int,System.Collections.Generic.IReadOnlyList_double_,int,bool,int,System.Threading.CancellationToken).buildingSolarRadiationPostgreSQLConverter'></a>
+
+`buildingSolarRadiationPostgreSQLConverter` [DiGi\.GIS\.PostgreSQL\.Classes\.BuildingSolarRadiationPostgreSQLConverter](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.buildingsolarradiationpostgresqlconverter 'DiGi\.GIS\.PostgreSQL\.Classes\.BuildingSolarRadiationPostgreSQLConverter')
+
+The stored results\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Query.PendingSolarRadiiAsync(thisDiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2DCentroid_,int,System.Collections.Generic.IReadOnlyList_double_,int,bool,int,System.Threading.CancellationToken).building2DCentroids'></a>
+
+`building2DCentroids` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[DiGi\.GIS\.PostgreSQL\.Classes\.Building2DCentroid](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.postgresql.classes.building2dcentroid 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DCentroid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The centroids of the buildings of the part\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Query.PendingSolarRadiiAsync(thisDiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2DCentroid_,int,System.Collections.Generic.IReadOnlyList_double_,int,bool,int,System.Threading.CancellationToken).countyId'></a>
+
+`countyId` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The id of the county part, never its code\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Query.PendingSolarRadiiAsync(thisDiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2DCentroid_,int,System.Collections.Generic.IReadOnlyList_double_,int,bool,int,System.Threading.CancellationToken).radii'></a>
+
+`radii` [System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
+
+The radii as [SolarSolveRadii\(this IEnumerable&lt;double&gt;\)](DiGi.GIS.PostgreSQL.Solar.md#DiGi.GIS.PostgreSQL.Solar.Query.SolarSolveRadii(thisSystem.Collections.Generic.IEnumerable_double_) 'DiGi\.GIS\.PostgreSQL\.Solar\.Query\.SolarSolveRadii\(this System\.Collections\.Generic\.IEnumerable\<double\>\)') gives them\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Query.PendingSolarRadiiAsync(thisDiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2DCentroid_,int,System.Collections.Generic.IReadOnlyList_double_,int,bool,int,System.Threading.CancellationToken).solverVersion'></a>
+
+`solverVersion` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The solver version a stored result must have to count\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Query.PendingSolarRadiiAsync(thisDiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2DCentroid_,int,System.Collections.Generic.IReadOnlyList_double_,int,bool,int,System.Threading.CancellationToken).skipExisting'></a>
+
+`skipExisting` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+The answer whether a stored result counts\. When false every building needs every radius and nothing is read\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Query.PendingSolarRadiiAsync(thisDiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2DCentroid_,int,System.Collections.Generic.IReadOnlyList_double_,int,bool,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout of a command in seconds\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Query.PendingSolarRadiiAsync(thisDiGi.GIS.PostgreSQL.Classes.BuildingSolarRadiationPostgreSQLConverter,System.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Classes.Building2DCentroid_,int,System.Collections.Generic.IReadOnlyList_double_,int,bool,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.Dictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The radii by the reference of the building, or null when the stored results could not be read\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Query.SolarRadiusText(double)'></a>
+
+## Query\.SolarRadiusText\(double\) Method
+
+Gets the text a neighbour radius is written with where it is the key of a value, as in the input hashes of a tile building\.
+
+The radius is first rounded to the value it is solved and stored under (`SolarRadiusKey`), so a radius asked for and the radius of its result give the same text.
+
+```csharp
+public static string SolarRadiusText(double radius);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Query.SolarRadiusText(double).radius'></a>
+
+`radius` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The neighbour radius, in m\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The text, the same in every culture\.
+
 <a name='DiGi.GIS.PostgreSQL.Solar.Query.SolarSolveRadii(thisSystem.Collections.Generic.IEnumerable_double_)'></a>
 
 ## Query\.SolarSolveRadii\(this IEnumerable\<double\>\) Method

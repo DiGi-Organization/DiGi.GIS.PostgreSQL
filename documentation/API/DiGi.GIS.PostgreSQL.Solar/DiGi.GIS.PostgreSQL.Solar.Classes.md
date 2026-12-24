@@ -1185,40 +1185,46 @@ public BuildingSolarRadiationTileBuilding(DiGi.GIS.PostgreSQL.Solar.Classes.Buil
 
 The [BuildingSolarRadiationTileBuilding](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileBuilding 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationTileBuilding') to copy from\.
 
-<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileBuilding.BuildingSolarRadiationTileBuilding(string,DiGi.Analytical.Building.Classes.BuildingModel,System.Nullable_int_,System.Collections.Generic.IEnumerable_double_)'></a>
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileBuilding.BuildingSolarRadiationTileBuilding(string,DiGi.Analytical.Building.Classes.BuildingModel,System.Nullable_int_,System.Collections.Generic.IEnumerable_double_,System.Collections.Generic.IReadOnlyDictionary_string,string_)'></a>
 
-## BuildingSolarRadiationTileBuilding\(string, BuildingModel, Nullable\<int\>, IEnumerable\<double\>\) Constructor
+## BuildingSolarRadiationTileBuilding\(string, BuildingModel, Nullable\<int\>, IEnumerable\<double\>, IReadOnlyDictionary\<string,string\>\) Constructor
 
 Initializes a new instance of the [BuildingSolarRadiationTileBuilding](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileBuilding 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationTileBuilding') class\.
 
 ```csharp
-public BuildingSolarRadiationTileBuilding(string? reference, DiGi.Analytical.Building.Classes.BuildingModel? buildingModel, System.Nullable<int> ePWFileId, System.Collections.Generic.IEnumerable<double>? solvedRadii);
+public BuildingSolarRadiationTileBuilding(string? reference, DiGi.Analytical.Building.Classes.BuildingModel? buildingModel, System.Nullable<int> ePWFileId, System.Collections.Generic.IEnumerable<double>? solvedRadii, System.Collections.Generic.IReadOnlyDictionary<string,string>? inputHashes=null);
 ```
 #### Parameters
 
-<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileBuilding.BuildingSolarRadiationTileBuilding(string,DiGi.Analytical.Building.Classes.BuildingModel,System.Nullable_int_,System.Collections.Generic.IEnumerable_double_).reference'></a>
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileBuilding.BuildingSolarRadiationTileBuilding(string,DiGi.Analytical.Building.Classes.BuildingModel,System.Nullable_int_,System.Collections.Generic.IEnumerable_double_,System.Collections.Generic.IReadOnlyDictionary_string,string_).reference'></a>
 
 `reference` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The `building_2d` reference of the building\.
 
-<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileBuilding.BuildingSolarRadiationTileBuilding(string,DiGi.Analytical.Building.Classes.BuildingModel,System.Nullable_int_,System.Collections.Generic.IEnumerable_double_).buildingModel'></a>
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileBuilding.BuildingSolarRadiationTileBuilding(string,DiGi.Analytical.Building.Classes.BuildingModel,System.Nullable_int_,System.Collections.Generic.IEnumerable_double_,System.Collections.Generic.IReadOnlyDictionary_string,string_).buildingModel'></a>
 
 `buildingModel` [DiGi\.Analytical\.Building\.Classes\.BuildingModel](https://learn.microsoft.com/en-us/dotnet/api/digi.analytical.building.classes.buildingmodel 'DiGi\.Analytical\.Building\.Classes\.BuildingModel')
 
 The building model, stamped with its reference; null when the building has no stored model, which the solve counts as not solvable\. It is cloned\.
 
-<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileBuilding.BuildingSolarRadiationTileBuilding(string,DiGi.Analytical.Building.Classes.BuildingModel,System.Nullable_int_,System.Collections.Generic.IEnumerable_double_).ePWFileId'></a>
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileBuilding.BuildingSolarRadiationTileBuilding(string,DiGi.Analytical.Building.Classes.BuildingModel,System.Nullable_int_,System.Collections.Generic.IEnumerable_double_,System.Collections.Generic.IReadOnlyDictionary_string,string_).ePWFileId'></a>
 
 `ePWFileId` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
 
 The id of the weather station the building is solved with, the `epw_file` row id a result is stored with; null when the building has none\.
 
-<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileBuilding.BuildingSolarRadiationTileBuilding(string,DiGi.Analytical.Building.Classes.BuildingModel,System.Nullable_int_,System.Collections.Generic.IEnumerable_double_).solvedRadii'></a>
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileBuilding.BuildingSolarRadiationTileBuilding(string,DiGi.Analytical.Building.Classes.BuildingModel,System.Nullable_int_,System.Collections.Generic.IEnumerable_double_,System.Collections.Generic.IReadOnlyDictionary_string,string_).solvedRadii'></a>
 
 `solvedRadii` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
 
 The neighbour radii, in m, already stored for the building, which are skipped; null or empty when every radius is to be solved\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileBuilding.BuildingSolarRadiationTileBuilding(string,DiGi.Analytical.Building.Classes.BuildingModel,System.Nullable_int_,System.Collections.Generic.IEnumerable_double_,System.Collections.Generic.IReadOnlyDictionary_string,string_).inputHashes'></a>
+
+`inputHashes` [System\.Collections\.Generic\.IReadOnlyDictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')
+
+The hash of everything the building is solved from \(`Query.BuildingInputHash`\) for each radius to be solved, by `Query.SolarRadiusText`, or null when it is not known\. The solve does not use it: whoever stores the results takes it from its own copy of the tile \(DiGi\.Node\#15\)\.
 
 <a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileBuilding.BuildingSolarRadiationTileBuilding(System.Text.Json.Nodes.JsonObject)'></a>
 
@@ -1263,6 +1269,19 @@ public System.Nullable<int> EPWFileId { get; }
 
 #### Property Value
 [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileBuilding.InputHashes'></a>
+
+## BuildingSolarRadiationTileBuilding\.InputHashes Property
+
+Gets a copy of the input hashes of the building by the text of their radius \(`Query.SolarRadiusText`\), or null when they are not known\.
+
+```csharp
+public System.Collections.Generic.Dictionary<string,string>? InputHashes { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.Dictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')
 
 <a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileBuilding.Reference'></a>
 
