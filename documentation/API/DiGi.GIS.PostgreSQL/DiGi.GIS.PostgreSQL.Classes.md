@@ -5956,6 +5956,124 @@ public System.Collections.Generic.List<int>? CountyIds { get; }
 #### Property Value
 [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
 
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult'></a>
+
+## Building2DGeometrySourceSummaryResult Class
+
+How many buildings of one county partition have a footprint from one geometry source \(DiGi\-Organization/DiGi\.GIS\.PostgreSQL\#165\)\.
+
+```csharp
+public class Building2DGeometrySourceSummaryResult : DiGi.Core.Classes.SerializableResult, DiGi.GIS.PostgreSQL.Interfaces.IGISPostgreSQLSerializableObject, DiGi.Core.Interfaces.ISerializableObject, DiGi.Core.Interfaces.ICloneableObject<DiGi.Core.Interfaces.ISerializableObject>, DiGi.Core.Interfaces.ICloneableObject, DiGi.Core.Interfaces.IObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → [DiGi\.Core\.Classes\.SerializableResult](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableresult 'DiGi\.Core\.Classes\.SerializableResult') → Building2DGeometrySourceSummaryResult
+
+Implements [IGISPostgreSQLSerializableObject](DiGi.GIS.PostgreSQL.Interfaces.md#DiGi.GIS.PostgreSQL.Interfaces.IGISPostgreSQLSerializableObject 'DiGi\.GIS\.PostgreSQL\.Interfaces\.IGISPostgreSQLSerializableObject'), [DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject'), [DiGi\.Core\.Interfaces\.ICloneableObject&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1')[DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1'), [DiGi\.Core\.Interfaces\.ICloneableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject 'DiGi\.Core\.Interfaces\.ICloneableObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject')
+### Constructors
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult.Building2DGeometrySourceSummaryResult(DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult)'></a>
+
+## Building2DGeometrySourceSummaryResult\(Building2DGeometrySourceSummaryResult\) Constructor
+
+Initializes a new instance of the [Building2DGeometrySourceSummaryResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DGeometrySourceSummaryResult') class by copying an existing one\.
+
+```csharp
+public Building2DGeometrySourceSummaryResult(DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult? building2DGeometrySourceSummaryResult);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult.Building2DGeometrySourceSummaryResult(DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult).building2DGeometrySourceSummaryResult'></a>
+
+`building2DGeometrySourceSummaryResult` [Building2DGeometrySourceSummaryResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DGeometrySourceSummaryResult')
+
+The [Building2DGeometrySourceSummaryResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DGeometrySourceSummaryResult') to copy from\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult.Building2DGeometrySourceSummaryResult(int,DiGi.GIS.Enums.BuildingGeometrySource,long)'></a>
+
+## Building2DGeometrySourceSummaryResult\(int, BuildingGeometrySource, long\) Constructor
+
+Initializes a new instance of the [Building2DGeometrySourceSummaryResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DGeometrySourceSummaryResult') class\.
+
+```csharp
+public Building2DGeometrySourceSummaryResult(int countyId, DiGi.GIS.Enums.BuildingGeometrySource geometrySource, long count);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult.Building2DGeometrySourceSummaryResult(int,DiGi.GIS.Enums.BuildingGeometrySource,long).countyId'></a>
+
+`countyId` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The identifier of the county partition counted\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult.Building2DGeometrySourceSummaryResult(int,DiGi.GIS.Enums.BuildingGeometrySource,long).geometrySource'></a>
+
+`geometrySource` [DiGi\.GIS\.Enums\.BuildingGeometrySource](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.enums.buildinggeometrysource 'DiGi\.GIS\.Enums\.BuildingGeometrySource')
+
+The geometry source counted; [DiGi\.GIS\.Enums\.BuildingGeometrySource\.Undefined](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.enums.buildinggeometrysource.undefined 'DiGi\.GIS\.Enums\.BuildingGeometrySource\.Undefined') for rows that state none\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult.Building2DGeometrySourceSummaryResult(int,DiGi.GIS.Enums.BuildingGeometrySource,long).count'></a>
+
+`count` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The number of rows of the partition with that source\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult.Building2DGeometrySourceSummaryResult(System.Text.Json.Nodes.JsonObject)'></a>
+
+## Building2DGeometrySourceSummaryResult\(JsonObject\) Constructor
+
+Initializes a new instance of the [Building2DGeometrySourceSummaryResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DGeometrySourceSummaryResult') class from a [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')\.
+
+```csharp
+public Building2DGeometrySourceSummaryResult(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult.Building2DGeometrySourceSummaryResult(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject') containing the serialized data\.
+### Properties
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult.Count'></a>
+
+## Building2DGeometrySourceSummaryResult\.Count Property
+
+Gets the number of rows of the partition with [GeometrySource](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult.GeometrySource 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DGeometrySourceSummaryResult\.GeometrySource')\.
+
+```csharp
+public long Count { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult.CountyId'></a>
+
+## Building2DGeometrySourceSummaryResult\.CountyId Property
+
+Gets the identifier of the county partition counted\.
+
+```csharp
+public int CountyId { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult.GeometrySource'></a>
+
+## Building2DGeometrySourceSummaryResult\.GeometrySource Property
+
+Gets the geometry source counted; [DiGi\.GIS\.Enums\.BuildingGeometrySource\.Undefined](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.enums.buildinggeometrysource.undefined 'DiGi\.GIS\.Enums\.BuildingGeometrySource\.Undefined') for rows that state none, which includes rows not yet backfilled\.
+
+```csharp
+public DiGi.GIS.Enums.BuildingGeometrySource GeometrySource { get; }
+```
+
+#### Property Value
+[DiGi\.GIS\.Enums\.BuildingGeometrySource](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.enums.buildinggeometrysource 'DiGi\.GIS\.Enums\.BuildingGeometrySource')
+
 <a name='DiGi.GIS.PostgreSQL.Classes.Building2DOccupancyData'></a>
 
 ## Building2DOccupancyData Class
@@ -8534,6 +8652,82 @@ The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dot
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.Dictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2 'System\.Collections\.Generic\.Dictionary\`2')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task that represents the asynchronous operation\. The task result contains a dictionary keyed by county identifier holding the estimated row count for every county whose partition exists, or null when no connection could be opened or the identifiers are null\.
 
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.GetGeometrySourceSummariesByCountyIdsAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken)'></a>
+
+## Building2DPostgreSQLConverter\.GetGeometrySourceSummariesByCountyIdsAsync\(NpgsqlConnection, IEnumerable\<int\>, int, CancellationToken\) Method
+
+Asynchronously counts, per county partition, the buildings of each geometry source \(DiGi\-Organization/DiGi\.GIS\.PostgreSQL\#165\)\.
+
+A table that does not have the column yet gets it first. Only the `geometry_source` column is read, never `object`. A row without it is counted as [DiGi\.GIS\.Enums\.BuildingGeometrySource\.Undefined](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.enums.buildinggeometrysource.undefined 'DiGi\.GIS\.Enums\.BuildingGeometrySource\.Undefined'), so the counts of a partition add up to its rows. A partition holding no row has no entry.
+
+```csharp
+public static System.Threading.Tasks.Task<System.Collections.Generic.List<DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult>?> GetGeometrySourceSummariesByCountyIdsAsync(Npgsql.NpgsqlConnection? npgsqlConnection, System.Collections.Generic.IEnumerable<int>? countyIds, int commandTimeout=600, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.GetGeometrySourceSummariesByCountyIdsAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection') to the database\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.GetGeometrySourceSummariesByCountyIdsAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).countyIds'></a>
+
+`countyIds` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The identifiers of the county polygon parts counted, never county codes\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.GetGeometrySourceSummariesByCountyIdsAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.GetGeometrySourceSummariesByCountyIdsAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken') to observe while waiting for the task to complete\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[Building2DGeometrySourceSummaryResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DGeometrySourceSummaryResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. The task result contains the counts ordered by county part and source, or null when the read could not be attempted\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.GetGeometrySourceSummariesByCountyIdsAsync(System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken)'></a>
+
+## Building2DPostgreSQLConverter\.GetGeometrySourceSummariesByCountyIdsAsync\(IEnumerable\<int\>, int, CancellationToken\) Method
+
+Asynchronously counts, per county partition, the buildings of each geometry source\.
+
+What is counted is described on the overload taking a connection.
+
+```csharp
+public System.Threading.Tasks.Task<System.Collections.Generic.List<DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult>?> GetGeometrySourceSummariesByCountyIdsAsync(System.Collections.Generic.IEnumerable<int>? countyIds, int commandTimeout=600, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.GetGeometrySourceSummariesByCountyIdsAsync(System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).countyIds'></a>
+
+`countyIds` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The identifiers of the county polygon parts counted, never county codes\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.GetGeometrySourceSummariesByCountyIdsAsync(System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.GetGeometrySourceSummariesByCountyIdsAsync(System.Collections.Generic.IEnumerable_int_,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken') to observe while waiting for the task to complete\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[Building2DGeometrySourceSummaryResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DGeometrySourceSummaryResult 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DGeometrySourceSummaryResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. The task result contains the counts ordered by county part and source, or null when the read could not be attempted\.
+
 <a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.GetOpenBuildingMatchItemsAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_int_,DiGi.Geometry.Planar.Classes.BoundingBox2D,int,System.Threading.CancellationToken)'></a>
 
 ## Building2DPostgreSQLConverter\.GetOpenBuildingMatchItemsAsync\(NpgsqlConnection, IEnumerable\<int\>, BoundingBox2D, int, CancellationToken\) Method
@@ -9166,6 +9360,106 @@ The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dot
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[PostgreSQLUpdateResult](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.PostgreSQLUpdateResult 'DiGi\.GIS\.PostgreSQL\.Classes\.PostgreSQLUpdateResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task that represents the asynchronous operation\. The task result contains the identifiers written and the rows dropped before the database, or null when the update could not be attempted at all \- no connection, or the table could not be created\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.UpdateGeometrySourcesAsync(int,System.Collections.Generic.IReadOnlyDictionary_string,DiGi.GIS.Enums.BuildingGeometrySource_,int,int,System.Threading.CancellationToken)'></a>
+
+## Building2DPostgreSQLConverter\.UpdateGeometrySourcesAsync\(int, IReadOnlyDictionary\<string,BuildingGeometrySource\>, int, int, CancellationToken\) Method
+
+Asynchronously writes the geometry source of rows already in one county partition, without inserting and without changing any identifier\.
+
+What is matched and written is described on the overload taking a connection.
+
+```csharp
+public System.Threading.Tasks.Task<System.Nullable<long>> UpdateGeometrySourcesAsync(int countyId, System.Collections.Generic.IReadOnlyDictionary<string,DiGi.GIS.Enums.BuildingGeometrySource>? geometrySources_ByReference, int batchSize=1000, int commandTimeout=600, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.UpdateGeometrySourcesAsync(int,System.Collections.Generic.IReadOnlyDictionary_string,DiGi.GIS.Enums.BuildingGeometrySource_,int,int,System.Threading.CancellationToken).countyId'></a>
+
+`countyId` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The identifier of the county polygon part written, never a county code\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.UpdateGeometrySourcesAsync(int,System.Collections.Generic.IReadOnlyDictionary_string,DiGi.GIS.Enums.BuildingGeometrySource_,int,int,System.Threading.CancellationToken).geometrySources_ByReference'></a>
+
+`geometrySources_ByReference` [System\.Collections\.Generic\.IReadOnlyDictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[DiGi\.GIS\.Enums\.BuildingGeometrySource](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.enums.buildinggeometrysource 'DiGi\.GIS\.Enums\.BuildingGeometrySource')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')
+
+The geometry source of each building reference\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.UpdateGeometrySourcesAsync(int,System.Collections.Generic.IReadOnlyDictionary_string,DiGi.GIS.Enums.BuildingGeometrySource_,int,int,System.Threading.CancellationToken).batchSize'></a>
+
+`batchSize` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of references sent in one statement\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.UpdateGeometrySourcesAsync(int,System.Collections.Generic.IReadOnlyDictionary_string,DiGi.GIS.Enums.BuildingGeometrySource_,int,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.UpdateGeometrySourcesAsync(int,System.Collections.Generic.IReadOnlyDictionary_string,DiGi.GIS.Enums.BuildingGeometrySource_,int,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken') to observe while waiting for the task to complete\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. The task result contains the number of rows written, or null when the write could not be attempted\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.UpdateGeometrySourcesAsync(Npgsql.NpgsqlConnection,int,System.Collections.Generic.IReadOnlyDictionary_string,DiGi.GIS.Enums.BuildingGeometrySource_,int,int,System.Threading.CancellationToken)'></a>
+
+## Building2DPostgreSQLConverter\.UpdateGeometrySourcesAsync\(NpgsqlConnection, int, IReadOnlyDictionary\<string,BuildingGeometrySource\>, int, int, CancellationToken\) Method
+
+Asynchronously writes the geometry source of rows already in one county partition, without inserting and without changing any identifier \(DiGi\-Organization/DiGi\.GIS\.PostgreSQL\#165\)\.
+
+Rows are matched by reference within [countyId](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.UpdateGeometrySourcesAsync(Npgsql.NpgsqlConnection,int,System.Collections.Generic.IReadOnlyDictionary_string,DiGi.GIS.Enums.BuildingGeometrySource_,int,int,System.Threading.CancellationToken).countyId 'DiGi\.GIS\.PostgreSQL\.Classes\.Building2DPostgreSQLConverter\.UpdateGeometrySourcesAsync\(Npgsql\.NpgsqlConnection, int, System\.Collections\.Generic\.IReadOnlyDictionary\<string,DiGi\.GIS\.Enums\.BuildingGeometrySource\>, int, int, System\.Threading\.CancellationToken\)\.countyId'). Both `geometry_source` and the `GeometrySource` member of `object` are written, and nothing else. A row already holding the source is left alone, so a repeated run writes nothing. A reference with no row there, or with [DiGi\.GIS\.Enums\.BuildingGeometrySource\.Undefined](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.enums.buildinggeometrysource.undefined 'DiGi\.GIS\.Enums\.BuildingGeometrySource\.Undefined'), is skipped.
+
+```csharp
+public static System.Threading.Tasks.Task<System.Nullable<long>> UpdateGeometrySourcesAsync(Npgsql.NpgsqlConnection? npgsqlConnection, int countyId, System.Collections.Generic.IReadOnlyDictionary<string,DiGi.GIS.Enums.BuildingGeometrySource>? geometrySources_ByReference, int batchSize=1000, int commandTimeout=600, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.UpdateGeometrySourcesAsync(Npgsql.NpgsqlConnection,int,System.Collections.Generic.IReadOnlyDictionary_string,DiGi.GIS.Enums.BuildingGeometrySource_,int,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The open [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection') to the database\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.UpdateGeometrySourcesAsync(Npgsql.NpgsqlConnection,int,System.Collections.Generic.IReadOnlyDictionary_string,DiGi.GIS.Enums.BuildingGeometrySource_,int,int,System.Threading.CancellationToken).countyId'></a>
+
+`countyId` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The identifier of the county polygon part written, never a county code\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.UpdateGeometrySourcesAsync(Npgsql.NpgsqlConnection,int,System.Collections.Generic.IReadOnlyDictionary_string,DiGi.GIS.Enums.BuildingGeometrySource_,int,int,System.Threading.CancellationToken).geometrySources_ByReference'></a>
+
+`geometrySources_ByReference` [System\.Collections\.Generic\.IReadOnlyDictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')[DiGi\.GIS\.Enums\.BuildingGeometrySource](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.enums.buildinggeometrysource 'DiGi\.GIS\.Enums\.BuildingGeometrySource')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 'System\.Collections\.Generic\.IReadOnlyDictionary\`2')
+
+The geometry source of each building reference\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.UpdateGeometrySourcesAsync(Npgsql.NpgsqlConnection,int,System.Collections.Generic.IReadOnlyDictionary_string,DiGi.GIS.Enums.BuildingGeometrySource_,int,int,System.Threading.CancellationToken).batchSize'></a>
+
+`batchSize` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of references sent in one statement\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.UpdateGeometrySourcesAsync(Npgsql.NpgsqlConnection,int,System.Collections.Generic.IReadOnlyDictionary_string,DiGi.GIS.Enums.BuildingGeometrySource_,int,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter.UpdateGeometrySourcesAsync(Npgsql.NpgsqlConnection,int,System.Collections.Generic.IReadOnlyDictionary_string,DiGi.GIS.Enums.BuildingGeometrySource_,int,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken') to observe while waiting for the task to complete\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. The task result contains the number of rows written, or null when the write could not be attempted\.
 
 <a name='DiGi.GIS.PostgreSQL.Classes.Building2DReference'></a>
 
@@ -33740,6 +34034,200 @@ protected override System.Threading.Tasks.Task<bool> ExecuteAsync();
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task representing the asynchronous operation\. Returns true if the table was created successfully; otherwise, false\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateOptions'></a>
+
+## PostgreSQLBuilding2DGeometrySourceUpdateOptions Class
+
+Options of [PostgreSQLBuilding2DGeometrySourceUpdateTask](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateTask 'DiGi\.GIS\.PostgreSQL\.Classes\.PostgreSQLBuilding2DGeometrySourceUpdateTask')\.
+
+```csharp
+public class PostgreSQLBuilding2DGeometrySourceUpdateOptions : DiGi.Core.Classes.SerializableOptions
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → [DiGi\.Core\.Classes\.SerializableOptions](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableoptions 'DiGi\.Core\.Classes\.SerializableOptions') → PostgreSQLBuilding2DGeometrySourceUpdateOptions
+### Constructors
+
+<a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateOptions.PostgreSQLBuilding2DGeometrySourceUpdateOptions()'></a>
+
+## PostgreSQLBuilding2DGeometrySourceUpdateOptions\(\) Constructor
+
+Initializes a new instance of the [PostgreSQLBuilding2DGeometrySourceUpdateOptions](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateOptions 'DiGi\.GIS\.PostgreSQL\.Classes\.PostgreSQLBuilding2DGeometrySourceUpdateOptions') class with default values\.
+
+```csharp
+public PostgreSQLBuilding2DGeometrySourceUpdateOptions();
+```
+
+<a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateOptions.PostgreSQLBuilding2DGeometrySourceUpdateOptions(DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateOptions)'></a>
+
+## PostgreSQLBuilding2DGeometrySourceUpdateOptions\(PostgreSQLBuilding2DGeometrySourceUpdateOptions\) Constructor
+
+Initializes a new instance of the [PostgreSQLBuilding2DGeometrySourceUpdateOptions](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateOptions 'DiGi\.GIS\.PostgreSQL\.Classes\.PostgreSQLBuilding2DGeometrySourceUpdateOptions') class by copying an existing one\.
+
+```csharp
+public PostgreSQLBuilding2DGeometrySourceUpdateOptions(DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateOptions postgreSQLBuilding2DGeometrySourceUpdateOptions);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateOptions.PostgreSQLBuilding2DGeometrySourceUpdateOptions(DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateOptions).postgreSQLBuilding2DGeometrySourceUpdateOptions'></a>
+
+`postgreSQLBuilding2DGeometrySourceUpdateOptions` [PostgreSQLBuilding2DGeometrySourceUpdateOptions](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateOptions 'DiGi\.GIS\.PostgreSQL\.Classes\.PostgreSQLBuilding2DGeometrySourceUpdateOptions')
+
+The options to copy\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateOptions.PostgreSQLBuilding2DGeometrySourceUpdateOptions(System.Text.Json.Nodes.JsonObject)'></a>
+
+## PostgreSQLBuilding2DGeometrySourceUpdateOptions\(JsonObject\) Constructor
+
+Initializes a new instance of the [PostgreSQLBuilding2DGeometrySourceUpdateOptions](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateOptions 'DiGi\.GIS\.PostgreSQL\.Classes\.PostgreSQLBuilding2DGeometrySourceUpdateOptions') class from a [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')\.
+
+```csharp
+public PostgreSQLBuilding2DGeometrySourceUpdateOptions(System.Text.Json.Nodes.JsonObject jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateOptions.PostgreSQLBuilding2DGeometrySourceUpdateOptions(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject') containing the serialized data\.
+### Properties
+
+<a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateOptions.BatchSize'></a>
+
+## PostgreSQLBuilding2DGeometrySourceUpdateOptions\.BatchSize Property
+
+Gets or sets the number of references written in one statement\.
+
+```csharp
+public int BatchSize { get; set; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateOptions.CommandTimeout'></a>
+
+## PostgreSQLBuilding2DGeometrySourceUpdateOptions\.CommandTimeout Property
+
+Gets or sets the timeout in seconds of each database command\.
+
+```csharp
+public int CommandTimeout { get; set; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateOptions.SourcePath'></a>
+
+## PostgreSQLBuilding2DGeometrySourceUpdateOptions\.SourcePath Property
+
+Gets or sets the path of the BDOT10k package: a county zip, or a zip holding county zips at any depth\.
+
+```csharp
+public string? SourcePath { get; set; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateTask'></a>
+
+## PostgreSQLBuilding2DGeometrySourceUpdateTask Class
+
+Fills the geometry source of the buildings already stored, from a BDOT10k package \(DiGi\-Organization/DiGi\.GIS\.PostgreSQL\#165\)\. This is the backfill path for existing rows\.
+
+It never inserts and never changes an identifier: rows are matched by reference within each polygon part of the county the file names, and only the geometry source is written. Re-running the import instead would rewrite every column and could add a row, with a new identifier, beside one filed under another part.
+
+A run is resumable per county: a county whose parts hold no row without a source is not read again. A stored building missing from the package keeps no source, so use the package the buildings were imported from.
+
+```csharp
+public class PostgreSQLBuilding2DGeometrySourceUpdateTask : DiGi.Core.Classes.ReportableBackgroundTask<long>, DiGi.GIS.PostgreSQL.Interfaces.IGISPostgreSQLObject, DiGi.Core.Interfaces.IObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.BackgroundTask](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.backgroundtask 'DiGi\.Core\.Classes\.BackgroundTask') → [DiGi\.Core\.Classes\.CancelableBackgroundTask](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.cancelablebackgroundtask 'DiGi\.Core\.Classes\.CancelableBackgroundTask') → [DiGi\.Core\.Classes\.ReportableBackgroundTask&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.reportablebackgroundtask-1 'DiGi\.Core\.Classes\.ReportableBackgroundTask\`1')[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.reportablebackgroundtask-1 'DiGi\.Core\.Classes\.ReportableBackgroundTask\`1') → PostgreSQLBuilding2DGeometrySourceUpdateTask
+
+Implements [IGISPostgreSQLObject](DiGi.GIS.PostgreSQL.Interfaces.md#DiGi.GIS.PostgreSQL.Interfaces.IGISPostgreSQLObject 'DiGi\.GIS\.PostgreSQL\.Interfaces\.IGISPostgreSQLObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject')
+### Constructors
+
+<a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateTask.PostgreSQLBuilding2DGeometrySourceUpdateTask(DiGi.GIS.PostgreSQL.Classes.GISPostgreSQLConverterManager)'></a>
+
+## PostgreSQLBuilding2DGeometrySourceUpdateTask\(GISPostgreSQLConverterManager\) Constructor
+
+Initializes a new instance of the [PostgreSQLBuilding2DGeometrySourceUpdateTask](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateTask 'DiGi\.GIS\.PostgreSQL\.Classes\.PostgreSQLBuilding2DGeometrySourceUpdateTask') class\.
+
+```csharp
+public PostgreSQLBuilding2DGeometrySourceUpdateTask(DiGi.GIS.PostgreSQL.Classes.GISPostgreSQLConverterManager? gISPostgreSQLConverterManager);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateTask.PostgreSQLBuilding2DGeometrySourceUpdateTask(DiGi.GIS.PostgreSQL.Classes.GISPostgreSQLConverterManager).gISPostgreSQLConverterManager'></a>
+
+`gISPostgreSQLConverterManager` [GISPostgreSQLConverterManager](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.GISPostgreSQLConverterManager 'DiGi\.GIS\.PostgreSQL\.Classes\.GISPostgreSQLConverterManager')
+
+The manager supplying the converters of the database written\.
+
+#### Exceptions
+
+[System\.ArgumentNullException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentnullexception 'System\.ArgumentNullException')  
+Thrown when [gISPostgreSQLConverterManager](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateTask.PostgreSQLBuilding2DGeometrySourceUpdateTask(DiGi.GIS.PostgreSQL.Classes.GISPostgreSQLConverterManager).gISPostgreSQLConverterManager 'DiGi\.GIS\.PostgreSQL\.Classes\.PostgreSQLBuilding2DGeometrySourceUpdateTask\.PostgreSQLBuilding2DGeometrySourceUpdateTask\(DiGi\.GIS\.PostgreSQL\.Classes\.GISPostgreSQLConverterManager\)\.gISPostgreSQLConverterManager') is null\.
+
+[System\.InvalidOperationException](https://learn.microsoft.com/en-us/dotnet/api/system.invalidoperationexception 'System\.InvalidOperationException')  
+Thrown when a required converter is not registered\.
+### Properties
+
+<a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateTask.CountyCount'></a>
+
+## PostgreSQLBuilding2DGeometrySourceUpdateTask\.CountyCount Property
+
+Gets the number of counties of the last run found in the package\.
+
+```csharp
+public int CountyCount { get; private set; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateTask.FailedCodes'></a>
+
+## PostgreSQLBuilding2DGeometrySourceUpdateTask\.FailedCodes Property
+
+Gets the codes of the counties of the last run that could not be written\.
+
+```csharp
+public System.Collections.Generic.List<string> FailedCodes { get; }
+```
+
+#### Property Value
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateTask.PostgreSQLBuilding2DGeometrySourceUpdateOptions'></a>
+
+## PostgreSQLBuilding2DGeometrySourceUpdateTask\.PostgreSQLBuilding2DGeometrySourceUpdateOptions Property
+
+Gets or sets the options of the next run\.
+
+```csharp
+public DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateOptions PostgreSQLBuilding2DGeometrySourceUpdateOptions { get; set; }
+```
+
+#### Property Value
+[PostgreSQLBuilding2DGeometrySourceUpdateOptions](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateOptions 'DiGi\.GIS\.PostgreSQL\.Classes\.PostgreSQLBuilding2DGeometrySourceUpdateOptions')
+
+<a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DGeometrySourceUpdateTask.UpdatedCount'></a>
+
+## PostgreSQLBuilding2DGeometrySourceUpdateTask\.UpdatedCount Property
+
+Gets the number of rows written by the last run\.
+
+```csharp
+public long UpdatedCount { get; private set; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
 <a name='DiGi.GIS.PostgreSQL.Classes.PostgreSQLBuilding2DReferencedObjectsCountyPartRefreshOptions'></a>
 

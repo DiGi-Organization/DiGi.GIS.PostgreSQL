@@ -2859,8 +2859,8 @@ namespace DiGi.GIS.PostgreSQL.Classes
                 {
                     // SQL with full update on conflict (excluding ID)
                     NpgsqlBatchCommand npgsqlBatchCommand = new($@"
-                    INSERT INTO {Constants.TableName.Building2D} (county_id, reference, code, min_x, min_y, max_x, max_y, subdivision_id, object)
-                    VALUES (@county_id, @reference, @code, @min_x, @min_y, @max_x, @max_y, @subdivision_id, @object)
+                    INSERT INTO {Constants.TableName.Building2D} (county_id, reference, code, min_x, min_y, max_x, max_y, subdivision_id, object, geometry_source)
+                    VALUES (@county_id, @reference, @code, @min_x, @min_y, @max_x, @max_y, @subdivision_id, @object, @geometry_source)
                     ON CONFLICT (reference, county_id)
                     DO UPDATE SET
                         code = EXCLUDED.code,
@@ -2869,7 +2869,8 @@ namespace DiGi.GIS.PostgreSQL.Classes
                         max_x = EXCLUDED.max_x,
                         max_y = EXCLUDED.max_y,
                         subdivision_id = COALESCE(EXCLUDED.subdivision_id, {Constants.TableName.Building2D}.subdivision_id),
-                        object = EXCLUDED.object
+                        object = EXCLUDED.object,
+                        geometry_source = EXCLUDED.geometry_source
                     RETURNING id;");
 
                     BoundingBox2D? boundingBox2D = building2D.BoundingBox2D;
@@ -2889,6 +2890,10 @@ namespace DiGi.GIS.PostgreSQL.Classes
                     {
                         Value = (object?)building2D.Object?.ToJsonString() ?? DBNull.Value
                     });
+
+                    // The column mirrors the object, so that the counts never read it; a building stating no source stores NULL.
+                    GIS.Enums.BuildingGeometrySource geometrySource = building2D.ToDiGi()?.GeometrySource ?? GIS.Enums.BuildingGeometrySource.Undefined;
+                    npgsqlBatchCommand.Parameters.Add(new NpgsqlParameter("geometry_source", NpgsqlDbType.Smallint) { Value = geometrySource == GIS.Enums.BuildingGeometrySource.Undefined ? DBNull.Value : (object)(short)geometrySource });
 
                     npgsqlBatch.BatchCommands.Add(npgsqlBatchCommand);
                 }
@@ -3543,6 +3548,181 @@ namespace DiGi.GIS.PostgreSQL.Classes
             await npgsqlConnection.OpenAsync(cancellationToken);
 
             return await RefreshCountyIdsAsync(npgsqlConnection, references, countyId, countyIds_Source, batchSize, commandTimeout, cancellationToken);
+        }
+
+        /// <summary>
+        /// Asynchronously writes the geometry source of rows already in one county partition, without inserting and without changing any identifier (DiGi-Organization/DiGi.GIS.PostgreSQL#165).
+        /// <para>Rows are matched by reference within <paramref name="countyId"/>. Both <c>geometry_source</c> and the <c>GeometrySource</c> member of <c>object</c> are written, and nothing else. A row already holding the source is left alone, so a repeated run writes nothing. A reference with no row there, or with <see cref="GIS.Enums.BuildingGeometrySource.Undefined"/>, is skipped.</para>
+        /// </summary>
+        /// <param name="npgsqlConnection">The open <see cref="NpgsqlConnection"/> to the database.</param>
+        /// <param name="countyId">The identifier of the county polygon part written, never a county code.</param>
+        /// <param name="geometrySources_ByReference">The geometry source of each building reference.</param>
+        /// <param name="batchSize">The number of references sent in one statement.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of each command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe while waiting for the task to complete.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the number of rows written, or null when the write could not be attempted.</returns>
+        public static async Task<long?> UpdateGeometrySourcesAsync(NpgsqlConnection? npgsqlConnection, int countyId, IReadOnlyDictionary<string, GIS.Enums.BuildingGeometrySource>? geometrySources_ByReference, int batchSize = 1000, int commandTimeout = 600, CancellationToken cancellationToken = default)
+        {
+            if (npgsqlConnection is null || geometrySources_ByReference is null)
+            {
+                return null;
+            }
+
+            List<string> references = [];
+            List<short> geometrySources = [];
+            foreach (KeyValuePair<string, GIS.Enums.BuildingGeometrySource> keyValuePair in geometrySources_ByReference)
+            {
+                if (!string.IsNullOrWhiteSpace(keyValuePair.Key) && keyValuePair.Value != GIS.Enums.BuildingGeometrySource.Undefined)
+                {
+                    references.Add(keyValuePair.Key);
+                    geometrySources.Add((short)keyValuePair.Value);
+                }
+            }
+
+            bool exists = await DiGi.PostgreSQL.Query.TableExistsAsync(npgsqlConnection, Constants.TableName.Building2D, cancellationToken: cancellationToken);
+            if (!exists || references.Count == 0)
+            {
+                return 0;
+            }
+
+            if (!await npgsqlConnection.ColumnAsync_GeometrySource(commandTimeout, cancellationToken))
+            {
+                return null;
+            }
+
+            string commandText = $@"
+                UPDATE {Constants.TableName.Building2D} t
+                SET geometry_source = s.geometry_source,
+                    object = jsonb_set(t.object, '{{{nameof(GIS.Classes.Building2D.GeometrySource)}}}', to_jsonb(s.geometry_source))
+                FROM unnest(@references, @geometry_sources) AS s(reference, geometry_source)
+                WHERE t.county_id = @county_id
+                  AND t.reference = s.reference
+                  AND t.geometry_source IS DISTINCT FROM s.geometry_source;";
+
+            int batchSize_Effective = batchSize < 1 ? 1 : batchSize;
+
+            long result = 0;
+            for (int i = 0; i < references.Count; i += batchSize_Effective)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                int count = Math.Min(batchSize_Effective, references.Count - i);
+
+                await using NpgsqlCommand npgsqlCommand = new(commandText, npgsqlConnection);
+                npgsqlCommand.CommandTimeout = commandTimeout;
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("county_id", NpgsqlDbType.Integer) { Value = countyId });
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("references", NpgsqlDbType.Array | NpgsqlDbType.Text) { Value = references.GetRange(i, count).ToArray() });
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("geometry_sources", NpgsqlDbType.Array | NpgsqlDbType.Smallint) { Value = geometrySources.GetRange(i, count).ToArray() });
+
+                result += await npgsqlCommand.ExecuteNonQueryAsync(cancellationToken);
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Asynchronously writes the geometry source of rows already in one county partition, without inserting and without changing any identifier.
+        /// <para>What is matched and written is described on the overload taking a connection.</para>
+        /// </summary>
+        /// <param name="countyId">The identifier of the county polygon part written, never a county code.</param>
+        /// <param name="geometrySources_ByReference">The geometry source of each building reference.</param>
+        /// <param name="batchSize">The number of references sent in one statement.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of each command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe while waiting for the task to complete.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the number of rows written, or null when the write could not be attempted.</returns>
+        public async Task<long?> UpdateGeometrySourcesAsync(int countyId, IReadOnlyDictionary<string, GIS.Enums.BuildingGeometrySource>? geometrySources_ByReference, int batchSize = 1000, int commandTimeout = 600, CancellationToken cancellationToken = default)
+        {
+            if (geometrySources_ByReference is null)
+            {
+                return null;
+            }
+
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+
+            return await UpdateGeometrySourcesAsync(npgsqlConnection, countyId, geometrySources_ByReference, batchSize, commandTimeout, cancellationToken);
+        }
+
+        /// <summary>
+        /// Asynchronously counts, per county partition, the buildings of each geometry source (DiGi-Organization/DiGi.GIS.PostgreSQL#165).
+        /// <para>A table that does not have the column yet gets it first. Only the <c>geometry_source</c> column is read, never <c>object</c>. A row without it is counted as <see cref="GIS.Enums.BuildingGeometrySource.Undefined"/>, so the counts of a partition add up to its rows. A partition holding no row has no entry.</para>
+        /// </summary>
+        /// <param name="npgsqlConnection">The open <see cref="NpgsqlConnection"/> to the database.</param>
+        /// <param name="countyIds">The identifiers of the county polygon parts counted, never county codes.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe while waiting for the task to complete.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the counts ordered by county part and source, or null when the read could not be attempted.</returns>
+        public static async Task<List<Building2DGeometrySourceSummaryResult>?> GetGeometrySourceSummariesByCountyIdsAsync(NpgsqlConnection? npgsqlConnection, IEnumerable<int>? countyIds, int commandTimeout = 600, CancellationToken cancellationToken = default)
+        {
+            if (npgsqlConnection is null || countyIds is null)
+            {
+                return null;
+            }
+
+            int[] countyIds_Array = [.. new HashSet<int>(countyIds)];
+
+            List<Building2DGeometrySourceSummaryResult> result = [];
+
+            bool exists = await DiGi.PostgreSQL.Query.TableExistsAsync(npgsqlConnection, Constants.TableName.Building2D, cancellationToken: cancellationToken);
+            if (!exists || countyIds_Array.Length == 0)
+            {
+                return result;
+            }
+
+            if (!await npgsqlConnection.ColumnAsync_GeometrySource(commandTimeout, cancellationToken))
+            {
+                return null;
+            }
+
+            string commandText = $@"
+                SELECT county_id, COALESCE(geometry_source, 0::smallint) AS geometry_source_value, COUNT(*)
+                FROM {Constants.TableName.Building2D}
+                WHERE county_id = ANY(@county_ids)
+                GROUP BY county_id, geometry_source_value
+                ORDER BY county_id, geometry_source_value;";
+
+            await using NpgsqlCommand npgsqlCommand = new(commandText, npgsqlConnection);
+            npgsqlCommand.CommandTimeout = commandTimeout;
+            npgsqlCommand.Parameters.Add(new NpgsqlParameter("county_ids", NpgsqlDbType.Array | NpgsqlDbType.Integer) { Value = countyIds_Array });
+
+            await using NpgsqlDataReader npgsqlDataReader = await npgsqlCommand.ExecuteReaderAsync(cancellationToken);
+            while (await npgsqlDataReader.ReadAsync(cancellationToken))
+            {
+                result.Add(new Building2DGeometrySourceSummaryResult(npgsqlDataReader.GetInt32(0), (GIS.Enums.BuildingGeometrySource)npgsqlDataReader.GetInt16(1), npgsqlDataReader.GetInt64(2)));
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Asynchronously counts, per county partition, the buildings of each geometry source.
+        /// <para>What is counted is described on the overload taking a connection.</para>
+        /// </summary>
+        /// <param name="countyIds">The identifiers of the county polygon parts counted, never county codes.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> to observe while waiting for the task to complete.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the counts ordered by county part and source, or null when the read could not be attempted.</returns>
+        public async Task<List<Building2DGeometrySourceSummaryResult>?> GetGeometrySourceSummariesByCountyIdsAsync(IEnumerable<int>? countyIds, int commandTimeout = 600, CancellationToken cancellationToken = default)
+        {
+            if (countyIds is null)
+            {
+                return null;
+            }
+
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+
+            return await GetGeometrySourceSummariesByCountyIdsAsync(npgsqlConnection, countyIds, commandTimeout, cancellationToken);
         }
 
         /// <summary>

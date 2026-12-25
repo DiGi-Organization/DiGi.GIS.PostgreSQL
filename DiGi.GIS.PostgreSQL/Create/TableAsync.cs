@@ -322,6 +322,7 @@ namespace DiGi.GIS.PostgreSQL
                     subdivision_id INT,
                     object JSONB,
                     created_at timestamptz DEFAULT now(),
+                    geometry_source SMALLINT,
                     PRIMARY KEY (id, county_id),
                     UNIQUE (reference, county_id)
                 ) PARTITION BY LIST (county_id);
@@ -345,12 +346,14 @@ namespace DiGi.GIS.PostgreSQL
                 npgsqlCommand.CommandTimeout = commandTimeout;
 
                 await npgsqlCommand.ExecuteNonQueryAsync(cancellationToken);
-                return true;
             }
             catch (NpgsqlException)
             {
                 return false;
             }
+
+            // A table created before the column existed gets it here.
+            return await npgsqlConnection.ColumnAsync_GeometrySource(commandTimeout, cancellationToken);
         }
 
         /// <summary>
