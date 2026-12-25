@@ -257,7 +257,7 @@ namespace DiGi.GIS.PostgreSQL.Energy.Classes
                                 try
                                 {
                                     (BuildingModel buildingModel, Building2D building2D, HeatDemandInput heatDemandInput, List<BuildingModel?> neighbours, BuildingSolarRadiationResult? buildingSolarRadiationResult, EPWFile ePWFile) = jobs[i];
-                                    outcomes[i] = (buildingModel.BuildingHeatDemandResult(building2D, buildingModel.BuildingInformation, heatDemandInput, neighbours, buildingSolarRadiationResult, ePWFile, heatDemandContext), null);
+                                    outcomes[i] = (buildingModel.BuildingHeatDemandResult(building2D, buildingModel.BuildingInformation, heatDemandInput, neighbours, buildingSolarRadiationResult, ePWFile, heatDemandContext, cancellationToken: cancellationToken), null);
                                 }
                                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                                 {
