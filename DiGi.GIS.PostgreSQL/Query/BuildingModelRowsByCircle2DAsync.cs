@@ -12,6 +12,7 @@ namespace DiGi.GIS.PostgreSQL
         /// <summary>
         /// Asynchronously reads the stored <c>building_model</c> rows of every building whose footprint bounding box lies within or intersects a circle, with the county part each one is filed under.
         /// <para>The buildings are found in <c>building_2d</c> (Main database) and their models read from <c>building_model</c> (Storage database), one statement per county part the circle reaches - no join across the two databases (<c>Coding - PostgreSQL.md</c> §6). A row carries the object as it is stored, which is what a content hash is computed from (<see cref="BuildingModelContentHash"/>).</para>
+        /// <para>One row for each building: a model imported again under a new id leaves the row before it, and only the newest is the building as it is now. Both would double its faces, and change the input hash of everything it shades (DiGi.Node#23).</para>
         /// <para>A building without a stored model is simply absent; a county part whose read fails throws, because a partial set of neighbours would understate the shading.</para>
         /// </summary>
         /// <param name="building2DPostgreSQLConverter">The converter that finds the buildings in <c>building_2d</c>.</param>
@@ -47,9 +48,11 @@ namespace DiGi.GIS.PostgreSQL
                     continue;
                 }
 
+                // The read gives the newest row of a reference first.
+                HashSet<string> references_Added = [];
                 foreach (BuildingModel? buildingModel in buildingModels)
                 {
-                    if (buildingModel is not null)
+                    if (buildingModel is not null && (buildingModel.Reference is not string reference || references_Added.Add(reference)))
                     {
                         result.Add((grouping.Key, buildingModel));
                     }

@@ -3549,6 +3549,8 @@ Asynchronously reads the stored `building_model` rows of every building whose fo
 
 The buildings are found in `building_2d` (Main database) and their models read from `building_model` (Storage database), one statement per county part the circle reaches - no join across the two databases (`Coding - PostgreSQL.md` §6). A row carries the object as it is stored, which is what a content hash is computed from ([BuildingModelContentHash\(this JsonObject\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Query.BuildingModelContentHash(thisSystem.Text.Json.Nodes.JsonObject) 'DiGi\.GIS\.PostgreSQL\.Query\.BuildingModelContentHash\(this System\.Text\.Json\.Nodes\.JsonObject\)')).
 
+One row for each building: a model imported again under a new id leaves the row before it, and only the newest is the building as it is now. Both would double its faces, and change the input hash of everything it shades (DiGi.Node#23).
+
 A building without a stored model is simply absent; a county part whose read fails throws, because a partial set of neighbours would understate the shading.
 
 ```csharp
@@ -3603,6 +3605,8 @@ A task that represents the asynchronous operation\. The task result contains eac
 Asynchronously reads the building models of every building whose footprint bounding box lies within or intersects a circle, with the county part each one is filed under\.
 
 The same selection as the Web API's `gis/buildingmodel/itemsbycircle`, which the solar radiation solve of the 3D viewers takes its neighbours from: the buildings are found in `building_2d` (Main database) and their models read from `building_model` (Storage database), one statement per county part the circle reaches - no join across the two databases (`Coding - PostgreSQL.md` §6). Unlike that route, the models keep the bare `building_2d` reference in `BuildingModelParameter.Reference`, the key stored solar radiation and `building_data` are held under.
+
+One model for each building, the newest, as [BuildingModelRowsByCircle2DAsync\(this Building2DPostgreSQLConverter, BuildingModelPostgreSQLConverter, Circle2D, double, int, CancellationToken\)](DiGi.GIS.PostgreSQL.md#DiGi.GIS.PostgreSQL.Query.BuildingModelRowsByCircle2DAsync(thisDiGi.GIS.PostgreSQL.Classes.Building2DPostgreSQLConverter,DiGi.GIS.PostgreSQL.Classes.BuildingModelPostgreSQLConverter,DiGi.Geometry.Planar.Classes.Circle2D,double,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Query\.BuildingModelRowsByCircle2DAsync\(this DiGi\.GIS\.PostgreSQL\.Classes\.Building2DPostgreSQLConverter, DiGi\.GIS\.PostgreSQL\.Classes\.BuildingModelPostgreSQLConverter, DiGi\.Geometry\.Planar\.Classes\.Circle2D, double, int, System\.Threading\.CancellationToken\)') reads them.
 
 A building without a stored model is simply absent; a county part whose read fails throws, because a partial set of neighbours would understate the shading.
 

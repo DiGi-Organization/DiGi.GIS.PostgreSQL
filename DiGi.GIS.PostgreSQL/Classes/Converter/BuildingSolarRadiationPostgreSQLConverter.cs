@@ -660,6 +660,78 @@ namespace DiGi.GIS.PostgreSQL.Classes
         }
 
         /// <summary>
+        /// Asynchronously reads the input hashes of the results stored in the given county part, for the given radii and solver version.
+        /// <para>A reference and radius can hold several results, such as after its building model was imported again, so each entry is a list. A null in it is a result stored without a hash, and so is every result of a table that has no <c>input_hash</c> column yet.</para>
+        /// </summary>
+        /// <param name="npgsqlConnection">The <see cref="NpgsqlConnection"/> used to connect to the database.</param>
+        /// <param name="countyId">The county part to scope the read.</param>
+        /// <param name="radii">The neighbour radii, in m, exactly as stored.</param>
+        /// <param name="solverVersion">The solver version.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result holds the hashes by reference and radius, with no entry for what has no result; empty when the table is missing; null when the connection or the radii are null.</returns>
+        public static async Task<Dictionary<(string Reference, double Radius), List<string?>>?> GetInputHashesAsync(NpgsqlConnection? npgsqlConnection, int countyId, IEnumerable<double>? radii, int solverVersion, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            if (npgsqlConnection is null || radii is null)
+            {
+                return null;
+            }
+
+            double[] radii_Array = [.. radii];
+            Dictionary<(string Reference, double Radius), List<string?>> result = [];
+
+            async Task ReadAsync(string inputHashExpression)
+            {
+                string commandText = $@"
+                    SELECT reference, radius, {inputHashExpression}
+                    FROM {TableName}
+                    WHERE county_id = @county_id
+                      AND solver_version = @solver_version
+                      AND radius = ANY(@radii)
+                      AND reference IS NOT NULL
+                      AND reference <> ''";
+
+                await using NpgsqlCommand npgsqlCommand = new(commandText, npgsqlConnection);
+                npgsqlCommand.CommandTimeout = commandTimeout;
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("county_id", NpgsqlDbType.Integer) { Value = countyId });
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("solver_version", NpgsqlDbType.Integer) { Value = solverVersion });
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("radii", NpgsqlDbType.Array | NpgsqlDbType.Double) { Value = radii_Array });
+
+                await using NpgsqlDataReader npgsqlDataReader = await npgsqlCommand.ExecuteReaderAsync(cancellationToken);
+                while (await npgsqlDataReader.ReadAsync(cancellationToken))
+                {
+                    (string Reference, double Radius) key = (npgsqlDataReader.GetString(0), npgsqlDataReader.GetDouble(1));
+                    if (!result.TryGetValue(key, out List<string?>? inputHashes))
+                    {
+                        result[key] = inputHashes = [];
+                    }
+
+                    inputHashes.Add(npgsqlDataReader.IsDBNull(2) ? null : npgsqlDataReader.GetString(2));
+                }
+            }
+
+            try
+            {
+                try
+                {
+                    await ReadAsync("input_hash");
+                }
+                catch (PostgresException postgresException) when (postgresException.SqlState == PostgresErrorCodes.UndefinedColumn)
+                {
+                    // A table no write has touched since the column came in: nothing of it can be compared.
+                    result.Clear();
+                    await ReadAsync("NULL::text");
+                }
+            }
+            catch (PostgresException postgresException) when (postgresException.SqlState == PostgresErrorCodes.UndefinedTable)
+            {
+                return [];
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// Asynchronously reads the latest stored solar radiation of each of the given references in the given county part.
         /// <para>For a reference with several stored results (several solver versions), the one with the highest solver version wins, a tie broken by the newest creation time. The read is scoped to <paramref name="countyId"/>: a reference the county does not hold is simply absent from the result, not answered out of some other county. The shading factors are read only with <paramref name="includeShadingFactors"/> - the summary never needs them, the monthly heat demand does (DiGi.GIS.PostgreSQL#143) - and a row whose packed factors do not unpack to one entry per surface is then left out, as <c>GetAsync</c> leaves it.</para>
         /// <para>With <paramref name="radius"/> the read is limited to the results stored for that neighbour radius - one variant, such as the isolated building (radius 0). Without it every radius competes, so once a building carries several variants the one written last wins, building by building (DiGi.GIS.PostgreSQL#107).</para>
@@ -786,6 +858,27 @@ namespace DiGi.GIS.PostgreSQL.Classes
 
             await npgsqlConnection.OpenAsync(cancellationToken);
             return await GetReferencesAsync(npgsqlConnection, countyId, commandTimeout, radius, solverVersion, cancellationToken);
+        }
+
+        /// <summary>
+        /// Asynchronously reads the input hashes of the results stored in the given county part, automatically managing the connection.
+        /// </summary>
+        /// <param name="countyId">The county part to scope the read.</param>
+        /// <param name="radii">The neighbour radii, in m, exactly as stored.</param>
+        /// <param name="solverVersion">The solver version.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result holds the hashes by reference and radius; empty when the table is missing; null when the connection or the radii are null.</returns>
+        public async Task<Dictionary<(string Reference, double Radius), List<string?>>?> GetInputHashesAsync(int countyId, IEnumerable<double>? radii, int solverVersion, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+            return await GetInputHashesAsync(npgsqlConnection, countyId, radii, solverVersion, commandTimeout, cancellationToken);
         }
 
         /// <summary>

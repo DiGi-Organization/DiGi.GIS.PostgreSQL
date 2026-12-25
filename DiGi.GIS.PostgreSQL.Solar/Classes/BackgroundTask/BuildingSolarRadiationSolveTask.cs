@@ -531,7 +531,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                         double y_Centre = circle2Ds.Average(x => x.Center!.Y);
                         double radius_Batch = circle2Ds.Max(x => Math.Sqrt(Math.Pow(x.Center!.X - x_Centre, 2) + Math.Pow(x.Center!.Y - y_Centre, 2)) + x.Radius);
 
-                        List<DiGi.Analytical.Building.Classes.BuildingModel?>? neighbours_Batch = await ReadNeighbourBuildingModelsAsync(new Circle2D(new Point2D(x_Centre, y_Centre), radius_Batch), commandTimeout, cancellationToken);
+                        List<DiGi.Analytical.Building.Classes.BuildingModel?>? neighbours_Batch = await ReadNeighbourBuildingModelsAsync(new Circle2D(new Point2D(x_Centre, y_Centre), radius_Batch + Constants.Distance.NeighbourReadMargin), commandTimeout, cancellationToken);
                         if (neighbours_Batch is null)
                         {
                             throw new InvalidOperationException("the neighbours could not be read");

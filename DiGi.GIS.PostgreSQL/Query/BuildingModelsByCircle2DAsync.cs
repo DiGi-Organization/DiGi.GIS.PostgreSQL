@@ -11,6 +11,7 @@ namespace DiGi.GIS.PostgreSQL
         /// <summary>
         /// Asynchronously reads the building models of every building whose footprint bounding box lies within or intersects a circle, with the county part each one is filed under.
         /// <para>The same selection as the Web API's <c>gis/buildingmodel/itemsbycircle</c>, which the solar radiation solve of the 3D viewers takes its neighbours from: the buildings are found in <c>building_2d</c> (Main database) and their models read from <c>building_model</c> (Storage database), one statement per county part the circle reaches - no join across the two databases (<c>Coding - PostgreSQL.md</c> §6). Unlike that route, the models keep the bare <c>building_2d</c> reference in <c>BuildingModelParameter.Reference</c>, the key stored solar radiation and <c>building_data</c> are held under.</para>
+        /// <para>One model for each building, the newest, as <see cref="BuildingModelRowsByCircle2DAsync"/> reads them.</para>
         /// <para>A building without a stored model is simply absent; a county part whose read fails throws, because a partial set of neighbours would understate the shading.</para>
         /// </summary>
         /// <param name="building2DPostgreSQLConverter">The converter that finds the buildings in <c>building_2d</c>.</param>
