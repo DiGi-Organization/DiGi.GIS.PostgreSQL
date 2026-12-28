@@ -219,6 +219,135 @@ namespace DiGi.GIS.PostgreSQL.Classes
         }
 
         /// <summary>
+        /// Asynchronously reads the id and location of every EPW file whose licence allows passing it on (<see cref="EPW.Query.IsRedistributable(Location?)"/>), without the files themselves.
+        /// <para>The stations a public route may name. <see cref="GetEPWFileLocationsAsync(NpgsqlConnection?, int, CancellationToken)"/> lists every station, for calculations made on the server.</para>
+        /// </summary>
+        /// <param name="npgsqlConnection">The <see cref="NpgsqlConnection"/> used to connect to the database.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The cancellation token to monitor for cancellation requests.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the id and the EPSG:2180 location of each such row, ordered by id, or null when the connection is null.</returns>
+        public static async Task<List<(int Id, double X, double Y)>?> GetRedistributableEPWFileLocationsAsync(NpgsqlConnection? npgsqlConnection, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            string commandText = $@"
+                SELECT id, x, y, object->'Location'
+                FROM {TableName}
+                ORDER BY id ASC;";
+
+            await using NpgsqlCommand npgsqlCommand = new(commandText, npgsqlConnection);
+            npgsqlCommand.CommandTimeout = commandTimeout;
+
+            List<(int Id, double X, double Y)> result = [];
+            await using NpgsqlDataReader npgsqlDataReader = await npgsqlCommand.ExecuteReaderAsync(cancellationToken);
+            while (await npgsqlDataReader.ReadAsync(cancellationToken))
+            {
+                if (npgsqlDataReader.IsDBNull(1) || npgsqlDataReader.IsDBNull(2) || npgsqlDataReader.IsDBNull(3))
+                {
+                    continue;
+                }
+
+                if (JsonNode.Parse(npgsqlDataReader.GetString(3)) is not JsonObject jsonObject || !new Location(jsonObject).IsRedistributable())
+                {
+                    continue;
+                }
+
+                result.Add((npgsqlDataReader.GetInt32(0), npgsqlDataReader.GetDouble(1), npgsqlDataReader.GetDouble(2)));
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Asynchronously retrieves the closest EPW file to the given coordinate (x, y) whose licence allows passing it on (<see cref="EPW.Query.IsRedistributable(EPWFile?)"/>), together with the id of its <c>epw_file</c> row.
+        /// <para>The stations are tried from the nearest on, one file at a time, so a location whose nearest file may be passed on costs one file read.</para>
+        /// </summary>
+        /// <param name="npgsqlConnection">The <see cref="NpgsqlConnection"/> used to connect to the database.</param>
+        /// <param name="x">The X coordinate (EPSG:2180 easting, in metres).</param>
+        /// <param name="y">The Y coordinate (EPSG:2180 northing, in metres).</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of each command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The cancellation token to monitor for cancellation requests.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the id of the row and its <see cref="EPWFile"/>, or null when the connection is null or no stored file may be passed on.</returns>
+        public static async Task<(int Id, EPWFile EPWFile)?> GetRedistributableEPWFileWithIdAsync(NpgsqlConnection? npgsqlConnection, double x, double y, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            string commandText = $@"
+                SELECT id
+                FROM {TableName}
+                ORDER BY point(x, y) <-> point(@x, @y), id ASC;";
+
+            List<int> ids = [];
+            await using (NpgsqlCommand npgsqlCommand = new(commandText, npgsqlConnection))
+            {
+                npgsqlCommand.CommandTimeout = commandTimeout;
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("x", NpgsqlDbType.Double) { Value = x });
+                npgsqlCommand.Parameters.Add(new NpgsqlParameter("y", NpgsqlDbType.Double) { Value = y });
+
+                await using NpgsqlDataReader npgsqlDataReader = await npgsqlCommand.ExecuteReaderAsync(cancellationToken);
+                while (await npgsqlDataReader.ReadAsync(cancellationToken))
+                {
+                    ids.Add(npgsqlDataReader.GetInt32(0));
+                }
+            }
+
+            foreach (int id in ids)
+            {
+                EPWFile? ePWFile = await GetEPWFileByIdAsync(npgsqlConnection, id, commandTimeout, cancellationToken);
+                if (ePWFile is not null && ePWFile.IsRedistributable())
+                {
+                    return (id, ePWFile);
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Asynchronously reads the id and location of every EPW file whose licence allows passing it on, without the files themselves, automatically managing the connection.
+        /// </summary>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The cancellation token to monitor for cancellation requests.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the id and the EPSG:2180 location of each such row, ordered by id, or null when no connection could be made.</returns>
+        public async Task<List<(int Id, double X, double Y)>?> GetRedistributableEPWFileLocationsAsync(int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+            return await GetRedistributableEPWFileLocationsAsync(npgsqlConnection, commandTimeout, cancellationToken);
+        }
+
+        /// <summary>
+        /// Asynchronously retrieves the closest EPW file to the given coordinate (x, y) whose licence allows passing it on, together with the id of its <c>epw_file</c> row, automatically managing the connection.
+        /// </summary>
+        /// <param name="x">The X coordinate (EPSG:2180 easting, in metres).</param>
+        /// <param name="y">The Y coordinate (EPSG:2180 northing, in metres).</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of each command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The cancellation token to monitor for cancellation requests.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the id of the row and its <see cref="EPWFile"/>, or null when no connection could be made or no stored file may be passed on.</returns>
+        public async Task<(int Id, EPWFile EPWFile)?> GetRedistributableEPWFileWithIdAsync(double x, double y, int commandTimeout = 30, CancellationToken cancellationToken = default)
+        {
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return null;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+            return await GetRedistributableEPWFileWithIdAsync(npgsqlConnection, x, y, commandTimeout, cancellationToken);
+        }
+
+        /// <summary>
         /// Asynchronously reads the id and location of every EPW file, without the files themselves, automatically managing the connection.
         /// </summary>
         /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>

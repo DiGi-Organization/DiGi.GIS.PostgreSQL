@@ -18804,6 +18804,154 @@ The cancellation token to monitor for cancellation requests\.
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[DiGi\.EPW\.Classes\.EPWFile](https://learn.microsoft.com/en-us/dotnet/api/digi.epw.classes.epwfile 'DiGi\.EPW\.Classes\.EPWFile')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 A task that represents the asynchronous operation\. The task result contains the id of the closest row and its [DiGi\.EPW\.Classes\.EPWFile](https://learn.microsoft.com/en-us/dotnet/api/digi.epw.classes.epwfile 'DiGi\.EPW\.Classes\.EPWFile'), or null if not found\.
 
+<a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetRedistributableEPWFileLocationsAsync(int,System.Threading.CancellationToken)'></a>
+
+## EPWFilePostgreSQLConverter\.GetRedistributableEPWFileLocationsAsync\(int, CancellationToken\) Method
+
+Asynchronously reads the id and location of every EPW file whose licence allows passing it on, without the files themselves, automatically managing the connection\.
+
+```csharp
+public System.Threading.Tasks.Task<System.Collections.Generic.List<(int Id,double X,double Y)>?> GetRedistributableEPWFileLocationsAsync(int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetRedistributableEPWFileLocationsAsync(int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetRedistributableEPWFileLocationsAsync(int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token to monitor for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. The task result contains the id and the EPSG:2180 location of each such row, ordered by id, or null when no connection could be made\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetRedistributableEPWFileLocationsAsync(Npgsql.NpgsqlConnection,int,System.Threading.CancellationToken)'></a>
+
+## EPWFilePostgreSQLConverter\.GetRedistributableEPWFileLocationsAsync\(NpgsqlConnection, int, CancellationToken\) Method
+
+Asynchronously reads the id and location of every EPW file whose licence allows passing it on \([DiGi\.EPW\.Query\.IsRedistributable\(DiGi\.EPW\.Classes\.Location\)](https://learn.microsoft.com/en-us/dotnet/api/digi.epw.query.isredistributable#digi-epw-query-isredistributable(digi-epw-classes-location) 'DiGi\.EPW\.Query\.IsRedistributable\(DiGi\.EPW\.Classes\.Location\)')\), without the files themselves\.
+
+The stations a public route may name. [GetEPWFileLocationsAsync\(NpgsqlConnection, int, CancellationToken\)](DiGi.GIS.PostgreSQL.Classes.md#DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetEPWFileLocationsAsync(Npgsql.NpgsqlConnection,int,System.Threading.CancellationToken) 'DiGi\.GIS\.PostgreSQL\.Classes\.EPWFilePostgreSQLConverter\.GetEPWFileLocationsAsync\(Npgsql\.NpgsqlConnection, int, System\.Threading\.CancellationToken\)') lists every station, for calculations made on the server.
+
+```csharp
+public static System.Threading.Tasks.Task<System.Collections.Generic.List<(int Id,double X,double Y)>?> GetRedistributableEPWFileLocationsAsync(Npgsql.NpgsqlConnection? npgsqlConnection, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetRedistributableEPWFileLocationsAsync(Npgsql.NpgsqlConnection,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection') used to connect to the database\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetRedistributableEPWFileLocationsAsync(Npgsql.NpgsqlConnection,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of the command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetRedistributableEPWFileLocationsAsync(Npgsql.NpgsqlConnection,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token to monitor for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. The task result contains the id and the EPSG:2180 location of each such row, ordered by id, or null when the connection is null\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetRedistributableEPWFileWithIdAsync(double,double,int,System.Threading.CancellationToken)'></a>
+
+## EPWFilePostgreSQLConverter\.GetRedistributableEPWFileWithIdAsync\(double, double, int, CancellationToken\) Method
+
+Asynchronously retrieves the closest EPW file to the given coordinate \(x, y\) whose licence allows passing it on, together with the id of its `epw_file` row, automatically managing the connection\.
+
+```csharp
+public System.Threading.Tasks.Task<System.Nullable<(int Id,DiGi.EPW.Classes.EPWFile EPWFile)>> GetRedistributableEPWFileWithIdAsync(double x, double y, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetRedistributableEPWFileWithIdAsync(double,double,int,System.Threading.CancellationToken).x'></a>
+
+`x` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The X coordinate \(EPSG:2180 easting, in metres\)\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetRedistributableEPWFileWithIdAsync(double,double,int,System.Threading.CancellationToken).y'></a>
+
+`y` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The Y coordinate \(EPSG:2180 northing, in metres\)\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetRedistributableEPWFileWithIdAsync(double,double,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetRedistributableEPWFileWithIdAsync(double,double,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token to monitor for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[DiGi\.EPW\.Classes\.EPWFile](https://learn.microsoft.com/en-us/dotnet/api/digi.epw.classes.epwfile 'DiGi\.EPW\.Classes\.EPWFile')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. The task result contains the id of the row and its [DiGi\.EPW\.Classes\.EPWFile](https://learn.microsoft.com/en-us/dotnet/api/digi.epw.classes.epwfile 'DiGi\.EPW\.Classes\.EPWFile'), or null when no connection could be made or no stored file may be passed on\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetRedistributableEPWFileWithIdAsync(Npgsql.NpgsqlConnection,double,double,int,System.Threading.CancellationToken)'></a>
+
+## EPWFilePostgreSQLConverter\.GetRedistributableEPWFileWithIdAsync\(NpgsqlConnection, double, double, int, CancellationToken\) Method
+
+Asynchronously retrieves the closest EPW file to the given coordinate \(x, y\) whose licence allows passing it on \([DiGi\.EPW\.Query\.IsRedistributable\(DiGi\.EPW\.Classes\.EPWFile\)](https://learn.microsoft.com/en-us/dotnet/api/digi.epw.query.isredistributable#digi-epw-query-isredistributable(digi-epw-classes-epwfile) 'DiGi\.EPW\.Query\.IsRedistributable\(DiGi\.EPW\.Classes\.EPWFile\)')\), together with the id of its `epw_file` row\.
+
+The stations are tried from the nearest on, one file at a time, so a location whose nearest file may be passed on costs one file read.
+
+```csharp
+public static System.Threading.Tasks.Task<System.Nullable<(int Id,DiGi.EPW.Classes.EPWFile EPWFile)>> GetRedistributableEPWFileWithIdAsync(Npgsql.NpgsqlConnection? npgsqlConnection, double x, double y, int commandTimeout=30, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetRedistributableEPWFileWithIdAsync(Npgsql.NpgsqlConnection,double,double,int,System.Threading.CancellationToken).npgsqlConnection'></a>
+
+`npgsqlConnection` [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection')
+
+The [Npgsql\.NpgsqlConnection](https://learn.microsoft.com/en-us/dotnet/api/npgsql.npgsqlconnection 'Npgsql\.NpgsqlConnection') used to connect to the database\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetRedistributableEPWFileWithIdAsync(Npgsql.NpgsqlConnection,double,double,int,System.Threading.CancellationToken).x'></a>
+
+`x` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The X coordinate \(EPSG:2180 easting, in metres\)\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetRedistributableEPWFileWithIdAsync(Npgsql.NpgsqlConnection,double,double,int,System.Threading.CancellationToken).y'></a>
+
+`y` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The Y coordinate \(EPSG:2180 northing, in metres\)\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetRedistributableEPWFileWithIdAsync(Npgsql.NpgsqlConnection,double,double,int,System.Threading.CancellationToken).commandTimeout'></a>
+
+`commandTimeout` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The timeout in seconds for the execution of each command\. A value of 0 disables the timeout\.
+
+<a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.GetRedistributableEPWFileWithIdAsync(Npgsql.NpgsqlConnection,double,double,int,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The cancellation token to monitor for cancellation requests\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')[,](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[DiGi\.EPW\.Classes\.EPWFile](https://learn.microsoft.com/en-us/dotnet/api/digi.epw.classes.epwfile 'DiGi\.EPW\.Classes\.EPWFile')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple 'System\.ValueTuple')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A task that represents the asynchronous operation\. The task result contains the id of the row and its [DiGi\.EPW\.Classes\.EPWFile](https://learn.microsoft.com/en-us/dotnet/api/digi.epw.classes.epwfile 'DiGi\.EPW\.Classes\.EPWFile'), or null when the connection is null or no stored file may be passed on\.
+
 <a name='DiGi.GIS.PostgreSQL.Classes.EPWFilePostgreSQLConverter.InsertAsync(Npgsql.NpgsqlConnection,System.Collections.Generic.IEnumerable_DiGi.EPW.Classes.EPWFile_,int,System.Threading.CancellationToken)'></a>
 
 ## EPWFilePostgreSQLConverter\.InsertAsync\(NpgsqlConnection, IEnumerable\<EPWFile\>, int, CancellationToken\) Method
