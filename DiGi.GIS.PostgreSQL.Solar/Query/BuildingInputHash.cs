@@ -1,3 +1,4 @@
+using DiGi.GIS.PostgreSQL.Solar.Compute;
 using DiGi.Solar.Classes;
 using System;
 using System.Collections.Generic;
@@ -10,7 +11,7 @@ namespace DiGi.GIS.PostgreSQL.Solar
     {
         /// <summary>
         /// Computes the hash of everything a solar radiation result of one building and radius is solved from (DiGi.GIS.PostgreSQL#186).
-        /// <para>Hashed: the content of the building, the contents of the neighbours <see cref="SolarNeighbourBuildingModels"/> chooses, in any order, the content of the weather file, the radius as it is solved and stored, the solver version, and the angle tolerance, distance tolerance and solver type the solve runs with. Two results with the same hash were solved from the same input.</para>
+        /// <para>Hashed: the content of the building, the contents of the neighbours <see cref="Compute.Query.SolarNeighbourBuildingModels"/> chooses, in any order, the content of the weather file, the radius as it is solved and stored, the solver version, and the angle tolerance, distance tolerance and solver type the solve runs with. Two results with the same hash were solved from the same input.</para>
         /// <para>A content hash is that of the object as it is stored (<c>BuildingModelContentHash</c> for a model, <c>CanonicalContentHash</c> of <c>EPWFile.ToJsonObject()</c> for the weather file). Null means the input is not fully known, never that it is empty.</para>
         /// </summary>
         /// <param name="buildingModel">The receiving building model.</param>

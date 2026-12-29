@@ -1,5 +1,5 @@
 using DiGi.Core.Classes;
-using DiGi.GIS.PostgreSQL.Interfaces;
+using DiGi.GIS.PostgreSQL.Solar.Interfaces;
 using System.Collections.Generic;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -10,7 +10,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
     /// Represents the input of one solar radiation solve: the receiving buildings of a county part and every building model that can cast shade on them (DiGi.GIS.PostgreSQL#185).
     /// <para>The context must hold every model any receiver can see at the largest radius solved, the receivers included, as <c>gis/buildingmodel/itemsbycircle</c> returns them: a neighbour is chosen only from the context, and a receiver is left out of its own surroundings by its <c>Guid</c>.</para>
     /// </summary>
-    public class BuildingSolarRadiationTile : SerializableObject, IGISPostgreSQLSerializableObject
+    public class BuildingSolarRadiationTile : SerializableObject, IGISPostgreSQLSolarSerializableObject
     {
         [JsonInclude, JsonPropertyName(nameof(BuildingModels_Context))]
         private readonly List<DiGi.Analytical.Building.Classes.BuildingModel>? buildingModels_Context;

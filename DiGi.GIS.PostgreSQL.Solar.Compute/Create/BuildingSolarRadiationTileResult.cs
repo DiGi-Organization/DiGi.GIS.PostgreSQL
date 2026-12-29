@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
 
-namespace DiGi.GIS.PostgreSQL.Solar
+namespace DiGi.GIS.PostgreSQL.Solar.Compute
 {
     public static partial class Create
     {

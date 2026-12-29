@@ -4,7 +4,7 @@ using DiGi.GIS.Analytical.Solar;
 using DiGi.GIS.PostgreSQL.Solar.Enums;
 using System.Collections.Generic;
 
-namespace DiGi.GIS.PostgreSQL.Solar
+namespace DiGi.GIS.PostgreSQL.Solar.Compute
 {
     public static partial class Modify
     {

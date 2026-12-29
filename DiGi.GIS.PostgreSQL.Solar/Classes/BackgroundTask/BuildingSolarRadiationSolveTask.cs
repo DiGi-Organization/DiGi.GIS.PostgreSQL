@@ -1,5 +1,6 @@
 using DiGi.Core.Classes;
 using DiGi.EPW.Classes;
+using DiGi.GIS.PostgreSQL.Solar.Compute;
 using DiGi.Geometry.Planar.Classes;
 using DiGi.Geometry.Spatial.Classes;
 using DiGi.GIS.Analytical.Solar;
@@ -18,12 +19,12 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
 {
     /// <summary>
     /// Represents a background task that solves the annual solar radiation of every building of a county part for one or more neighbour radii and stores it, whatever the inputs are read from and the results written to (DiGi.GIS.PostgreSQL#136, DiGi.GIS.PostgreSQL.UI#48).
-    /// <para>Each batch is solved through <see cref="Create.BuildingSolarRadiationTileResult(BuildingSolarRadiationTile?, IReadOnlyDictionary{int, EPWFile?}?, BuildingSolarRadiationSolveOptions?, Action{BuildingSolarRadiationSolveOutcome}?, IProgress{long}?, CancellationToken)"/>, the entry the solver node calls too (DiGi.GIS.PostgreSQL#185).</para>
+    /// <para>Each batch is solved through <see cref="Compute.Create.BuildingSolarRadiationTileResult(BuildingSolarRadiationTile?, IReadOnlyDictionary{int, EPWFile?}?, BuildingSolarRadiationSolveOptions?, Action{BuildingSolarRadiationSolveOutcome}?, IProgress{long}?, CancellationToken)"/>, the entry the solver node calls too (DiGi.GIS.PostgreSQL#185).</para>
     /// <para>Each result is written with the hash of the input it was solved from (<see cref="Query.BuildingInputHash"/>) when the transport states the content hash of the models it reads (<see cref="BuildingModelContentHash"/>); otherwise without one (DiGi.GIS.PostgreSQL#186).</para>
     /// <para>Every read and the write is a protected hook: <see cref="PostgreSQLBuildingSolarRadiationSolveTask"/> implements them with the storage database converters, a client implements them with the GIS Web API. The walk, the skip of stored results, the tiling, the batching and read-ahead, the parallel solve, the counting and the logging are this class's alone, so a result and every count do not depend on the transport.</para>
     /// <para>Each building is solved exactly as the viewer solves it (DiGi.GIS.WebAPI.UI <c>SolarController</c>): the same building model detail level, the same neighbour circle (<c>DiGi.GIS.Analytical.Solar.Query.SolarNeighbourCircle</c>), the same nearest EPW station, the same solver options and solver version, and the same stored form - so a result does not depend on which of the two produced it. Radius 0 solves the building alone (<c>SolarRadiusIsolated</c>): it still shades and blocks the view of its own surfaces, but no neighbour does.</para>
     /// <para>A county part is solved in square tiles of <see cref="PostgreSQLBuildingSolarRadiationSolveOptions.TileSize"/>, by the centroid of each building, at most <see cref="PostgreSQLBuildingSolarRadiationSolveOptions.BatchSize"/> buildings at a time: one read of the batch's models, one read of every neighbour any of them can see at the largest radius, and one write of the batch's results. The neighbours of each building and radius are then picked in memory, as <c>gis/buildingmodel/itemsbycircle</c> picks them - every model whose bounding box lies within or intersects the building's circle.</para>
-    /// <para>The jobs of a batch - one per building and pending radius - are solved several at a time (<see cref="PostgreSQLBuildingSolarRadiationSolveOptions.MaxDegreeOfParallelism"/>, <see cref="Query.BuildingSolarRadiationSolveOutcomes"/>), and the next batch is read while they run; the results are still written one batch at a time, in order, and counted in job order, so the counts, failure samples and stored results are those of a sequential run (DiGi.GIS.PostgreSQL#139). Each batch logs the time spent waiting for its read, solving and writing, its neighbour and caster triangle counts, and the process memory - working set, managed heap after the last collection and after the last full collection, fragmentation, committed memory, GC pause share, full collection count and thread count - so a slow batch can be told apart as heavy geometry or a grown process; a batch after which the machine's memory load reaches the garbage collector's high load threshold is also logged as a warning and counted (<see cref="HighMemoryLoadBatchCount"/>), and each part line names the GC mode (DiGi.GIS.PostgreSQL#167). A cancellation waits for the solves in flight.</para>
+    /// <para>The jobs of a batch - one per building and pending radius - are solved several at a time (<see cref="PostgreSQLBuildingSolarRadiationSolveOptions.MaxDegreeOfParallelism"/>, <see cref="Compute.Query.BuildingSolarRadiationSolveOutcomes"/>), and the next batch is read while they run; the results are still written one batch at a time, in order, and counted in job order, so the counts, failure samples and stored results are those of a sequential run (DiGi.GIS.PostgreSQL#139). Each batch logs the time spent waiting for its read, solving and writing, its neighbour and caster triangle counts, and the process memory - working set, managed heap after the last collection and after the last full collection, fragmentation, committed memory, GC pause share, full collection count and thread count - so a slow batch can be told apart as heavy geometry or a grown process; a batch after which the machine's memory load reaches the garbage collector's high load threshold is also logged as a warning and counted (<see cref="HighMemoryLoadBatchCount"/>), and each part line names the GC mode (DiGi.GIS.PostgreSQL#167). A cancellation waits for the solves in flight.</para>
     /// <para><see cref="PostgreSQLBuildingSolarRadiationSolveOptions.BuildingCountMax"/> cuts the walk of each part after its first buildings in that order (<see cref="Query.SolarSolveTiles"/>), for a pilot that still logs its part and run summaries (DiGi.GIS.PostgreSQL#138).</para>
     /// <para>A building that cannot be solved - no stored model, no location, no closed envelope, no weather, or above a ceiling - is counted and stepped over. A county part whose buildings, models or neighbours cannot be read, or whose results cannot be written, is failed and logged with the exception, and the run keeps going over the other parts; a run with a failed part reports itself as not succeeded.</para>
     /// </summary>
@@ -42,7 +43,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
         public long FailedCountyCount { get; private set; }
 
         /// <summary>
-        /// Gets a bounded sample of the failures of the last run, at most <see cref="Constants.Count.FailureSampleCountMax"/> descriptions; <see cref="FailedCount"/> and <see cref="FailedCountyCount"/> are the full counts.
+        /// Gets a bounded sample of the failures of the last run, at most <see cref="Compute.Constants.Count.FailureSampleCountMax"/> descriptions; <see cref="FailedCount"/> and <see cref="FailedCountyCount"/> are the full counts.
         /// </summary>
         public IReadOnlyList<string> FailureSamples => failureSamples;
 
@@ -801,7 +802,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
         // Keeps a failure description while the sample has room; the counts are kept by the callers.
         private void AddFailureSample(string text)
         {
-            if (failureSamples.Count < Constants.Count.FailureSampleCountMax)
+            if (failureSamples.Count < Compute.Constants.Count.FailureSampleCountMax)
             {
                 failureSamples.Add(text);
             }

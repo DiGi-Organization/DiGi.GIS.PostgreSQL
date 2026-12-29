@@ -22,7 +22,7 @@ namespace DiGi.GIS.PostgreSQL.Solar
         /// <param name="ePWFilePostgreSQLConverter">The weather files.</param>
         /// <param name="building2DCentroids">The centroids of the buildings to compare.</param>
         /// <param name="countyId">The id of the county part, never its code.</param>
-        /// <param name="radii">The radii as <see cref="SolarSolveRadii"/> gives them.</param>
+        /// <param name="radii">The radii as <see cref="Compute.Query.SolarSolveRadii"/> gives them.</param>
         /// <param name="receiverCountMax">The most faces a building may have to be solved. The age of a result of one with more cannot be told.</param>
         /// <param name="solverVersion">The solver version a stored result must have to count.</param>
         /// <param name="tileSize">The size of the squares the models are read by, in m. It changes how much is read at once, not the answer.</param>

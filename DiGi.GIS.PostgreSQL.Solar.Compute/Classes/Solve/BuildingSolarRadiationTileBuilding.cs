@@ -1,6 +1,6 @@
 using DiGi.Core.Classes;
 using DiGi.Core.Interfaces;
-using DiGi.GIS.PostgreSQL.Interfaces;
+using DiGi.GIS.PostgreSQL.Solar.Interfaces;
 using System.Collections.Generic;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -10,7 +10,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
     /// <summary>
     /// Represents one receiving building of a <see cref="BuildingSolarRadiationTile"/>: its model, the weather station it is solved with and the radii it needs no solve for (DiGi.GIS.PostgreSQL#185).
     /// </summary>
-    public class BuildingSolarRadiationTileBuilding : SerializableObject, IGISPostgreSQLSerializableObject
+    public class BuildingSolarRadiationTileBuilding : SerializableObject, IGISPostgreSQLSolarSerializableObject
     {
         [JsonInclude, JsonPropertyName(nameof(BuildingModel))]
         private readonly DiGi.Analytical.Building.Classes.BuildingModel? buildingModel;

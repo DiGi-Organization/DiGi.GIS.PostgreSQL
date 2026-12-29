@@ -44,7 +44,7 @@ namespace DiGi.GIS.PostgreSQL.Solar
         /// </summary>
         /// <param name="inputHashes">The input hashes of the stored results by reference and radius.</param>
         /// <param name="building2DCentroids">The centroids of the buildings of the part.</param>
-        /// <param name="radii">The radii as <see cref="SolarSolveRadii"/> gives them.</param>
+        /// <param name="radii">The radii as <see cref="Compute.Query.SolarSolveRadii"/> gives them.</param>
         /// <param name="includeUnknownAge">The answer whether results without an input hash are solved again too.</param>
         /// <returns>The radii by the reference of the building, or null when an argument is missing.</returns>
         public static Dictionary<string, List<double>>? PendingSolarRadii(this IReadOnlyDictionary<(string Reference, double Radius), List<string?>>? inputHashes, IEnumerable<Building2DCentroid?>? building2DCentroids, IReadOnlyList<double>? radii, bool includeUnknownAge)

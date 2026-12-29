@@ -1,7 +1,7 @@
 using DiGi.GIS.Analytical.Solar;
 using System.Collections.Generic;
 
-namespace DiGi.GIS.PostgreSQL.Solar
+namespace DiGi.GIS.PostgreSQL.Solar.Compute
 {
     public static partial class Query
     {

@@ -1,4 +1,4 @@
-namespace DiGi.GIS.PostgreSQL.Solar.Constants
+namespace DiGi.GIS.PostgreSQL.Solar.Compute.Constants
 {
     /// <summary>
     /// Holds the counts the solar radiation solve is bounded by.

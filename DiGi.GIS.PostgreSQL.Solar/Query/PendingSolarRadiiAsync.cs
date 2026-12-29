@@ -16,7 +16,7 @@ namespace DiGi.GIS.PostgreSQL.Solar
         /// <param name="buildingSolarRadiationPostgreSQLConverter">The stored results.</param>
         /// <param name="building2DCentroids">The centroids of the buildings of the part.</param>
         /// <param name="countyId">The id of the county part, never its code.</param>
-        /// <param name="radii">The radii as <see cref="SolarSolveRadii"/> gives them.</param>
+        /// <param name="radii">The radii as <see cref="Compute.Query.SolarSolveRadii"/> gives them.</param>
         /// <param name="solverVersion">The solver version a stored result must have to count.</param>
         /// <param name="skipExisting">The answer whether a stored result counts. When false every building needs every radius and nothing is read.</param>
         /// <param name="commandTimeout">The timeout of a command in seconds.</param>

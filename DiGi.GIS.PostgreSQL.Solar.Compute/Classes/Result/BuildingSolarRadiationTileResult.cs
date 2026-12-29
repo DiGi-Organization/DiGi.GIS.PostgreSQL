@@ -1,5 +1,5 @@
 using DiGi.Core.Classes;
-using DiGi.GIS.PostgreSQL.Interfaces;
+using DiGi.GIS.PostgreSQL.Solar.Interfaces;
 using System.Collections.Generic;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -10,7 +10,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
     /// Represents what solving a <see cref="BuildingSolarRadiationTile"/> gave: the results to store and how every building and radius ended (DiGi.GIS.PostgreSQL#185).
     /// <para>Every count but <see cref="ProcessedBuildingCount"/> is of building and radius solves, not of buildings.</para>
     /// </summary>
-    public class BuildingSolarRadiationTileResult : SerializableResult, IGISPostgreSQLSerializableObject
+    public class BuildingSolarRadiationTileResult : SerializableResult, IGISPostgreSQLSolarSerializableObject
     {
         [JsonInclude, JsonPropertyName(nameof(BuildingSolarRadiationResults))]
         private readonly List<GIS.Classes.BuildingSolarRadiationResult>? buildingSolarRadiationResults;

@@ -7,7 +7,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
 {
     /// <summary>
     /// Provides the values one solar radiation solve of a <see cref="BuildingSolarRadiationTile"/> runs with, whoever calls it (DiGi.GIS.PostgreSQL#185).
-    /// <para>The caller validates them; the solve does not check ranges. The defaults are those of <see cref="PostgreSQLBuildingSolarRadiationSolveOptions"/>.</para>
+    /// <para>The caller validates them; the solve does not check ranges. The defaults are those of <c>PostgreSQLBuildingSolarRadiationSolveOptions</c>.</para>
     /// </summary>
     public class BuildingSolarRadiationSolveOptions : SerializableOptions
     {

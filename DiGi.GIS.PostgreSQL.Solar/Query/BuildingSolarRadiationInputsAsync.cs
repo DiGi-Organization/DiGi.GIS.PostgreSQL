@@ -1,3 +1,4 @@
+using DiGi.GIS.PostgreSQL.Solar.Compute;
 using DiGi.Geometry.Planar.Classes;
 using DiGi.Geometry.Spatial.Classes;
 using DiGi.GIS.Analytical.Solar;
@@ -22,7 +23,7 @@ namespace DiGi.GIS.PostgreSQL.Solar
         /// <param name="buildingModelPostgreSQLConverter">The building models.</param>
         /// <param name="countyId">The id of the county part, never its code.</param>
         /// <param name="radii_ByReference">The references of the receiving buildings with the radii each is to be solved for.</param>
-        /// <param name="radii">All radii of the run as <see cref="SolarSolveRadii"/> gives them. What a building does not need is answered as solved.</param>
+        /// <param name="radii">All radii of the run as <see cref="Compute.Query.SolarSolveRadii"/> gives them. What a building does not need is answered as solved.</param>
         /// <param name="receiverCountMax">The most faces a building may have to be solved. One with more goes in, without neighbours, a station or a hash.</param>
         /// <param name="ePWFileLocations">The id and EPSG:2180 location of each weather station.</param>
         /// <param name="contentHashes_EPWFile">The content hash of the weather file by its id. A building whose station is not here gets no input hash.</param>

@@ -10,7 +10,7 @@ using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace DiGi.GIS.PostgreSQL.Solar
+namespace DiGi.GIS.PostgreSQL.Solar.Compute
 {
     public static partial class Query
     {
