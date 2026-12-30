@@ -207,6 +207,81 @@ public static class Query
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Query
 ### Methods
 
+<a name='DiGi.GIS.PostgreSQL.Solar.Compute.Query.IsOutOfMemory(thisSystem.Exception)'></a>
+
+## Query\.IsOutOfMemory\(this Exception\) Method
+
+Gets whether an exception was, or was caused by, a lack of memory \(DiGi\-Organization/DiGi\.Node\#59\)\.
+
+True when the exception itself is an [System\.OutOfMemoryException](https://learn.microsoft.com/en-us/dotnet/api/system.outofmemoryexception 'System\.OutOfMemoryException'), when any exception of its [System\.Exception\.InnerException](https://learn.microsoft.com/en-us/dotnet/api/system.exception.innerexception 'System\.Exception\.InnerException') chain is one, or when any exception of an [System\.AggregateException](https://learn.microsoft.com/en-us/dotnet/api/system.aggregateexception 'System\.AggregateException')'s [System\.AggregateException\.InnerExceptions](https://learn.microsoft.com/en-us/dotnet/api/system.aggregateexception.innerexceptions 'System\.AggregateException\.InnerExceptions') is one, recursively.
+
+Used to recognise which building and radius solves of a batch ran out of memory; it mirrors DiGi.Node.UI's DiGi.Node.Worker `Query.IsOutOfMemory` and never throws.
+
+```csharp
+public static bool IsOutOfMemory(this System.Exception? exception);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Compute.Query.IsOutOfMemory(thisSystem.Exception).exception'></a>
+
+`exception` [System\.Exception](https://learn.microsoft.com/en-us/dotnet/api/system.exception 'System\.Exception')
+
+The exception to test, or null\.
+
+#### Returns
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when the exception or anything that caused it is an [System\.OutOfMemoryException](https://learn.microsoft.com/en-us/dotnet/api/system.outofmemoryexception 'System\.OutOfMemoryException'); false for null and for every other exception\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Compute.Query.OutOfMemoryCount(thisSystem.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOutcome_)'></a>
+
+## Query\.OutOfMemoryCount\(this IEnumerable\<BuildingSolarRadiationSolveOutcome\>\) Method
+
+Counts how many outcomes of a batch solar radiation solve ended for lack of memory \(DiGi\-Organization/DiGi\.Node\#59\)\.
+
+An outcome is counted when [IsOutOfMemory\(this Exception\)](DiGi.GIS.PostgreSQL.Solar.Compute.md#DiGi.GIS.PostgreSQL.Solar.Compute.Query.IsOutOfMemory(thisSystem.Exception) 'DiGi\.GIS\.PostgreSQL\.Solar\.Compute\.Query\.IsOutOfMemory\(this System\.Exception\)') is true for its [Exception](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOutcome.Exception 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationSolveOutcome\.Exception'); only the failed outcomes carry an exception, so the others are never counted.
+
+Used by the tile result to tell how many of its failures were for lack of memory, so that a job whose solve still ran out of memory when solved alone can fail the job with `MemoryLimit` (DiGi-Organization/DiGi.Node#59); it never throws.
+
+```csharp
+public static long OutOfMemoryCount(this System.Collections.Generic.IEnumerable<DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOutcome>? buildingSolarRadiationSolveOutcomes);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Compute.Query.OutOfMemoryCount(thisSystem.Collections.Generic.IEnumerable_DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOutcome_).buildingSolarRadiationSolveOutcomes'></a>
+
+`buildingSolarRadiationSolveOutcomes` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[BuildingSolarRadiationSolveOutcome](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationSolveOutcome 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationSolveOutcome')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The outcomes of the batch solve to count, or null\.
+
+#### Returns
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')  
+The number of outcomes whose exception was, or was caused by, an [System\.OutOfMemoryException](https://learn.microsoft.com/en-us/dotnet/api/system.outofmemoryexception 'System\.OutOfMemoryException'); 0 for a null sequence\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Compute.Query.OutOfMemoryMessage(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult)'></a>
+
+## Query\.OutOfMemoryMessage\(this BuildingSolarRadiationTileResult\) Method
+
+Tells why a tile cannot be stored: how many building and radius solves ran out of memory even when each was solved on its own \(DiGi\-Organization/DiGi\.Node\#59\)\.
+
+The count comes from [OutOfMemoryCount](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.OutOfMemoryCount 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationTileResult\.OutOfMemoryCount'), which is 0 for a result stored before the count existed, so such a result never gives a message.
+
+The step throws the returned sentence as an [System\.OutOfMemoryException](https://learn.microsoft.com/en-us/dotnet/api/system.outofmemoryexception 'System\.OutOfMemoryException'), so the job fails with reason `MemoryLimit` (DiGi-Organization/DiGi.Node#59).
+
+```csharp
+public static string? OutOfMemoryMessage(this DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult? buildingSolarRadiationTileResult);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Compute.Query.OutOfMemoryMessage(thisDiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult).buildingSolarRadiationTileResult'></a>
+
+`buildingSolarRadiationTileResult` [BuildingSolarRadiationTileResult](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationTileResult')
+
+The result of solving a tile, or null\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+One invariant\-culture sentence naming how many building and radius solves ran out of memory even when each was solved on its own, for example '2 building and radius solves ran out of memory even when each was solved on its own'; null when the result is null or its [OutOfMemoryCount](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.OutOfMemoryCount 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationTileResult\.OutOfMemoryCount') is 0\.
+
 <a name='DiGi.GIS.PostgreSQL.Solar.Compute.Query.SolarSolveRadii(thisSystem.Collections.Generic.IEnumerable_double_)'></a>
 
 ## Query\.SolarSolveRadii\(this IEnumerable\<double\>\) Method

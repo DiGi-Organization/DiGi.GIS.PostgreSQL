@@ -27,6 +27,9 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
         [JsonInclude, JsonPropertyName(nameof(NotSolvableCount))]
         private readonly long notSolvableCount;
 
+        [JsonInclude, JsonPropertyName(nameof(OutOfMemoryCount))]
+        private readonly long outOfMemoryCount;
+
         [JsonInclude, JsonPropertyName(nameof(OverCeilingCount))]
         private readonly long overCeilingCount;
 
@@ -47,6 +50,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
         /// <param name="overCeilingCount">The number of building and radius solves stepped over because a ceiling was exceeded.</param>
         /// <param name="failedCount">The number of building and radius solves that failed or gave a result that cannot be stored.</param>
         /// <param name="failureSamples">A bounded sample of the failure descriptions.</param>
+        /// <param name="outOfMemoryCount">The number of those failures that ran out of memory even when solved on their own (DiGi-Organization/DiGi.Node#59). 0 when none, or for a result stored before the count existed.</param>
         public BuildingSolarRadiationTileResult(
             int countyId,
             IEnumerable<GIS.Classes.BuildingSolarRadiationResult?>? buildingSolarRadiationResults,
@@ -55,12 +59,14 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
             long notSolvableCount,
             long overCeilingCount,
             long failedCount,
-            IEnumerable<string>? failureSamples)
+            IEnumerable<string>? failureSamples,
+            long outOfMemoryCount = 0)
         {
             this.countyId = countyId;
             this.processedBuildingCount = processedBuildingCount;
             this.skippedExistingCount = skippedExistingCount;
             this.notSolvableCount = notSolvableCount;
+            this.outOfMemoryCount = outOfMemoryCount;
             this.overCeilingCount = overCeilingCount;
             this.failedCount = failedCount;
             this.failureSamples = failureSamples is null ? null : [.. failureSamples];
@@ -91,6 +97,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
                 processedBuildingCount = buildingSolarRadiationTileResult.processedBuildingCount;
                 skippedExistingCount = buildingSolarRadiationTileResult.skippedExistingCount;
                 notSolvableCount = buildingSolarRadiationTileResult.notSolvableCount;
+                outOfMemoryCount = buildingSolarRadiationTileResult.outOfMemoryCount;
                 overCeilingCount = buildingSolarRadiationTileResult.overCeilingCount;
                 failedCount = buildingSolarRadiationTileResult.failedCount;
                 failureSamples = buildingSolarRadiationTileResult.FailureSamples;
@@ -142,6 +149,12 @@ namespace DiGi.GIS.PostgreSQL.Solar.Classes
         /// </summary>
         [JsonIgnore]
         public long OverCeilingCount => overCeilingCount;
+
+        /// <summary>
+        /// Gets the number of those failures that ran out of memory even when solved on their own (DiGi-Organization/DiGi.Node#59), or 0 for a result stored before the count existed.
+        /// </summary>
+        [JsonIgnore]
+        public long OutOfMemoryCount => outOfMemoryCount;
 
         /// <summary>
         /// Gets the number of buildings considered, whatever happened to them.

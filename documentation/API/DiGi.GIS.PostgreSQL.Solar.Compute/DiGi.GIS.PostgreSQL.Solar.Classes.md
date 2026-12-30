@@ -850,64 +850,70 @@ public BuildingSolarRadiationTileResult(DiGi.GIS.PostgreSQL.Solar.Classes.Buildi
 
 The [BuildingSolarRadiationTileResult](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationTileResult') to copy from\.
 
-<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_)'></a>
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_,long)'></a>
 
-## BuildingSolarRadiationTileResult\(int, IEnumerable\<BuildingSolarRadiationResult\>, long, long, long, long, long, IEnumerable\<string\>\) Constructor
+## BuildingSolarRadiationTileResult\(int, IEnumerable\<BuildingSolarRadiationResult\>, long, long, long, long, long, IEnumerable\<string\>, long\) Constructor
 
 Initializes a new instance of the [BuildingSolarRadiationTileResult](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationTileResult') class\.
 
 ```csharp
-public BuildingSolarRadiationTileResult(int countyId, System.Collections.Generic.IEnumerable<DiGi.GIS.Classes.BuildingSolarRadiationResult?>? buildingSolarRadiationResults, long processedBuildingCount, long skippedExistingCount, long notSolvableCount, long overCeilingCount, long failedCount, System.Collections.Generic.IEnumerable<string>? failureSamples);
+public BuildingSolarRadiationTileResult(int countyId, System.Collections.Generic.IEnumerable<DiGi.GIS.Classes.BuildingSolarRadiationResult?>? buildingSolarRadiationResults, long processedBuildingCount, long skippedExistingCount, long notSolvableCount, long overCeilingCount, long failedCount, System.Collections.Generic.IEnumerable<string>? failureSamples, long outOfMemoryCount=0L);
 ```
 #### Parameters
 
-<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_).countyId'></a>
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_,long).countyId'></a>
 
 `countyId` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
 The id of the county part every result is filed under\.
 
-<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_).buildingSolarRadiationResults'></a>
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_,long).buildingSolarRadiationResults'></a>
 
 `buildingSolarRadiationResults` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[DiGi\.GIS\.Classes\.BuildingSolarRadiationResult](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.buildingsolarradiationresult 'DiGi\.GIS\.Classes\.BuildingSolarRadiationResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
 
 The solved results, in job order\. Each is cloned and null items are skipped\.
 
-<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_).processedBuildingCount'></a>
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_,long).processedBuildingCount'></a>
 
 `processedBuildingCount` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
 The number of buildings considered, whatever happened to them\.
 
-<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_).skippedExistingCount'></a>
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_,long).skippedExistingCount'></a>
 
 `skippedExistingCount` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
 The number of building and radius solves skipped because a result was already stored\.
 
-<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_).notSolvableCount'></a>
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_,long).notSolvableCount'></a>
 
 `notSolvableCount` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
 The number of building and radius solves stepped over because the building cannot be solved\.
 
-<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_).overCeilingCount'></a>
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_,long).overCeilingCount'></a>
 
 `overCeilingCount` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
 The number of building and radius solves stepped over because a ceiling was exceeded\.
 
-<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_).failedCount'></a>
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_,long).failedCount'></a>
 
 `failedCount` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
 
 The number of building and radius solves that failed or gave a result that cannot be stored\.
 
-<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_).failureSamples'></a>
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_,long).failureSamples'></a>
 
 `failureSamples` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
 
 A bounded sample of the failure descriptions\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(int,System.Collections.Generic.IEnumerable_DiGi.GIS.Classes.BuildingSolarRadiationResult_,long,long,long,long,long,System.Collections.Generic.IEnumerable_string_,long).outOfMemoryCount'></a>
+
+`outOfMemoryCount` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The number of those failures that ran out of memory even when solved on their own \(DiGi\-Organization/DiGi\.Node\#59\)\. 0 when none, or for a result stored before the count existed\.
 
 <a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.BuildingSolarRadiationTileResult(System.Text.Json.Nodes.JsonObject)'></a>
 
@@ -987,6 +993,19 @@ Gets the number of building and radius solves stepped over because the building 
 
 ```csharp
 public long NotSolvableCount { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationTileResult.OutOfMemoryCount'></a>
+
+## BuildingSolarRadiationTileResult\.OutOfMemoryCount Property
+
+Gets the number of those failures that ran out of memory even when solved on their own \(DiGi\-Organization/DiGi\.Node\#59\), or 0 for a result stored before the count existed\.
+
+```csharp
+public long OutOfMemoryCount { get; }
 ```
 
 #### Property Value

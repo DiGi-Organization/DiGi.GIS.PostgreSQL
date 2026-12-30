@@ -91,6 +91,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Compute
             List<string> failureSamples = [];
             long failedCount = 0;
             long notSolvableCount = 0;
+            long outOfMemoryCount = 0;
             long overCeilingCount = 0;
             long processedBuildingCount = 0;
             long skippedExistingCount = 0;
@@ -194,6 +195,9 @@ namespace DiGi.GIS.PostgreSQL.Solar.Compute
 
                 List<BuildingSolarRadiationSolveOutcome> buildingSolarRadiationSolveOutcomes = buildingSolarRadiationSolveJobs.BuildingSolarRadiationSolveOutcomes(neighbours, buildingSolarRadiationSolveOptions.CasterTriangleCountMax, buildingSolarRadiationSolveOptions.MaxDegreeOfParallelism, cancellationToken);
 
+                // The failures that were still for lack of memory after the second pass solved them alone (DiGi-Organization/DiGi.Node#59).
+                outOfMemoryCount += buildingSolarRadiationSolveOutcomes.OutOfMemoryCount();
+
                 int index = 0;
                 foreach ((string? reference, int count, bool hasWeather) in receivers)
                 {
@@ -238,7 +242,7 @@ namespace DiGi.GIS.PostgreSQL.Solar.Compute
                 progress?.Report(processedBuildingCount);
             }
 
-            return new BuildingSolarRadiationTileResult(countyId, buildingSolarRadiationResults, processedBuildingCount, skippedExistingCount, notSolvableCount, overCeilingCount, failedCount, failureSamples);
+            return new BuildingSolarRadiationTileResult(countyId, buildingSolarRadiationResults, processedBuildingCount, skippedExistingCount, notSolvableCount, overCeilingCount, failedCount, failureSamples, outOfMemoryCount);
         }
     }
 }

@@ -1,12 +1,6 @@
-using DiGi.Analytical.Building.Solar;
-using DiGi.Core.Classes;
-using DiGi.GIS.Analytical.Solar;
 using DiGi.GIS.PostgreSQL.Solar.Classes;
 using DiGi.GIS.PostgreSQL.Solar.Enums;
-using DiGi.Solar.Classes;
-using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -16,10 +10,11 @@ namespace DiGi.GIS.PostgreSQL.Solar.Compute
     {
         /// <summary>
         /// Solves the jobs of one batch of the batch solar radiation solve, several at a time, and returns one outcome per job in job order (DiGi.GIS.PostgreSQL#139).
-        /// <para>Each job is solved exactly as the viewer solves a building: the neighbours are the models whose planar bounding box lies within or intersects the building's circle at the job's radius (<see cref="SolarNeighbourBuildingModels"/>, as <c>gis/buildingmodel/itemsbycircle</c> picks them), none at radius 0; the shading model receives on the job's normals only; above <paramref name="casterTriangleCountMax"/> caster triangles the job is over the ceiling and not solved.</para>
+        /// <para>Each job is solved exactly as the viewer solves a building (<c>BuildingSolarRadiationSolveOutcome</c>): the neighbours are the models whose planar bounding box lies within or intersects the building's circle at the job's radius (<see cref="SolarNeighbourBuildingModels"/>, as <c>gis/buildingmodel/itemsbycircle</c> picks them), none at radius 0; the shading model receives on the job's normals only; above <paramref name="casterTriangleCountMax"/> caster triangles the job is over the ceiling and not solved.</para>
         /// <para>Jobs run on up to <paramref name="maxDegreeOfParallelism"/> threads. Each one builds its own shading model - a shading element clones its face - and only reads the building models, so the outcomes do not depend on the degree of parallelism: 1 is the sequential solve.</para>
         /// <para>The solver also parallelises inside each solve, over the receivers. The jobs and those loops share one scheduler that runs at most <paramref name="maxDegreeOfParallelism"/> work items at once: a solve's loop runs on its own job's thread and is helped only by the slots the other jobs have left, so a batch never runs more than the degree at once, while the last heavy job of a batch still gets every slot the others have released. Before, each job ran its solver's loops at 90 % of the processors on top of the jobs, and a batch of heavy jobs held 20 GB in flight and spent its time in the garbage collector (DiGi.GIS.PostgreSQL#167).</para>
         /// <para>A job that throws is a <see cref="BuildingSolarRadiationSolveOutcomeType.Failed"/> outcome carrying the exception; only a requested cancellation leaves the method. The solve of each job in flight sees it too and stops at its next sun direction, view patch or surface, so no job in flight is solved to its end (DiGi-Organization/DiGi.Solar#17).</para>
+        /// <para>After the batch, the jobs that ran out of memory are solved once more on their own, before any of them is counted as failed (<see cref="RetryOutOfMemoryOutcomes"/>, DiGi-Organization/DiGi.Node#59).</para>
         /// </summary>
         /// <param name="buildingSolarRadiationSolveJobs">The jobs to solve.</param>
         /// <param name="neighbours">The neighbour models any job may see, with their planar bounding boxes. Null or empty solves every job without neighbours.</param>
@@ -54,58 +49,8 @@ namespace DiGi.GIS.PostgreSQL.Solar.Compute
 
             try
             {
-                Parallel.For(0, buildingSolarRadiationSolveJobs.Count, parallelOptions, i =>
-                {
-                    BuildingSolarRadiationSolveJob buildingSolarRadiationSolveJob = buildingSolarRadiationSolveJobs[i];
-                    if (cancellationToken.IsCancellationRequested)
-                    {
-                        return;
-                    }
-
-                    Stopwatch stopwatch = Stopwatch.StartNew();
-                    int casterTriangleCount = 0;
-                    try
-                    {
-                        DiGi.Analytical.Building.Classes.BuildingModel buildingModel = buildingSolarRadiationSolveJob.BuildingModel;
-
-                        // The one choice of neighbours, which the input hash of the result makes too (DiGi.GIS.PostgreSQL#186).
-                        List<DiGi.Analytical.Building.Classes.BuildingModel>? buildingModels_Surrounding = buildingSolarRadiationSolveJob.Radius > 0 ? buildingModel.SolarNeighbourBuildingModels(neighbours, buildingSolarRadiationSolveJob.Radius) : null;
-
-                        Dictionary<string, Geometry.Spatial.Classes.Vector3D> normals = buildingSolarRadiationSolveJob.Normals;
-                        ShadingModel? shadingModel = buildingModel.ToSolar(buildingModels_Surrounding, x => new GuidReference(x).ToString() is string reference_Component && normals.ContainsKey(reference_Component));
-                        if (shadingModel is null)
-                        {
-                            // A guard: a job always holds a model, which converts even without receivers.
-                            buildingSolarRadiationSolveOutcomes[i] = new BuildingSolarRadiationSolveOutcome(buildingSolarRadiationSolveJob, BuildingSolarRadiationSolveOutcomeType.NotSolvable, null, "it cannot be converted into a shading model", null, 0, 0);
-                            return;
-                        }
-
-                        casterTriangleCount = shadingModel.CasterTriangleCount();
-                        if (casterTriangleCount > casterTriangleCountMax)
-                        {
-                            buildingSolarRadiationSolveOutcomes[i] = new BuildingSolarRadiationSolveOutcome(buildingSolarRadiationSolveJob, BuildingSolarRadiationSolveOutcomeType.OverCeiling, null, null, null, 0, casterTriangleCount);
-                            return;
-                        }
-
-                        List<GIS.Classes.SurfaceSolarRadiation>? surfaceSolarRadiations = shadingModel.SurfaceSolarRadiations(normals, buildingSolarRadiationSolveJob.EPWFile, Analytical.Solar.Create.SolarShadingSolverOptions(), null, parallelOptions);
-
-                        stopwatch.Stop();
-
-                        GIS.Classes.BuildingSolarRadiationResult? buildingSolarRadiationResult = buildingModel.BuildingSolarRadiationResult(buildingSolarRadiationSolveJob.CountyId, buildingSolarRadiationSolveJob.Radius, buildingSolarRadiationSolveJob.EPWFileId, surfaceSolarRadiations);
-                        buildingSolarRadiationSolveOutcomes[i] = buildingSolarRadiationResult is null
-                            ? new BuildingSolarRadiationSolveOutcome(buildingSolarRadiationSolveJob, BuildingSolarRadiationSolveOutcomeType.Failed, null, "the solve produced no result that can be stored", null, stopwatch.ElapsedMilliseconds, casterTriangleCount)
-                            : new BuildingSolarRadiationSolveOutcome(buildingSolarRadiationSolveJob, BuildingSolarRadiationSolveOutcomeType.Solved, buildingSolarRadiationResult, null, null, stopwatch.ElapsedMilliseconds, casterTriangleCount);
-                    }
-                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-                    {
-                        // Left empty; the cancellation is rethrown once the loop has stopped.
-                    }
-                    catch (Exception exception)
-                    {
-                        stopwatch.Stop();
-                        buildingSolarRadiationSolveOutcomes[i] = new BuildingSolarRadiationSolveOutcome(buildingSolarRadiationSolveJob, BuildingSolarRadiationSolveOutcomeType.Failed, null, exception.Message, exception, stopwatch.ElapsedMilliseconds, casterTriangleCount);
-                    }
-                });
+                // A job stopped by a cancellation leaves its slot empty; nothing else writes outside the single-job solve.
+                Parallel.For(0, buildingSolarRadiationSolveJobs.Count, parallelOptions, i => buildingSolarRadiationSolveOutcomes[i] = buildingSolarRadiationSolveJobs[i].BuildingSolarRadiationSolveOutcome(neighbours, casterTriangleCountMax, parallelOptions, cancellationToken));
             }
             finally
             {
@@ -120,7 +65,9 @@ namespace DiGi.GIS.PostgreSQL.Solar.Compute
                 result.Add(buildingSolarRadiationSolveOutcomes[i] ?? new BuildingSolarRadiationSolveOutcome(buildingSolarRadiationSolveJobs[i], BuildingSolarRadiationSolveOutcomeType.Undefined, null, null, null, 0, 0));
             }
 
-            return result;
+            // The second pass runs alone, after the scheduler above has completed, so nothing else shares the memory
+            // (DiGi-Organization/DiGi.Node#59). It never throws for a job: an outcome that fails again stays as it is.
+            return result.RetryOutOfMemoryOutcomes(neighbours, casterTriangleCountMax, cancellationToken);
         }
     }
 }
