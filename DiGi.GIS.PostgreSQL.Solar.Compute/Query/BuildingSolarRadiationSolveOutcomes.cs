@@ -66,8 +66,13 @@ namespace DiGi.GIS.PostgreSQL.Solar.Compute
             }
 
             // The second pass runs alone, after the scheduler above has completed, so nothing else shares the memory
-            // (DiGi-Organization/DiGi.Node#59). It never throws for a job: an outcome that fails again stays as it is.
-            return result.RetryOutOfMemoryOutcomes(neighbours, casterTriangleCountMax, cancellationToken);
+            // (DiGi-Organization/DiGi.Node#59). It never throws for a job: an outcome that fails again stays as it is,
+            // and a cancellation that arrives while it re-solves stops it between two jobs - honoured just below.
+            List<BuildingSolarRadiationSolveOutcome> result_Retried = result.RetryOutOfMemoryOutcomes(neighbours, casterTriangleCountMax, cancellationToken);
+
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return result_Retried;
         }
     }
 }
