@@ -827,6 +827,75 @@ namespace DiGi.GIS.PostgreSQL.Classes
         }
 
         /// <summary>
+        /// Asynchronously counts the building 2D references a claim could get now, up to a limit. The count stops at the limit, so a queue of millions is not read whole.
+        /// </summary>
+        /// <param name="npgsqlConnection">The <see cref="NpgsqlConnection"/> instance used to execute the command.</param>
+        /// <param name="countMax">The number at which the count stops.</param>
+        /// <param name="claimTimeoutMinutes">The duration in minutes before an unacknowledged claim expires, as the claim would use it.</param>
+        /// <param name="maxAttempts">The maximum number of claim attempts, as the claim would use it.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> used to propagate notification that the operation should be canceled.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the number, or -1 when the queue could not be read.</returns>
+        public static async Task<int> GetNextBuilding2DReferencesCountAsync(NpgsqlConnection? npgsqlConnection, int countMax, int claimTimeoutMinutes = 30, int maxAttempts = 5, int commandTimeout = 60, CancellationToken cancellationToken = default)
+        {
+            if (npgsqlConnection is null || countMax <= 0 || maxAttempts <= 0)
+            {
+                return -1;
+            }
+
+            // The DDL rather than a mere existence check, for the same reason the claim runs it.
+            if (!await Create.TableAsync_Building2DReference(npgsqlConnection, TableName.OrtoDatas_Building2DReference_Update, commandTimeout, cancellationToken))
+            {
+                return -1;
+            }
+
+            string commandText = $@"
+                SELECT count(*)::integer FROM (
+                    SELECT 1 FROM {TableName.OrtoDatas_Building2DReference_Update}
+                    WHERE (claimed_at IS NULL OR claimed_at < now() - (@claimTimeoutMinutes * interval '1 minute'))
+                      AND COALESCE(attempts, 0) < @maxAttempts
+                    LIMIT @countMax) AS claimable;";
+
+            try
+            {
+                await using NpgsqlCommand command = new(commandText, npgsqlConnection);
+                command.CommandTimeout = commandTimeout;
+                command.Parameters.Add(new NpgsqlParameter("countMax", NpgsqlDbType.Integer) { Value = countMax });
+                command.Parameters.Add(new NpgsqlParameter("claimTimeoutMinutes", NpgsqlDbType.Integer) { Value = claimTimeoutMinutes });
+                command.Parameters.Add(new NpgsqlParameter("maxAttempts", NpgsqlDbType.Integer) { Value = maxAttempts });
+
+                return await command.ExecuteScalarAsync(cancellationToken) is int count ? count : -1;
+            }
+            catch (NpgsqlException npgsqlException)
+            {
+                Serilog.Modify.Log(npgsqlException, "{Method} failed", nameof(GetNextBuilding2DReferencesCountAsync));
+                return -1;
+            }
+        }
+
+        /// <summary>
+        /// Asynchronously counts the building 2D references a claim could get now, up to a limit. The count stops at the limit, so a queue of millions is not read whole.
+        /// </summary>
+        /// <param name="countMax">The number at which the count stops.</param>
+        /// <param name="claimTimeoutMinutes">The duration in minutes before an unacknowledged claim expires, as the claim would use it.</param>
+        /// <param name="maxAttempts">The maximum number of claim attempts, as the claim would use it.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> used to propagate notification that the operation should be canceled.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the number, or -1 when the queue could not be read.</returns>
+        public async Task<int> GetNextBuilding2DReferencesCountAsync(int countMax, int claimTimeoutMinutes = 30, int maxAttempts = 5, int commandTimeout = 60, CancellationToken cancellationToken = default)
+        {
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return -1;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+
+            return await GetNextBuilding2DReferencesCountAsync(npgsqlConnection, countMax, claimTimeoutMinutes, maxAttempts, commandTimeout, cancellationToken);
+        }
+
+        /// <summary>
         /// Asynchronously acknowledges and deletes completed building 2D references from the update queue.
         /// </summary>
         /// <param name="npgsqlConnection">The <see cref="NpgsqlConnection"/> instance used to execute the command.</param>
