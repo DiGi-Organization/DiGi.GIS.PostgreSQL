@@ -900,6 +900,90 @@ namespace DiGi.GIS.PostgreSQL.Classes
         }
 
         /// <summary>
+        /// Asynchronously gives claimed building 2D references back to the update queue before their lease expires.
+        /// <para>A claim counts as an attempt, and an entry at the attempt ceiling is retired. A caller that claims many entries at once and ends early would so use up entries nothing was ever tried for; those are given back with <paramref name="tried"/> false and stand where they stood before the claim.</para>
+        /// <para>An entry that was tried keeps its attempt, or a hopeless one would circle for ever, and comes back as an expired claim, not as a new entry: the claim hands out never-claimed entries first, so it does not stand in front of those that were never tried.</para>
+        /// </summary>
+        /// <param name="npgsqlConnection">The <see cref="NpgsqlConnection"/> instance used to execute the command.</param>
+        /// <param name="ids">The collection of queue entry identifiers to give back.</param>
+        /// <param name="tried">True for entries that were worked on without a result: they keep the attempt the claim cost. False for entries nobody worked on: they get it back.</param>
+        /// <param name="claimedBefore">Only claims older than this moment are given back, so that a claim another worker took since is left alone; null gives back any claim.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> used to propagate notification that the operation should be canceled.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the count of entries given back, or -1 if an error occurs.</returns>
+        public static async Task<long> ReleaseBuilding2DReferencesAsync(NpgsqlConnection? npgsqlConnection, IEnumerable<long>? ids, bool tried, DateTimeOffset? claimedBefore = null, int commandTimeout = 60, CancellationToken cancellationToken = default)
+        {
+            if (npgsqlConnection is null || ids is null)
+            {
+                return -1;
+            }
+
+            long[] ids_Array = [.. ids];
+            if (ids_Array.Length == 0)
+            {
+                return 0;
+            }
+
+            // The DDL rather than a mere existence check, for the same reason the claim runs it.
+            if (!await Create.TableAsync_Building2DReference(npgsqlConnection, TableName.OrtoDatas_Building2DReference_Update, commandTimeout, cancellationToken))
+            {
+                return -1;
+            }
+
+            // to_timestamp(0) marks a claim given back after a try: expired under every lease, yet behind the
+            // never-claimed entries. It is no open claim, so a second release of the same entry changes nothing.
+            string commandText = $@"
+                UPDATE {TableName.OrtoDatas_Building2DReference_Update}
+                SET claimed_at = {(tried ? "to_timestamp(0)" : "NULL")},
+                    attempts = {(tried ? "attempts" : "GREATEST(attempts - 1, 0)")}
+                WHERE id = ANY(@ids)
+                  AND claimed_at > to_timestamp(0)
+                  AND (@claimedBefore IS NULL OR claimed_at < @claimedBefore);";
+
+            try
+            {
+                await using NpgsqlCommand command = new(commandText, npgsqlConnection);
+                command.CommandTimeout = commandTimeout;
+                command.Parameters.Add(new NpgsqlParameter("ids", NpgsqlDbType.Array | NpgsqlDbType.Bigint) { Value = ids_Array });
+                command.Parameters.Add(new NpgsqlParameter("claimedBefore", NpgsqlDbType.TimestampTz) { Value = claimedBefore is DateTimeOffset dateTimeOffset ? dateTimeOffset.ToUniversalTime() : DBNull.Value });
+
+                return await command.ExecuteNonQueryAsync(cancellationToken);
+            }
+            catch (NpgsqlException npgsqlException)
+            {
+                Serilog.Modify.Log(npgsqlException, "{Method} failed while releasing {Count} references", nameof(ReleaseBuilding2DReferencesAsync), ids_Array.Length);
+                return -1;
+            }
+        }
+
+        /// <summary>
+        /// Asynchronously gives claimed building 2D references back to the update queue before their lease expires.
+        /// </summary>
+        /// <param name="ids">The collection of queue entry identifiers to give back.</param>
+        /// <param name="tried">True for entries that were worked on without a result: they keep the attempt the claim cost. False for entries nobody worked on: they get it back.</param>
+        /// <param name="claimedBefore">Only claims older than this moment are given back, so that a claim another worker took since is left alone; null gives back any claim.</param>
+        /// <param name="commandTimeout">The timeout in seconds for the execution of the command. A value of 0 disables the timeout.</param>
+        /// <param name="cancellationToken">The <see cref="CancellationToken"/> used to propagate notification that the operation should be canceled.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the count of entries given back, or -1 if an error occurs.</returns>
+        public async Task<long> ReleaseBuilding2DReferencesAsync(IEnumerable<long>? ids, bool tried, DateTimeOffset? claimedBefore = null, int commandTimeout = 60, CancellationToken cancellationToken = default)
+        {
+            if (ids is null)
+            {
+                return -1;
+            }
+
+            await using NpgsqlConnection? npgsqlConnection = DiGi.PostgreSQL.Create.NpgsqlConnection(ConnectionData);
+            if (npgsqlConnection is null)
+            {
+                return -1;
+            }
+
+            await npgsqlConnection.OpenAsync(cancellationToken);
+
+            return await ReleaseBuilding2DReferencesAsync(npgsqlConnection, ids, tried, claimedBefore, commandTimeout, cancellationToken);
+        }
+
+        /// <summary>
         /// Asynchronously retrieves orthodata based on a specified reference and an optional county identifier.
         /// </summary>
         /// <param name="reference">The string reference used to identify the orthodata.</param>
