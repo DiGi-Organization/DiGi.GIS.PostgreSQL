@@ -1084,3 +1084,124 @@ True returns clones\. False returns the stored instances in a new list; the call
 #### Returns
 [System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.GIS\.Classes\.BuildingSolarRadiationResult](https://learn.microsoft.com/en-us/dotnet/api/digi.gis.classes.buildingsolarradiationresult 'DiGi\.GIS\.Classes\.BuildingSolarRadiationResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
 The solved results, or null\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather'></a>
+
+## BuildingSolarRadiationWeather Class
+
+Represents the weather file of one station together with the id of that station, so that a solve whose buildings belong to several stations knows which file each of them takes\.
+
+```csharp
+public class BuildingSolarRadiationWeather : DiGi.Core.Classes.SerializableObject, DiGi.GIS.PostgreSQL.Solar.Interfaces.IGISPostgreSQLSolarSerializableObject, DiGi.Core.Interfaces.ISerializableObject, DiGi.Core.Interfaces.ICloneableObject<DiGi.Core.Interfaces.ISerializableObject>, DiGi.Core.Interfaces.ICloneableObject, DiGi.Core.Interfaces.IObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → BuildingSolarRadiationWeather
+
+Implements [IGISPostgreSQLSolarSerializableObject](DiGi.GIS.PostgreSQL.Solar.Interfaces.md#DiGi.GIS.PostgreSQL.Solar.Interfaces.IGISPostgreSQLSolarSerializableObject 'DiGi\.GIS\.PostgreSQL\.Solar\.Interfaces\.IGISPostgreSQLSolarSerializableObject'), [DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject'), [DiGi\.Core\.Interfaces\.ICloneableObject&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1')[DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1'), [DiGi\.Core\.Interfaces\.ICloneableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject 'DiGi\.Core\.Interfaces\.ICloneableObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject')
+### Constructors
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather.BuildingSolarRadiationWeather(DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather)'></a>
+
+## BuildingSolarRadiationWeather\(BuildingSolarRadiationWeather\) Constructor
+
+Initializes a new instance of the [BuildingSolarRadiationWeather](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationWeather') class by copying an existing one\.
+
+```csharp
+public BuildingSolarRadiationWeather(DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather? buildingSolarRadiationWeather);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather.BuildingSolarRadiationWeather(DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather).buildingSolarRadiationWeather'></a>
+
+`buildingSolarRadiationWeather` [BuildingSolarRadiationWeather](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationWeather')
+
+The [BuildingSolarRadiationWeather](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationWeather') to copy from\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather.BuildingSolarRadiationWeather(int,DiGi.EPW.Classes.EPWFile)'></a>
+
+## BuildingSolarRadiationWeather\(int, EPWFile\) Constructor
+
+Initializes a new instance of the [BuildingSolarRadiationWeather](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationWeather') class\.
+
+```csharp
+public BuildingSolarRadiationWeather(int ePWFileId, DiGi.EPW.Classes.EPWFile? ePWFile);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather.BuildingSolarRadiationWeather(int,DiGi.EPW.Classes.EPWFile).ePWFileId'></a>
+
+`ePWFileId` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The id of the weather station, the `epw_file` row id that a building of a tile carries\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather.BuildingSolarRadiationWeather(int,DiGi.EPW.Classes.EPWFile).ePWFile'></a>
+
+`ePWFile` [DiGi\.EPW\.Classes\.EPWFile](https://learn.microsoft.com/en-us/dotnet/api/digi.epw.classes.epwfile 'DiGi\.EPW\.Classes\.EPWFile')
+
+The weather file of the station\. It is cloned\.
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather.BuildingSolarRadiationWeather(System.Text.Json.Nodes.JsonObject)'></a>
+
+## BuildingSolarRadiationWeather\(JsonObject\) Constructor
+
+Initializes a new instance of the [BuildingSolarRadiationWeather](DiGi.GIS.PostgreSQL.Solar.Classes.md#DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather 'DiGi\.GIS\.PostgreSQL\.Solar\.Classes\.BuildingSolarRadiationWeather') class from a [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')\.
+
+```csharp
+public BuildingSolarRadiationWeather(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather.BuildingSolarRadiationWeather(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject') containing the serialized data\.
+### Properties
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather.EPWFile'></a>
+
+## BuildingSolarRadiationWeather\.EPWFile Property
+
+Gets a clone of the weather file, or null\.
+
+```csharp
+public DiGi.EPW.Classes.EPWFile? EPWFile { get; }
+```
+
+#### Property Value
+[DiGi\.EPW\.Classes\.EPWFile](https://learn.microsoft.com/en-us/dotnet/api/digi.epw.classes.epwfile 'DiGi\.EPW\.Classes\.EPWFile')
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather.EPWFileId'></a>
+
+## BuildingSolarRadiationWeather\.EPWFileId Property
+
+Gets the id of the weather station\.
+
+```csharp
+public int EPWFileId { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+### Methods
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather.GetEPWFile(bool)'></a>
+
+## BuildingSolarRadiationWeather\.GetEPWFile\(bool\) Method
+
+Gets the weather file, as a clone or as the stored instance\.
+
+```csharp
+public DiGi.EPW.Classes.EPWFile? GetEPWFile(bool clone);
+```
+#### Parameters
+
+<a name='DiGi.GIS.PostgreSQL.Solar.Classes.BuildingSolarRadiationWeather.GetEPWFile(bool).clone'></a>
+
+`clone` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+True returns a clone\. False returns the stored instance, which the caller must not change\.
+
+#### Returns
+[DiGi\.EPW\.Classes\.EPWFile](https://learn.microsoft.com/en-us/dotnet/api/digi.epw.classes.epwfile 'DiGi\.EPW\.Classes\.EPWFile')  
+The weather file, or null\.
